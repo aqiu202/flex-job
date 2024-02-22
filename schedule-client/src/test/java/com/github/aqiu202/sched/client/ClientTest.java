@@ -1,10 +1,10 @@
 package com.github.aqiu202.sched.client;
 
 import com.github.aqiu202.sched.client.scan.TaskScanner;
-import com.github.aqiu202.sched.trans.http.HttpNettyClient;
 import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.schedule.LocaleScheduler;
 import com.github.aqiu202.sched.core.schedule.Task;
+import com.github.aqiu202.sched.trans.http.HttpNettyClient;
 import com.github.aqiu202.sched.trans.server.IPAddress;
 import io.netty.handler.codec.http.*;
 import org.junit.Test;
@@ -12,21 +12,14 @@ import org.junit.Test;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-import static org.junit.Assert.assertTrue;
-
 /**
  * Unit test for simple ScheduleNettyClient.
  */
 public class ClientTest {
+
     /**
-     * Rigorous Test :-)
+     * 测试客户端
      */
-    @Test
-    public void shouldAnswerWithTrue() {
-        assertTrue(true);
-    }
-
-
     @Test
     public void testClient() {
         TaskScanner taskScanner = new TaskScanner();
@@ -36,6 +29,7 @@ public class ClientTest {
         List<Task<?>> tasks = taskScanner.scan("com.github.aqiu202.sched.client.tasks");
         client.addInitializedTasks(tasks);
         IPAddress serverAddress = new IPAddress();
+        // 测试对ipv6的支持
 //        serverAddress.setHost("fe80::5a53:ced8:2155:9113");
         client.connect(serverAddress);
         try {

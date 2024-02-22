@@ -36,6 +36,8 @@ public interface ScheduleTaskManager {
 
     void remove(String taskId);
 
+    void remove(String taskId, boolean force);
+
 //    default void cancel(String taskId) {
 //        this.cancel(taskId, false);
 //    }

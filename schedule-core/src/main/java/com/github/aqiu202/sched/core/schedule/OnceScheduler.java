@@ -40,6 +40,8 @@ public interface OnceScheduler extends ClockWrapper {
 
     boolean isPaused();
 
+    boolean isCanceled();
+
     void cancel(boolean forceCancel);
 
     default void cancel() {

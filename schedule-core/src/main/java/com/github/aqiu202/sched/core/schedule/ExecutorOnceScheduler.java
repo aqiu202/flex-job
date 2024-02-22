@@ -22,6 +22,10 @@ public class ExecutorOnceScheduler extends AbstractOnceScheduler {
 
     @Override
     public void schedule(Runnable runnable, long delay, TimeUnit timeUnit) {
+        // 未暂停但是已经取消的状态不执行任务
+        if (!this.isPaused() && this.isCanceled()) {
+            return;
+        }
         this.executor.schedule(runnable, delay, timeUnit);
     }
 
@@ -29,21 +33,24 @@ public class ExecutorOnceScheduler extends AbstractOnceScheduler {
     public void pause() {
         this.paused = true;
         this.cancel(true);
-
     }
 
     @Override
     public void resume() {
         this.paused = false;
         this.executor = Executors.newScheduledThreadPool(this.corePoolSize);
+        this.canceled = false;
     }
 
     @Override
     public void cancel(boolean forceCancel) {
-        if (forceCancel) {
-            this.executor.shutdownNow();
-        } else {
-            this.executor.shutdown();
+        if (!this.isCanceled()) {
+            this.canceled = true;
+            if (forceCancel) {
+                this.executor.shutdownNow();
+            } else {
+                this.executor.shutdown();
+            }
         }
     }
 }

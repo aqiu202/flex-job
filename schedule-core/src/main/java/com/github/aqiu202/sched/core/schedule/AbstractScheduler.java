@@ -3,9 +3,9 @@ package com.github.aqiu202.sched.core.schedule;
 import com.github.aqiu202.sched.core.exp.NoKeyException;
 import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.key.JobKey;
+import com.github.aqiu202.sched.core.runtime.TaskParameters;
 import com.github.aqiu202.sched.core.task.SimpleScheduleTaskFactory;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
-import com.github.aqiu202.sched.core.runtime.TaskParameters;
 import com.github.aqiu202.sched.core.trigger.Trigger;
 import com.github.aqiu202.sched.core.trigger.TriggerDescriptor;
 import org.slf4j.Logger;
@@ -122,9 +122,14 @@ public abstract class AbstractScheduler implements ScheduleTaskManager {
 
     @Override
     public void remove(String taskId) {
+        this.remove(taskId, false);
+    }
+
+    @Override
+    public void remove(String taskId, boolean force) {
         ScheduleTask<?> task = this.findById(taskId);
         if (task != null) {
-            task.cancel(true);
+            task.cancel(force);
             this.taskMap.remove(taskId);
         }
     }
