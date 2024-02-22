@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>定时任务-控制台</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+        }
+
+        #console {
+            width: 95%;
+            height: 85%;
+            max-height: 85%;
+            left: 0;
+            right: 0;
+            margin: auto;
+            top: 0;
+            bottom: 0;
+            border: grey dashed 1px;
+            overflow-x: auto;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h4 style="text-align: center" id="title"></h4>
+    <div id="console"></div>
+</div>
+</body>
+<script src="components/jquery/jquery.3.7.0.min.js"></script>
+<script src="components/ajax/index.js"></script>
+<script>
+    const searchObject = new URLSearchParams(location.search)
+    let taskId = searchObject.get('taskId')
+    let taskName = searchObject.get('taskName')
+    document.title = `任务控制台-${taskName}`
+    $(function () {
+        if (!taskId) {
+            alert('taskId不能为空')
+        } else {
+            $('#title').html(`任务名称：${taskName || '未知'}<br>任务ID：${taskId}`)
+            initEventSource(taskId)
+        }
+    })
+
+    function initEventSource(id) {
+        // const source = new EventSource('/sse-apis/console?taskId=' + id)
+        const source = new EventSource('/sse-apis/console/' + id)
+        //响应open事件
+        source.addEventListener('open', function (e) {
+            console.log("连接打开");
+        }, false);
+        //响应消息-实现方式2
+        source.addEventListener('message', function (e) {
+            console.log(`接收到数据：${e.data}`);
+            $('#console').append($(`<p>${e.data}</p>`))
+        }, false);
+
+        // 响应close事件，主动关闭EventSource
+        //后端关闭SSE会执行error事件，在error事件中关闭SSE不友好，后端在关闭SSE发送close
+        // 事件以友好的关闭SSE
+        source.addEventListener('close', function (e) {
+            source.close();
+            console.log("数据接收完毕，关闭EventSource");
+        }, false);
+
+        //响应error事件
+        source.addEventListener('error', function (e) {
+            if (e.readyState === EventSource.CLOSED) {
+                msg("连接关闭");
+            } else {
+                // source.close()
+                console.log('连接发生异常', e);
+            }
+        }, false);
+    }
+
+</script>
+</html>

@@ -1,0 +1,90 @@
+package com.github.aqiu202.sched.server.jpa;
+
+import javax.persistence.EntityManager;
+import javax.persistence.EntityTransaction;
+import javax.persistence.criteria.CriteriaBuilder;
+import javax.persistence.criteria.CriteriaDelete;
+import javax.persistence.criteria.Predicate;
+import javax.persistence.criteria.Root;
+
+public class JpaDelete<T> extends PredicatesWrapper<JpaDelete<T>> {
+
+    private final EntityManager entityManager;
+    private final CriteriaBuilder criteriaBuilder;
+    private final CriteriaDelete<T> criteriaDelete;
+    private final Root<T> root;
+    private final boolean autoClose;
+    private EntityTransaction transaction;
+
+    public JpaDelete(EntityManager entityManager, Class<T> entityClass, boolean autoClose) {
+        this.entityManager = entityManager;
+        this.criteriaBuilder = this.entityManager.getCriteriaBuilder();
+        this.criteriaDelete = this.criteriaBuilder.createCriteriaDelete(entityClass);
+        this.root = this.criteriaDelete.from(entityClass);
+        this.autoClose = autoClose;
+    }
+
+    public JpaDelete(EntityManager entityManager, Class<T> entityClass) {
+        this(entityManager, entityClass, true);
+    }
+
+    private void appendPredicates() {
+        this.criteriaDelete.where(this.buildPredicates().toArray(new Predicate[0]));
+    }
+
+    public EntityTransaction getTransaction() {
+        if (transaction == null) {
+            this.transaction = this.entityManager.getTransaction();
+        }
+        return this.transaction;
+    }
+
+    public int executeWithTransaction() {
+        EntityTransaction transaction = this.getTransaction();
+        transaction.begin();
+        int results;
+        try {
+            results = this.doExecute();
+            // 提交事务
+            transaction.commit();
+        } catch (Exception e) {
+            // 如果出现异常，回滚事务
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            throw new RuntimeException(e);
+        } finally {
+            this.safeClose();
+        }
+        return results;
+    }
+
+    public int doExecute() {
+        this.appendPredicates();
+        return this.entityManager.createQuery(this.criteriaDelete).executeUpdate();
+    }
+
+    public int execute() {
+        try {
+            return this.doExecute();
+        } finally {
+            this.safeClose();
+        }
+    }
+
+    public void safeClose() {
+        if (this.autoClose) {
+            this.entityManager.close();
+        }
+    }
+
+    @Override
+    protected Root<?> getRoot() {
+        return this.root;
+    }
+
+    @Override
+    protected CriteriaBuilder getCriteriaBuilder() {
+        return this.criteriaBuilder;
+    }
+}

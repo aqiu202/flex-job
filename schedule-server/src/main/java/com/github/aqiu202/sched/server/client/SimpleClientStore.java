@@ -1,0 +1,37 @@
+package com.github.aqiu202.sched.server.client;
+
+import com.github.aqiu202.sched.core.client.ScheduleJobClient;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+public class SimpleClientStore implements ClientStore {
+
+    private final Map<String, ScheduleJobClient> clientMap = new ConcurrentHashMap<>();
+
+    @Override
+    public void addClient(ScheduleJobClient client) {
+        String clientName = client.getName();
+        if (clientMap.containsKey(clientName)) {
+            throw new RuntimeException("该名称的客户端已经注册过了 - " + clientName);
+        }
+        clientMap.put(clientName, client);
+    }
+
+    @Override
+    public ScheduleJobClient getClient(String name) {
+        return this.clientMap.get(name);
+    }
+
+    @Override
+    public List<ScheduleJobClient> getAll() {
+        return new ArrayList<>(this.clientMap.values());
+    }
+
+    @Override
+    public void removeClient(String clientName) {
+        this.clientMap.remove(clientName);
+    }
+}

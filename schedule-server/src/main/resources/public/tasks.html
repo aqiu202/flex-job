@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>定时任务-任务管理</title>
+    <!--  <base href="/">-->
+    <link href="components/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="components/bootstrap-table/bootstrap-table.min.css" rel="stylesheet">
+    <link href="components/select2/select2.min.css" rel="stylesheet">
+    <link href="components/table/index.css" rel="stylesheet">
+    <style>
+        .msg {
+            display: none;
+            position: absolute;
+            width: 50%;
+            height: 50px;
+            left: 0;
+            right: 0;
+            margin: auto;
+            top: 0;
+            bottom: 0;
+            z-index: 99999;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="table-container"></div>
+    <div id="alert" class="alert alert-success msg">
+        <a href="#" class="close">
+            &times;
+        </a>
+        <strong></strong>
+    </div>
+    <div class="modal fade" id="taskTrigger" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×
+                    </button>
+                    <h4 class="modal-title">任务触发参数设置</h4>
+                </div>
+                <div class="modal-body">
+                    <form class="form-horizontal" role="form">
+                        <div class="form-group">
+                            <label for="currentTaskId" class="col-sm-3 control-label">任务ID</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" id="currentTaskId" readonly>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="currentTaskName" class="col-sm-3 control-label">任务名称</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" id="currentTaskName" readonly>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="currentJobGroup" class="col-sm-3 control-label">Job分组</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" id="currentJobGroup" readonly>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="currentJobName" class="col-sm-3 control-label">Job名称</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" id="currentJobName" readonly>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="triggerParam" class="col-sm-3 control-label">参数</label>
+                            <div class="col-sm-9">
+                                <textarea class="form-control" id="triggerParam" placeholder="请输入参数"></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="triggerTaskWithParam()">确认</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+    </div>
+    <div class="modal fade" id="addTaskModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×
+                    </button>
+                    <h4 class="modal-title">添加定时任务</h4>
+                </div>
+                <div class="modal-body">
+                    <form class="form-horizontal" role="form">
+                        <div class="form-group">
+                            <label for="taskName" class="col-sm-3 control-label">任务名称</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" id="taskName">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="jobId" class="col-sm-3 control-label">选择Job</label>
+                            <div class="col-sm-9">
+                                <select class="form-control" id="jobId" style="width: 100%"></select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="taskCron" class="col-sm-3 control-label">Cron表达式</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" id="taskCron">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="taskPeriod" class="col-sm-3 control-label">执行周期（毫秒）</label>
+                            <div class="col-sm-9">
+                                <input type="number" class="form-control" id="taskPeriod">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="initialDelay" class="col-sm-3 control-label">延迟时长（毫秒）</label>
+                            <div class="col-sm-9">
+                                <input type="number" class="form-control" id="initialDelay">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="fixedRate" class="col-sm-3 control-label">周期执行方式</label>
+                            <div class="col-sm-9">
+                                <select class="form-control" id="fixedRate">
+                                    <option value="true">固定间隔</option>
+                                    <option value="false">固定延迟</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="immediately" class="col-sm-3 control-label">是否立即执行</label>
+                            <div class="col-sm-9">
+                                <select class="form-control" id="immediately">
+                                    <option value="false">否</option>
+                                    <option value="true">是</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="createTaskParam" class="col-sm-3 control-label">执行参数</label>
+                            <div class="col-sm-9">
+                                <textarea class="form-control" id="createTaskParam" placeholder="请输入参数"></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="createTask()">确认</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+    </div>
+    <div class="modal fade" id="editTaskModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×
+                    </button>
+                    <h4 class="modal-title">编辑定时任务</h4>
+                </div>
+                <div class="modal-body">
+                    <form class="form-horizontal" role="form">
+                        <div class="form-group">
+                            <label for="modifyTaskName" class="col-sm-3 control-label">任务名称</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" id="modifyTaskName">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="modifyJobGroup" class="col-sm-3 control-label">Job分组</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" id="modifyJobGroup" readonly>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="modifyJobName" class="col-sm-3 control-label">Job名称</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" id="modifyJobName" readonly>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="modifyTaskCron" class="col-sm-3 control-label">Cron表达式</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" id="modifyTaskCron">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="modifyTaskPeriod" class="col-sm-3 control-label">执行周期（毫秒）</label>
+                            <div class="col-sm-9">
+                                <input type="number" class="form-control" id="modifyTaskPeriod">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="modifyInitialDelay" class="col-sm-3 control-label">延迟时长（毫秒）</label>
+                            <div class="col-sm-9">
+                                <input type="number" class="form-control" id="modifyInitialDelay">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="modifyFixedRate" class="col-sm-3 control-label">周期执行方式</label>
+                            <div class="col-sm-9">
+                                <select class="form-control" id="modifyFixedRate">
+                                    <option value="true">固定间隔</option>
+                                    <option value="false">固定延迟</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="modifyImmediately" class="col-sm-3 control-label">是否立即执行</label>
+                            <div class="col-sm-9">
+                                <select class="form-control" id="modifyImmediately">
+                                    <option value="false">否</option>
+                                    <option value="true">是</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="modifyTaskParam" class="col-sm-3 control-label">执行参数</label>
+                            <div class="col-sm-9">
+                                <textarea class="form-control" id="modifyTaskParam" placeholder="请输入参数"></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="modifyTask()">确认</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+    </div>
+    <!-- 模态框   信息删除确认 -->
+    <div class="modal fade" id="removeConfirm">
+        <div class="modal-dialog">
+            <div class="modal-content message_align">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal"
+                            aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                    <h4 class="modal-title">提示</h4>
+                </div>
+                <div class="modal-body">
+                    <p>该操作会删除任务及任务相关的执行记录，您确认要删除该任务吗？</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="removeTask()">确认</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+</div>
+</body>
+<script src="components/jquery/jquery.3.7.0.min.js"></script>
+<script src="components/bootstrap/js/bootstrap.min.js"></script>
+<script src="components/bootstrap-table/bootstrap-table.min.js"></script>
+<script src="components/bootstrap-table/locale/bootstrap-table-zh-CN.min.js"></script>
+<script src="components/select2/select2.min.js"></script>
+<script src="components/select2/locale/zh-CN.js"></script>
+<script src="components/table/colResizable.min.js"></script>
+<script src="components/ajax/index.js"></script>
+<script src="components/table/index.js"></script>
+<script>
+    let $table,$recordTable
+    let rows = 10
+    const http = NoahAjax.create()
+    let currentTask
+    let supportQuery
+    http.addResponseInterceptor((res) => {
+        return res.data;
+    })
+
+    function operateFormatter(value, row, index) {
+        const strings = [
+            '<button class="btn-mini btn-info edit">',
+            '编辑',
+            '</button>'
+        ]
+        const available = row.available;
+        if (available === true) {
+            Array.prototype.push.apply(strings, [
+                '<button class="btn-mini btn-info trigger">',
+                '手动触发',
+                '</button>',
+            ])
+            if (row.paused === true) {
+                Array.prototype.push.apply(strings, [
+                    '<button class="btn-mini btn-success resume">',
+                    '恢复',
+                    '</button>'
+                ])
+            } else {
+                Array.prototype.push.apply(strings, [
+                    '<button class="btn-mini btn-warning pause">',
+                    '暂停',
+                    '</button>'
+                ])
+            }
+            Array.prototype.push.apply(strings, [
+                '<button class="btn-mini btn-info console">',
+                '查看控制台',
+                '</button>'
+            ])
+        }
+        Array.prototype.push.apply(strings, [
+            '<button class="btn-mini btn-danger remove">',
+            '删除',
+            '</button>'
+        ])
+        if (supportQuery === true) {
+            Array.prototype.push.apply(strings, [
+                '<button class="btn-mini btn-info record">',
+                '执行记录',
+                '</button>'
+            ])
+        }
+        return strings.join('')
+    }
+
+    function showTriggerParamEdit(task = {}) {
+        currentTask = task
+        $('#currentTaskId').val(task.id)
+        $('#currentTaskName').val(task.name)
+        $('#currentJobGroup').val(task.job.key.group)
+        $('#currentJobName').val(task.job.key.name)
+        $('#triggerParam').val('{}')
+        $('#taskTrigger').modal('show')
+    }
+
+    function triggerTaskWithParam() {
+        let param = $('#triggerParam').val()
+        if (!param) {
+            param = '{}'
+        }
+        let valid, objParam
+        try {
+            objParam = JSON.parse(param)
+            valid = true
+        } catch (e) {
+            valid = false
+        }
+        if (valid) {
+            http.post(`/apis/tasks/trigger/${currentTask.id}`, objParam).then(res => {
+                if (res.success === true) {
+                    msg('任务触发成功')
+                }
+            })
+        } else {
+            msg('参数格式不正确，请重新设置')
+        }
+    }
+
+    function pauseTask(task = {}) {
+        http.post(`/apis/tasks/pause/${task.id}`).then(res => {
+            if (res.success === true) {
+                msg('任务暂停成功')
+                $table.reload()
+            }
+        })
+    }
+
+    function resumeTask(task = {}) {
+        http.post(`/apis/tasks/resume/${task.id}`).then(res => {
+            if (res.success === true) {
+                msg('任务恢复成功')
+                $table.reload()
+            }
+        })
+    }
+
+    function showRemoveConfirm(task = {}) {
+        currentTask = task
+        $('#removeConfirm').modal('show')
+    }
+
+    function showRecords(task = {}) {
+        window.open(`task-records?taskId=${task.id}`, '_blank')
+    }
+
+    function removeTask() {
+        http.post(`/apis/tasks/remove/${currentTask.id}`).then(res => {
+            if (res.success === true) {
+                msg('任务删除成功')
+                $table.reload()
+                $('#removeConfirm').modal('hide')
+            }
+        })
+    }
+
+    function createTask() {
+        let jobId = $('#jobId').val()
+        let taskCron = $('#taskCron').val()
+        let taskName = $('#taskName').val()
+        let taskPeriod = $('#taskPeriod').val()
+        let param = $('#createTaskParam').val()
+        let initialDelay = $('#initialDelay').val()
+        let fixedRate = $('#fixedRate').val()
+        let immediately = $('#immediately').val()
+        if (!jobId) {
+            msg('job不能为空')
+            return
+        }
+        if (!taskName) {
+            msg('任务名称不能为空')
+            return
+        }
+        if (!taskCron && !(taskPeriod > 0)) {
+            msg('触发策略有误，请重新设置')
+            return
+        }
+        if (!param) {
+            param = "{}"
+        }
+        let createParam = {
+            jobId,
+            taskName,
+            param,
+            trigger: {
+                cron: taskCron,
+                period: taskPeriod,
+                initialDelay,
+                fixedRate,
+                immediately
+            }
+        }
+        http.post('/apis/tasks/create', createParam)
+            .then(res => {
+                if (res.success === true) {
+                    msg('任务添加成功')
+                    $table.reload()
+                    $('#addTaskModal').modal('hide')
+                }
+            })
+    }
+
+    function modifyTask() {
+        let taskName = $('#modifyTaskName').val()
+        let fixedRate = $('#modifyFixedRate').val()
+        let taskCron = $('#modifyTaskCron').val()
+        let taskPeriod = $('#modifyTaskPeriod').val()
+        let initialDelay = $('#modifyInitialDelay').val()
+        let immediately = $('#modifyImmediately').val()
+        let taskParam = $('#modifyTaskParam').val()
+        if (taskCron) {
+            fixedRate = null
+        }
+        let modifyParam = {
+            taskId: currentTask.id,
+            param: taskParam,
+            taskName,
+            trigger: {
+                cron: taskCron,
+                period: taskPeriod,
+                initialDelay,
+                fixedRate,
+                immediately
+            }
+        }
+        http.post('/apis/tasks/modify', modifyParam)
+            .then(res => {
+                if (res.success === true) {
+                    msg('任务修改成功')
+                    $table.reload()
+                    $('#editTaskModal').modal('hide')
+                }
+            })
+    }
+
+    function msg(message) {
+        $('#alert strong').text(message)
+        $('#alert').show()
+        setTimeout(() => $('#alert').hide(), 3000)
+    }
+
+    const unit_second = 1000
+    const unit_minutes = unit_second * 60
+    const unit_hour = unit_minutes * 60
+
+    function handleNumber(number, fractionDigits = 3) {
+        return Number(number.toFixed(fractionDigits))
+    }
+
+    function showTaskEdit(task) {
+        currentTask = task
+        $('#modifyTaskName').val(task.name)
+        $('#modifyJobGroup').val(task.job.key.group)
+        $('#modifyJobName').val(task.job.key.name)
+        let cron = task.trigger.cron
+        if (cron) {
+            $('#modifyFixedRate').val('true')
+        } else {
+            $('#modifyFixedRate').val(task.trigger.fixedRate + '')
+        }
+        $('#modifyTaskCron').val(task.trigger.cron)
+        $('#modifyTaskPeriod').val(task.trigger.period)
+        $('#modifyInitialDelay').val(task.trigger.initialDelay)
+        $('#modifyImmediately').val(task.trigger.immediately + '')
+        $('#modifyTaskParam').val(task.param || '{}')
+        $('#editTaskModal').modal('show')
+    }
+
+    function initTable() {
+        $table.initialize({
+            url: '/apis/tasks',
+            buttons: [
+                {
+                    text: '添加',
+                    type: 'success',
+                    onclick() {
+                        showTaskAdd()
+                    }
+                }
+            ],
+            columns: [
+                // {
+                //     checkbox: true,
+                //     visible: true                  //是否显示复选框
+                // },
+                {
+                    field: 'id',
+                    title: '任务ID',
+                    width: 150
+                }, {
+                    field: 'name',
+                    title: '任务名称',
+                    searchable: true
+                }, {
+                    field: 'job.key.group',
+                    title: 'Job分组'
+                }, {
+                    field: 'job.key.name',
+                    title: 'Job名称'
+                }, {
+                    field: 'trigger.cron',
+                    title: 'cron'
+                }, {
+                    field: 'trigger.period',
+                    title: '执行周期',
+                    formatter(v, row, index) {
+                        const trigger = row.trigger
+                        if (!trigger || trigger.cron) {
+                            return '-'
+                        }
+                        const period = v
+                        let showValue
+                        if (period > unit_hour) {
+                            showValue = handleNumber(period / unit_hour) + ' H'
+                        } else if (period > unit_minutes) {
+                            showValue = handleNumber(period / unit_minutes) + ' M'
+                        } else {
+                            showValue = handleNumber(period / unit_second) + ' S'
+                        }
+                        return showValue
+                    }
+                }, {
+                    field: 'trigger.fixedRate',
+                    title: '执行方式',
+                    formatter(v, row, index) {
+                        return v === false ? '固定延迟' : '固定间隔'
+                    }
+                }, {
+                    field: 'paused',
+                    title: '运行状态',
+                    formatter(value, row, index) {
+                        return value === true ? `<span class="error-text">已暂停</span>` : `<span class="success-text">运行中</span>`
+                    }
+                }, {
+                    field: 'valid',
+                    title: '有效状态',
+                    formatter(value, row, index) {
+                        return value === true ? `<span class="success-text">正常</span>` : `<span class="error-text">已过期</span>`
+                    }
+                }, {
+                    field: 'available',
+                    title: '是否可用',
+                    formatter(value, row, index) {
+                        return value === true ? `<span class="success-text">是</span>` : `<span class="error-text">否</span>`
+                    }
+                }, {
+                    field: 'param',
+                    title: '执行参数'
+                }, {
+                    field: 'handle',
+                    title: '操作',
+                    fullShow: true,
+                    width: 200,
+                    formatter: operateFormatter,
+                    events: {
+                        'click .trigger': function (e, value, row, index) {
+                            showTriggerParamEdit(row)
+                        },
+                        'click .edit': function (e, value, row, index) {
+                            showTaskEdit(row)
+                        },
+                        'click .pause': function (e, value, row, index) {
+                            pauseTask(row)
+                        },
+                        'click .resume': function (e, value, row, index) {
+                            resumeTask(row)
+                        },
+                        'click .console': function (e, value, row, index) {
+                            window.open(`task-console?taskId=${row.id}&taskName=${row.name}`, '_blank')
+                        },
+                        'click .remove': function (e, value, row, index) {
+                            showRemoveConfirm(row)
+                        },
+                        'click .record': function (e, value, row, index) {
+                            showRecords(row)
+                        }
+                    }
+                }],
+            responseHandler: function (res) {
+                supportQuery = res.supportQuery
+                if (res.success === true) {
+                    return res.data
+                }
+                return {
+                    rows: [],
+                    total: 0
+                }
+            },
+        })
+    }
+
+    function showTaskAdd() {
+        $('#addTaskModal').modal('show')
+    }
+
+    $(function () {
+        $table = new Table()
+        initTable()
+        $('#jobId').select2({
+            language: "zh-CN",
+            placeholder: '请选择',
+            allowClear: true,
+            ajax: {
+                type: 'GET',
+                url: '/apis/searchJobs',
+                data: function (params) {
+                    return {
+                        searchKey: params.term
+                    }
+                },
+                processResults: function (data) {
+                    let jobs = data.data
+                    let results = jobs.map(job => {
+                        let description = job.description
+                        if (!description) {
+                            let kd = job.key
+                            description = `${kd.group}-${kd.name}`
+                        }
+                        return {
+                            id: job.id,
+                            text: description
+                        }
+                    })
+                    return {results}
+                }
+            }
+        })
+        $('#alert a').click(function () {
+            $(this).closest('div').hide()
+        })
+        $.fn.modal.Constructor.prototype.enforceFocus = function () {
+        }
+    })
+</script>
+</html>

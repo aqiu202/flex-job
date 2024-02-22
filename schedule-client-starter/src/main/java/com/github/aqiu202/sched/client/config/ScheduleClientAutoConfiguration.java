@@ -1,0 +1,111 @@
+package com.github.aqiu202.sched.client.config;
+
+import com.github.aqiu202.sched.client.ScheduleClient;
+import com.github.aqiu202.sched.client.ScheduleNettyClient;
+import com.github.aqiu202.sched.core.job.Job;
+import com.github.aqiu202.sched.core.schedule.LocaleScheduler;
+import com.github.aqiu202.sched.core.schedule.ScheduleTaskFactory;
+import com.github.aqiu202.sched.core.schedule.Scheduler;
+import com.github.aqiu202.sched.core.schedule.Task;
+import com.github.aqiu202.sched.core.server.IPAddress;
+import com.github.aqiu202.sched.core.server.ServerAddress;
+import com.github.aqiu202.sched.core.task.SimpleScheduleTaskFactory;
+import com.github.aqiu202.sched.core.util.StringUtils;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.web.ServerProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.ConfigurableEnvironment;
+import org.springframework.core.env.Environment;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Configuration
+@ConditionalOnProperty(name = "schedule-client.enabled", havingValue = "true", matchIfMissing = true)
+@EnableConfigurationProperties(ScheduleClientProperty.class)
+public class ScheduleClientAutoConfiguration {
+
+    @Bean
+    public ScheduledJobMethodProcessor scheduledJobMethodProcessor() {
+        return new ScheduledJobMethodProcessor();
+    }
+
+    @Configuration
+    @ConditionalOnProperty(name = "schedule-client.offline", havingValue = "false", matchIfMissing = true)
+    static class OnlineClientAutoConfiguration {
+
+        @Bean
+        public ScheduleClient scheduleClient(List<Task<?>> tasks,
+                                             ConfigurableEnvironment environment,
+                                             ServerProperties serverProperties,
+                                             ScheduleClientProperty clientProperty) {
+            Integer port = serverProperties.getPort();
+            IPAddress webEndpoint = new IPAddress(port);
+            String name = this.generateClient(clientProperty, environment, webEndpoint);
+            ScheduleNettyClient client = new ScheduleNettyClient(name);
+            client.setWebEndpoint(webEndpoint);
+            client.setMessageSerializerName(clientProperty.getSerializerName());
+            List<Job<?>> jobs = tasks.stream()
+                    .map(Task::getJob)
+                    .distinct().collect(Collectors.toList());
+            client.addJobs(jobs);
+            if (clientProperty.isSupportInitializedTask()) {
+                client.addInitializedTasks(tasks);
+            }
+            client.setWeight(clientProperty.getWeight());
+            client.setRetryDelay(clientProperty.getRetryDelay());
+            ScheduleClientProperty.LoggerProperty logger = clientProperty.getLogger();
+            client.setLoggerLevel(logger.getLevel());
+            client.setLoggerName(logger.getName());
+            this.connectWithDaemonThread(client, clientProperty.getServerAddress());
+            return client;
+        }
+
+        private void connectWithDaemonThread(ScheduleNettyClient client, IPAddress serverAddress) {
+            Thread daemonThread = new Thread(() -> client.connect(serverAddress));
+            daemonThread.setName("ScheduleClient-Thread");
+            daemonThread.setDaemon(true);
+            daemonThread.start();
+        }
+
+        private String generateClientAddress(ServerAddress address) {
+            return String.format("%s:%d", address.getHost(), address.getPort());
+        }
+
+        private String generateClient(ScheduleClientProperty clientProperty, Environment environment, ServerAddress address) {
+            String name = clientProperty.getName();
+            if (StringUtils.isBlank(name)) {
+                name = environment.getProperty("spring.application.name");
+            }
+            String applicationName = StringUtils.isNotBlank(name) ? name : "application";
+            return String.format("%s(%s)", applicationName, this.generateClientAddress(address));
+        }
+
+    }
+
+    @Configuration
+    @ConditionalOnProperty(name = "schedule-client.offline", havingValue = "true")
+    static class OfflineClientAutoConfiguration {
+
+        @Bean
+        @ConditionalOnMissingBean(ScheduleTaskFactory.class)
+        public ScheduleTaskFactory scheduleTaskFactory(ScheduleClientProperty clientProperty) {
+            SimpleScheduleTaskFactory scheduleTaskFactory = new SimpleScheduleTaskFactory(clientProperty.getWorkThreads());
+            scheduleTaskFactory.setSchedulerThreads(clientProperty.getScheduleThreads());
+            return scheduleTaskFactory;
+        }
+
+        @Bean
+        public Scheduler scheduler(List<Task<?>> tasks,
+                                   ScheduleTaskFactory scheduleTaskFactory) {
+            LocaleScheduler scheduler = new LocaleScheduler(scheduleTaskFactory);
+            tasks.forEach(scheduler::schedule);
+            return scheduler;
+        }
+    }
+
+
+}

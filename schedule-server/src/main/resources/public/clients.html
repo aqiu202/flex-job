@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>定时任务-客户端管理</title>
+    <!--  <base href="/">-->
+    <link href="components/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="components/bootstrap-table/bootstrap-table.min.css" rel="stylesheet">
+    <link href="components/select2/select2.min.css" rel="stylesheet">
+    <link href="components/table/index.css" rel="stylesheet">
+    <style>
+        .msg {
+            display: none;
+            position: absolute;
+            width: 50%;
+            height: 50px;
+            left: 0;
+            right: 0;
+            margin: auto;
+            top: 0;
+            bottom: 0;
+            z-index: 99999;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="table-container">
+    </div>
+    <div class="modal fade" id="clientInfo" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×
+                    </button>
+                    <h4 class="modal-title">客户端信息</h4>
+                </div>
+                <div class="modal-body">
+                    <form class="form-horizontal" role="form">
+                        <div class="form-group">
+                            <label for="clientName" class="col-sm-3 control-label">客户端名称</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" id="clientName" readonly>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="clientAddress" class="col-sm-3 control-label">客户端地址</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" id="clientAddress" readonly>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="weight" class="col-sm-3 control-label">权重值</label>
+                            <div class="col-sm-9">
+                                <input type="number" class="form-control" id="weight"
+                                       placeholder="请输入权重值">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="saveClient()">保存</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+    </div>
+    <div id="alert" class="alert alert-success msg">
+        <a href="#" class="close">
+            &times;
+        </a>
+        <strong></strong>
+    </div>
+</div>
+</body>
+<script src="components/jquery/jquery.3.7.0.min.js"></script>
+<script src="components/bootstrap/js/bootstrap.min.js"></script>
+<script src="components/bootstrap-table/bootstrap-table.min.js"></script>
+<script src="components/bootstrap-table/locale/bootstrap-table-zh-CN.min.js"></script>
+<script src="components/select2/select2.min.js"></script>
+<script src="components/select2/locale/zh-CN.js"></script>
+<script src="components/table/colResizable.min.js"></script>
+<script src="components/ajax/index.js"></script>
+<script src="components/table/index.js"></script>
+<script>
+    let $table
+    let rows = 10
+    let currentClientAddress = ''
+    const http = NoahAjax.create();
+    http.addResponseInterceptor((res) => {
+        return res.data;
+    })
+
+    function operateFormatter(value, row, index) {
+        return [
+            '<button class="btn-mini btn-success edit">',
+            '编辑',
+            '</button>',
+        ].join('')
+    }
+
+    function showEdit(client = {name: '', clientAddress: '', weight: 0}) {
+        currentClientAddress = client.clientAddress
+        $('#clientName').val(client.name)
+        $('#clientAddress').val(client.clientAddress)
+        $('#weight').val(client.weight)
+        $('#clientInfo').modal('show')
+    }
+
+    function saveClient() {
+        let name = $('#clientName').val()
+        let clientAddress = $('#clientAddress').val()
+        let weight = $('#weight').val()
+        let client = {
+            clientAddress,
+            name,
+            weight
+        }
+        http.post('/apis/clients', client).then(res => {
+            if (res.success === true) {
+                msg('保存成功')
+                loadTable()
+                $('#clientInfo').modal('hide')
+            }
+        })
+    }
+
+
+    function msg(message) {
+        $('#alert strong').text(message)
+        $('#alert').show()
+        setTimeout(() => $('#alert').hide(), 3000)
+    }
+
+    function initTable() {
+        $table.initialize({
+            data: [],
+            columns: [
+                // {
+                //     checkbox: true,
+                //     visible: true                  //是否显示复选框
+                // },
+                {
+                    field: 'name',
+                    title: '客户端名称'
+                }, {
+                    field: 'address',
+                    title: '客户端地址'
+                }, {
+                    field: 'weight',
+                    title: '权重值'
+                }, {
+                    field: 'available',
+                    title: '是否可用',
+                    formatter(value, row, index) {
+                        return value === true ? `<span class="success-text">是</span>` : `<span class="error-text">否</span>`
+                    }
+                }, {
+                    field: 'jobs',
+                    title: 'Job数量',
+                    formatter(value, row, index) {
+                        return value && value.length ? value.length : 0
+                    }
+                }, {
+                    field: 'initializedTasks',
+                    title: '初始化任务数量',
+                    formatter(value, row, index) {
+                        return value && value.length ? value.length : 0
+                    }
+                }, {
+                    field: '',
+                    title: '操作',
+                    formatter: operateFormatter,
+                    events: {
+                        'click .edit': function (e, value, row, index) {
+                            // alert('oYu click like action, row: ' + JSON.stringify(row))
+                            showEdit(row)
+                        }
+                    }
+                }],
+            onRefresh(params) {
+                loadTable()
+            }
+        })
+    }
+
+    function loadTable() {
+        http.get('/apis/clients').then(res => {
+            if (res.success) {
+                $table.loadData(res.data)
+            }
+        })
+    }
+
+    $(function () {
+        $table = new Table()
+        initTable()
+        loadTable()
+        $('#alert a').click(function () {
+            $(this).closest('div').hide()
+        })
+    })
+</script>
+</html>

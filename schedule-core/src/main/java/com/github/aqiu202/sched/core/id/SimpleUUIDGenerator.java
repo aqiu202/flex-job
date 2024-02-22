@@ -1,0 +1,18 @@
+package com.github.aqiu202.sched.core.id;
+
+import javax.annotation.Nonnull;
+import java.util.UUID;
+
+/**
+ * <pre>SimpleUUIDGenerator</pre>
+ *
+ * @author aqiu 2020/12/2 15:25
+ **/
+public class SimpleUUIDGenerator implements IdGenerator<String> {
+
+    @Nonnull
+    @Override
+    public String nextId() {
+        return UUID.randomUUID().toString().replace("-", "");
+    }
+}

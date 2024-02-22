@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>定时任务-任务记录管理</title>
+    <!--  <base href="/">-->
+    <link href="components/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="components/bootstrap-table/bootstrap-table.min.css" rel="stylesheet">
+    <link href="components/select2/select2.min.css" rel="stylesheet">
+    <link href="components/table/index.css" rel="stylesheet">
+    <style>
+        .msg {
+            display: none;
+            position: absolute;
+            width: 50%;
+            height: 50px;
+            left: 0;
+            right: 0;
+            margin: auto;
+            top: 0;
+            bottom: 0;
+            z-index: 99999;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="table-container"></div>
+    <div id="alert" class="alert alert-success msg">
+        <a href="#" class="close">
+            &times;
+        </a>
+        <strong></strong>
+    </div>
+</div>
+</body>
+<script src="components/jquery/jquery.3.7.0.min.js"></script>
+<script src="components/bootstrap/js/bootstrap.min.js"></script>
+<script src="components/bootstrap-table/bootstrap-table.min.js"></script>
+<script src="components/bootstrap-table/locale/bootstrap-table-zh-CN.min.js"></script>
+<script src="components/select2/select2.min.js"></script>
+<script src="components/select2/locale/zh-CN.js"></script>
+<script src="components/table/colResizable.min.js"></script>
+<script src="components/ajax/index.js"></script>
+<script src="components/table/index.js"></script>
+<script>
+    const searchObject = new URLSearchParams(location.search)
+    let taskId = searchObject.get('taskId')
+    let $table
+    let rows = 10
+    const http = NoahAjax.create()
+    http.addResponseInterceptor((res) => {
+        return res.data;
+    })
+    let typeOptions = [
+        {
+            id: '1',
+            text: '任务执行记录'
+        },
+        {
+            id: '2',
+            text: '任务执行结果'
+        },
+        {
+            id: '3',
+            text: '任务暂停'
+        },
+        {
+            id: '4',
+            text: '任务恢复'
+        },
+        {
+            id: '5',
+            text: '任务更新'
+        },
+        {
+            id: '6',
+            text: '任务手动触发'
+        },
+        {
+            id: '7',
+            text: '客户端日志'
+        },
+        {
+            id: '8',
+            text: '任务不可用'
+        },
+        {
+            id: '9',
+            text: '任务可用'
+        }
+    ]
+
+    function initTable() {
+        $table.initialize({
+            url: '/apis/tasks/record',
+            columns: [
+                {
+                    field: 'id',
+                    title: '记录ID',
+                    width: 150
+                }, {
+                    field: 'type',
+                    title: '记录类型',
+                    searchable: {
+                        type: 'select',
+                        options: typeOptions
+                    },
+                    formatter: (value) => {
+                        let text = '未知类型'
+                        typeOptions.forEach((item) => {
+                            if (item.id == value) {
+                                text = item.text
+                            }
+                        })
+                        return text
+                    }
+                }, {
+                    field: 'task.id',
+                    title: '任务ID'
+                }, {
+                    field: 'task.name',
+                    title: '任务名称'
+                }, {
+                    field: 'clientAddr',
+                    title: '客户端地址'
+                }, {
+                    field: 'clientName',
+                    title: '客户端名称'
+                }, {
+                    field: 'result',
+                    title: '执行结果'
+                }, {
+                    field: 'description',
+                    title: '日志内容'
+                }, {
+                    field: 'createdTime',
+                    title: '创建时间',
+                    searchable: {
+                        type: 'date'
+                    }
+                }
+            ],
+            onQueryParams(params) {
+                if (taskId) {
+                    params.taskId = taskId
+                }
+                return params
+            }
+        })
+    }
+
+    $(function () {
+        $table = new Table()
+        initTable()
+        $('#alert a').click(function () {
+            $(this).closest('div').hide()
+        })
+        $.fn.modal.Constructor.prototype.enforceFocus = function () {
+        }
+    })
+</script>
+</html>

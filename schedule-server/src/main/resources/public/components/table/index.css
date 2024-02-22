@@ -1,0 +1,74 @@
+.bootstrap-table .fixed-table-container .table td, .bootstrap-table .fixed-table-container .table th {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sched-table .tooltip-item {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sched-table .form-item{
+    clear: none;
+    height: auto;
+    text-align-last: auto
+}
+.sched-table .search-block{
+     background: #f1f1f1d1;
+     margin: 8px 0;
+     padding: 5px;
+     border-radius: 5px;
+}
+.form-group {
+    text-align: left;
+}
+.clear {
+    clear: both;
+}
+.msg {
+    display: none;
+    position: absolute;
+    width: 33%;
+    height: 50px;
+    left: 0;
+    right: 0;
+    margin: auto;
+    top:50px;
+    /*bottom: 0;*/
+    z-index: 99999;
+}
+.sched-table .form-item{
+    margin-top: 8px;
+    /*text-align: center;*/
+}
+.sched-table .form-label {
+    text-align: right;
+    width: 120px;
+    margin-right: 0;
+}
+.sched-table .form-label:after {
+    display: inline;
+    content: ':';
+}
+.sched-table .form-item .select2-container,.sched-table .form-input {
+    width: calc(100% - 140px) !important;
+    margin-left: 10px;
+}
+.select2-dropdown {
+    z-index: 2000;
+}
+.handle-btn {
+    margin-left: 5px;
+    cursor: pointer;
+}
+.btn.btn-default:hover {
+    cursor: pointer;
+}
+.success-text {
+    color: green;
+}
+.error-text {
+    color: red;
+}
