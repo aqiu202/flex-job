@@ -3,7 +3,7 @@ package com.github.aqiu202.sched.server.handler.controller;
 import com.github.aqiu202.sched.server.task.TaskManager;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
-import com.github.aqiu202.sched.core.util.CollectionUtils;
+import com.github.aqiu202.sched.util.CollectionUtils;
 import com.github.aqiu202.sched.server.data.JsonResult;
 import com.github.aqiu202.sched.server.job.JobStore;
 import com.github.aqiu202.sched.server.manage.GroupTaskManager;

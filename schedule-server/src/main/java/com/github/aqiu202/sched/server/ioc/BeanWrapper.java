@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.server.ioc;
 
-import com.github.aqiu202.sched.core.util.ClassUtils;
+import com.github.aqiu202.sched.util.ClassUtils;
 
 public class BeanWrapper {
 

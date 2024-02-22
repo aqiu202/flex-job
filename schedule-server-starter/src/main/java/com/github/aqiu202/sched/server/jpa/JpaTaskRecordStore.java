@@ -1,13 +1,12 @@
 package com.github.aqiu202.sched.server.jpa;
 
-import com.github.aqiu202.sched.core.util.StringUtils;
+import com.github.aqiu202.sched.util.StringUtils;
 import com.github.aqiu202.sched.server.data.Pagination;
 import com.github.aqiu202.sched.server.data.SimplePagination;
 import com.github.aqiu202.sched.server.data.TaskRecord;
 import com.github.aqiu202.sched.server.data.TaskRecordStore;
 import com.github.aqiu202.sched.server.entity.ScheduleTaskRecordEntity;
 
-import javax.persistence.EntityManager;
 import javax.persistence.EntityManagerFactory;
 import java.time.LocalDate;
 import java.time.LocalDateTime;

@@ -16,7 +16,8 @@
         <module>schedule-client</module>
         <module>schedule-client-starter</module>
         <module>schedule-server-starter</module>
-<!--        <module>schedule-server-springboot</module>-->
+        <module>schedule-utils</module>
+        <!--        <module>schedule-server-springboot</module>-->
     </modules>
 
     <properties>
@@ -30,8 +31,8 @@
         <spring.boot.version>2.7.12</spring.boot.version>
         <hibernate.version>5.6.14.Final</hibernate.version>
         <protostuff.version>1.8.0</protostuff.version>
-        <maven.compiler.source>11</maven.compiler.source>
-        <maven.compiler.target>11</maven.compiler.target>
+        <maven.compiler.source>8</maven.compiler.source>
+        <maven.compiler.target>8</maven.compiler.target>
     </properties>
 
     <dependencies>
@@ -96,6 +97,11 @@
             <dependency>
                 <groupId>com.github.aqiu202</groupId>
                 <artifactId>schedule-client-starter</artifactId>
+                <version>${scheduler.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.aqiu202</groupId>
+                <artifactId>schedule-utils</artifactId>
                 <version>${scheduler.version}</version>
             </dependency>
             <dependency>

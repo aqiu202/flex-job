@@ -3,9 +3,9 @@ package com.github.aqiu202.sched.core.task;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.runtime.TaskParameters;
 import com.github.aqiu202.sched.core.schedule.Task;
-import com.github.aqiu202.sched.core.server.SafeResource;
+import com.github.aqiu202.sched.core.safe.SafeResource;
 import com.github.aqiu202.sched.core.trigger.TriggerDescriptor;
-import com.github.aqiu202.sched.core.util.StringUtils;
+import com.github.aqiu202.sched.util.StringUtils;
 
 import java.util.Objects;
 

@@ -2,8 +2,8 @@ package com.github.aqiu202.sched.server.entity;
 
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.key.JobKeyDescriptor;
-import com.github.aqiu202.sched.core.util.JacksonUtils;
-import com.github.aqiu202.sched.core.util.StringUtils;
+import com.github.aqiu202.sched.util.JacksonUtils;
+import com.github.aqiu202.sched.util.StringUtils;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;

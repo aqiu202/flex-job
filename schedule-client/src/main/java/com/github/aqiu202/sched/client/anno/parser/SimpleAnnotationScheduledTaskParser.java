@@ -7,7 +7,7 @@ import com.github.aqiu202.sched.client.anno.ScheduledJob;
 import com.github.aqiu202.sched.core.key.JobKey;
 import com.github.aqiu202.sched.core.runtime.TaskParameters;
 import com.github.aqiu202.sched.core.trigger.Trigger;
-import com.github.aqiu202.sched.core.util.StringUtils;
+import com.github.aqiu202.sched.util.StringUtils;
 
 import java.lang.reflect.Method;
 

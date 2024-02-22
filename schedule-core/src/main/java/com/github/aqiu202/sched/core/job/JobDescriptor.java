@@ -1,8 +1,8 @@
 package com.github.aqiu202.sched.core.job;
 
 import com.github.aqiu202.sched.core.key.JobKeyDescriptor;
-import com.github.aqiu202.sched.core.server.SafeResource;
-import com.github.aqiu202.sched.core.util.StringUtils;
+import com.github.aqiu202.sched.core.safe.SafeResource;
+import com.github.aqiu202.sched.util.StringUtils;
 
 import java.util.Objects;
 import java.util.Properties;

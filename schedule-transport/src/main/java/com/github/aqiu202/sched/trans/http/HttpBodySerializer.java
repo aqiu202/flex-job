@@ -1,4 +1,4 @@
-package com.github.aqiu202.sched.core.http;
+package com.github.aqiu202.sched.trans.http;
 
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;

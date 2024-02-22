@@ -1,11 +1,11 @@
 package com.github.aqiu202.sched.client;
 
 import com.github.aqiu202.sched.client.scan.TaskScanner;
-import com.github.aqiu202.sched.core.http.HttpNettyClient;
+import com.github.aqiu202.sched.trans.http.HttpNettyClient;
 import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.schedule.LocaleScheduler;
 import com.github.aqiu202.sched.core.schedule.Task;
-import com.github.aqiu202.sched.core.server.IPAddress;
+import com.github.aqiu202.sched.trans.server.IPAddress;
 import io.netty.handler.codec.http.*;
 import org.junit.Test;
 

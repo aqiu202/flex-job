@@ -1,4 +1,4 @@
-package com.github.aqiu202.sched.core.msg;
+package com.github.aqiu202.sched.trans.msg;
 
 import io.netty.util.concurrent.Promise;
 

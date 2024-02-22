@@ -2,8 +2,8 @@ package com.github.aqiu202.sched.trans.msg.simple;
 
 import com.github.aqiu202.sched.trans.msg.Operation;
 import com.github.aqiu202.sched.trans.msg.OperationResult;
-import com.github.aqiu202.sched.core.client.AbstractScheduleJobClient;
-import com.github.aqiu202.sched.core.client.ScheduleJobClient;
+import com.github.aqiu202.sched.trans.client.AbstractScheduleJobClient;
+import com.github.aqiu202.sched.trans.client.ScheduleJobClient;
 
 public class RegisterOperation extends AbstractScheduleJobClient implements Operation, ScheduleJobClient {
 

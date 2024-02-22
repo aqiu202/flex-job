@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.server.http.method;
 
-import com.github.aqiu202.sched.core.util.ReflectionUtils;
+import com.github.aqiu202.sched.util.ReflectionUtils;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;

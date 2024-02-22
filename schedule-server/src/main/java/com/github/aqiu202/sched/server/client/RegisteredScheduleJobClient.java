@@ -2,8 +2,8 @@ package com.github.aqiu202.sched.server.client;
 
 import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
-import com.github.aqiu202.sched.core.client.ScheduleJobClient;
-import com.github.aqiu202.sched.core.server.ServerAddress;
+import com.github.aqiu202.sched.trans.client.ScheduleJobClient;
+import com.github.aqiu202.sched.trans.server.ServerAddress;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
 
 import java.net.SocketAddress;

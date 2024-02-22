@@ -1,4 +1,4 @@
-package com.github.aqiu202.sched.core.server;
+package com.github.aqiu202.sched.core.safe;
 
 public interface SafeResource {
 

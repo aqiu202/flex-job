@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.server.handler.controller;
 
-import com.github.aqiu202.sched.core.client.ScheduleJobClient;
+import com.github.aqiu202.sched.trans.client.ScheduleJobClient;
 import com.github.aqiu202.sched.server.client.ClientStore;
 import com.github.aqiu202.sched.server.data.JsonResult;
 import com.github.aqiu202.sched.trans.msg.simple.RegisterOperation;

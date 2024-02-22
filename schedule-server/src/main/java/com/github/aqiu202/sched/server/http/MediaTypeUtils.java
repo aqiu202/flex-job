@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.server.http;
 
-import com.github.aqiu202.sched.core.util.StringUtils;
+import com.github.aqiu202.sched.util.StringUtils;
 import javax.ws.rs.core.MediaType;
 
 public abstract class MediaTypeUtils {

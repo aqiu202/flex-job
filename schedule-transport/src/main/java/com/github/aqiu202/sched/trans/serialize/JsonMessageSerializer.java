@@ -2,7 +2,7 @@ package com.github.aqiu202.sched.trans.serialize;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.aqiu202.sched.core.util.JacksonUtils;
+import com.github.aqiu202.sched.util.JacksonUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

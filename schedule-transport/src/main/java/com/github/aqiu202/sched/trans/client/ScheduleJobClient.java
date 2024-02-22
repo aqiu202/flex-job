@@ -1,11 +1,11 @@
-package com.github.aqiu202.sched.core.client;
+package com.github.aqiu202.sched.trans.client;
 
 import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.schedule.Task;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
-import com.github.aqiu202.sched.core.server.SafeResource;
-import com.github.aqiu202.sched.core.server.ServerAddress;
+import com.github.aqiu202.sched.core.safe.SafeResource;
+import com.github.aqiu202.sched.trans.server.ServerAddress;
 
 import java.util.List;
 

@@ -4,7 +4,7 @@ import com.github.aqiu202.sched.core.id.IdGenerator;
 import com.github.aqiu202.sched.core.id.StringSnowFlakeIdGenerator;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.key.JobKeyDescriptor;
-import com.github.aqiu202.sched.core.util.StringUtils;
+import com.github.aqiu202.sched.util.StringUtils;
 import com.github.aqiu202.sched.server.data.KeyCounter;
 import com.github.aqiu202.sched.server.data.Pagination;
 import org.slf4j.Logger;

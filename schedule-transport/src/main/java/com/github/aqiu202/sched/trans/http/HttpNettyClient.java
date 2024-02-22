@@ -1,6 +1,6 @@
-package com.github.aqiu202.sched.core.http;
+package com.github.aqiu202.sched.trans.http;
 
-import com.github.aqiu202.sched.core.server.ServerAddress;
+import com.github.aqiu202.sched.trans.server.ServerAddress;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelOption;

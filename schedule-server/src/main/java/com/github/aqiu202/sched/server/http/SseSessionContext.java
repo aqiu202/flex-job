@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.server.http;
 
-import com.github.aqiu202.sched.core.util.CollectionUtils;
-import com.github.aqiu202.sched.core.util.StringUtils;
+import com.github.aqiu202.sched.util.CollectionUtils;
+import com.github.aqiu202.sched.util.StringUtils;
 import io.netty.channel.ChannelHandlerContext;
 
 import java.util.ArrayList;

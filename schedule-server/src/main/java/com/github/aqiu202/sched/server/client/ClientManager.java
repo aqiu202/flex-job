@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.server.client;
 
-import com.github.aqiu202.sched.core.client.ScheduleJobClient;
+import com.github.aqiu202.sched.trans.client.ScheduleJobClient;
 import com.github.aqiu202.sched.server.data.ClientNetworkRelation;
 import com.github.aqiu202.sched.server.data.ClientSessionRelation;
 import io.netty.channel.Channel;

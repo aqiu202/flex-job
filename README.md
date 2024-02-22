@@ -4,6 +4,7 @@
 - aqiu
 
 ### 项目说明
+- schedule-utils 任务调度工具包
 - schedule-client 任务调度客户端依赖包
 - schedule-client-starter 任务调度客户端SpringBootStarter包
 - schedule-core 任务调度核心依赖包

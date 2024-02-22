@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.client;
 
-import com.github.aqiu202.sched.core.server.ServerAddress;
+import com.github.aqiu202.sched.trans.server.ServerAddress;
 import com.github.aqiu202.sched.trans.endpoint.AutoShutdownEndpoint;
 import com.github.aqiu202.sched.trans.log.LoggerCustomizer;
 

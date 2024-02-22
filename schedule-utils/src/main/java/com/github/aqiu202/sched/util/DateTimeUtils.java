@@ -1,4 +1,4 @@
-package com.github.aqiu202.sched.core.util;
+package com.github.aqiu202.sched.util;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;

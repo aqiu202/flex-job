@@ -1,8 +1,8 @@
-package com.github.aqiu202.sched.core.http;
+package com.github.aqiu202.sched.trans.http;
 
-import com.github.aqiu202.sched.core.server.IPAddress;
-import com.github.aqiu202.sched.core.server.ServerAddress;
-import com.github.aqiu202.sched.core.util.StringUtils;
+import com.github.aqiu202.sched.trans.server.IPAddress;
+import com.github.aqiu202.sched.trans.server.ServerAddress;
+import com.github.aqiu202.sched.util.StringUtils;
 import io.netty.handler.codec.http.FullHttpRequest;
 import io.netty.handler.codec.http.FullHttpResponse;
 

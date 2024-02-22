@@ -13,8 +13,8 @@
     <version>1.0-SNAPSHOT</version>
 
     <properties>
-        <maven.compiler.source>11</maven.compiler.source>
-        <maven.compiler.target>11</maven.compiler.target>
+        <maven.compiler.source>8</maven.compiler.source>
+        <maven.compiler.target>8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -23,24 +23,6 @@
             <groupId>com.github.aqiu202</groupId>
             <artifactId>schedule-transport</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.github.aqiu202</groupId>
-            <artifactId>schedule-core</artifactId>
-        </dependency>
-        <!-- https://mvnrepository.com/artifact/org.python/jython-standalone -->
-<!--        <dependency>-->
-<!--            <groupId>org.python</groupId>-->
-<!--            <artifactId>jython-standalone</artifactId>-->
-<!--            <version>2.7.3</version>-->
-<!--        </dependency>-->
-<!--        &lt;!&ndash; https://mvnrepository.com/artifact/org.apache.groovy/groovy-all &ndash;&gt;-->
-<!--        <dependency>-->
-<!--            <groupId>org.apache.groovy</groupId>-->
-<!--            <artifactId>groovy-all</artifactId>-->
-<!--            <version>4.0.15</version>-->
-<!--            <type>pom</type>-->
-<!--        </dependency>-->
-
     </dependencies>
 
 </project>

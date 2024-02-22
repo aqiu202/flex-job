@@ -1,4 +1,4 @@
-package com.github.aqiu202.sched.core.util;
+package com.github.aqiu202.sched.util;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;

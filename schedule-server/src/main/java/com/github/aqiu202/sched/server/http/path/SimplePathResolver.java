@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.server.http.path;
 
-import com.github.aqiu202.sched.core.util.StringUtils;
+import com.github.aqiu202.sched.util.StringUtils;
 
 public class SimplePathResolver implements PathVariableResolver {
 

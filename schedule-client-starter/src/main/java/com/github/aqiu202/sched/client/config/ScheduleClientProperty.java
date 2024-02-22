@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.client.config;
 
 import com.github.aqiu202.sched.client.ScheduleNettyClient;
-import com.github.aqiu202.sched.core.server.IPAddress;
+import com.github.aqiu202.sched.trans.server.IPAddress;
 import com.github.aqiu202.sched.trans.serialize.MessageSerializerName;
 import io.netty.handler.logging.LogLevel;
 import org.springframework.boot.context.properties.ConfigurationProperties;

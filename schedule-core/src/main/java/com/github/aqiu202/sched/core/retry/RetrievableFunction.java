@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.core.retry;
 
 import com.github.aqiu202.sched.core.exp.OutNumberOfTimesException;
-import com.github.aqiu202.sched.core.util.CollectionUtils;
+import com.github.aqiu202.sched.util.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

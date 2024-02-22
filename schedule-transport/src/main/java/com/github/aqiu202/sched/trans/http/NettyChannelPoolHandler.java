@@ -1,4 +1,4 @@
-package com.github.aqiu202.sched.core.http;
+package com.github.aqiu202.sched.trans.http;
 
 import io.netty.channel.Channel;
 import io.netty.channel.pool.ChannelPoolHandler;

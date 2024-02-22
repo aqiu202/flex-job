@@ -2,7 +2,7 @@ package com.github.aqiu202.sched.client.reflect.invoke;
 
 import com.github.aqiu202.sched.client.reflect.cache.ReflectCache;
 import com.github.aqiu202.sched.client.reflect.exp.RuntimeInvokeException;
-import com.github.aqiu202.sched.core.util.ReflectionUtils;
+import com.github.aqiu202.sched.util.ReflectionUtils;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;

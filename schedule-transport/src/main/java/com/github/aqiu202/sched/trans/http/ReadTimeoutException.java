@@ -1,4 +1,4 @@
-package com.github.aqiu202.sched.core.http;
+package com.github.aqiu202.sched.trans.http;
 
 public class ReadTimeoutException extends RuntimeException{
     public ReadTimeoutException() {

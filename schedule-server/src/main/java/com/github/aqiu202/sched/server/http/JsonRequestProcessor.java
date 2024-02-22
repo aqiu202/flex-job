@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.server.http;
 
-import com.github.aqiu202.sched.core.util.JacksonUtils;
+import com.github.aqiu202.sched.util.JacksonUtils;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.http.*;

@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.server.http;
 
-import com.github.aqiu202.sched.core.util.CollectionUtils;
+import com.github.aqiu202.sched.util.CollectionUtils;
 import com.github.aqiu202.sched.server.http.path.HttpPath;
 import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http.HttpResponse;

@@ -3,8 +3,8 @@ package com.github.aqiu202.sched.server.http;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.*;
-import com.github.aqiu202.sched.core.http.HttpBodySerializer;
-import com.github.aqiu202.sched.core.util.JacksonUtils;
+import com.github.aqiu202.sched.trans.http.HttpBodySerializer;
+import com.github.aqiu202.sched.util.JacksonUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

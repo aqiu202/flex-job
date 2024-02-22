@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.server.http;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.github.aqiu202.sched.core.util.StringUtils;
+import com.github.aqiu202.sched.util.StringUtils;
 import com.github.aqiu202.sched.server.manage.ServerWorker;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.http.*;

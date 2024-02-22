@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.core.trigger;
 
 
-import com.github.aqiu202.sched.core.util.StringUtils;
+import com.github.aqiu202.sched.util.StringUtils;
 
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;

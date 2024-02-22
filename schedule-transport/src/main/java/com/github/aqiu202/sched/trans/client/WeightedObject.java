@@ -1,4 +1,4 @@
-package com.github.aqiu202.sched.core.client;
+package com.github.aqiu202.sched.trans.client;
 
 public interface WeightedObject {
 
