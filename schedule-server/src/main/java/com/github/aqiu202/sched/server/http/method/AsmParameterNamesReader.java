@@ -8,6 +8,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 基于Asm的方法参数名读取器
+ */
 public class AsmParameterNamesReader {
 
     private static final Map<String, List<String>> parameterNameMap = new HashMap<>();
