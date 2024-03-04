@@ -6,9 +6,8 @@ schedule-server:
 
 spring:
   profiles:
-    active: local
-#    active: test
-#    active: dev
+#    active: local
+    active: dev
   jpa:
     open-in-view: true
     show-sql: true
