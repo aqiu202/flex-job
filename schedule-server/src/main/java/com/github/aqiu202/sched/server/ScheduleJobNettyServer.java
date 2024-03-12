@@ -4,18 +4,19 @@ import com.github.aqiu202.sched.server.adapter.CustomTcpProtocolAdapter;
 import com.github.aqiu202.sched.server.adapter.HttpProtocolAdapter;
 import com.github.aqiu202.sched.server.adapter.ProtocolAdapter;
 import com.github.aqiu202.sched.server.client.ClientManager;
+import com.github.aqiu202.sched.server.data.TaskRecordStore;
 import com.github.aqiu202.sched.server.handler.NettyWebApplication;
 import com.github.aqiu202.sched.server.http.SseSessionContext;
-import com.github.aqiu202.sched.server.manage.GroupTaskManager;
-import com.github.aqiu202.sched.server.manage.ServerWorker;
-import com.github.aqiu202.sched.server.task.TaskManager;
-import com.github.aqiu202.sched.trans.handler.DefaultExceptionHandler;
-import com.github.aqiu202.sched.server.data.TaskRecordStore;
-import com.github.aqiu202.sched.server.net.CustomPortUnificationServerHandler;
-import com.github.aqiu202.sched.server.net.HttpServerProcessHandler;
 import com.github.aqiu202.sched.server.ioc.InjectContext;
 import com.github.aqiu202.sched.server.ioc.SimpleInjectContext;
 import com.github.aqiu202.sched.server.job.JobManager;
+import com.github.aqiu202.sched.server.manage.GroupTaskManager;
+import com.github.aqiu202.sched.server.manage.ServerWorker;
+import com.github.aqiu202.sched.server.net.CustomPortUnificationServerHandler;
+import com.github.aqiu202.sched.server.net.HttpServerProcessHandler;
+import com.github.aqiu202.sched.server.net.SseSessionRequestOperationHandler;
+import com.github.aqiu202.sched.server.task.TaskManager;
+import com.github.aqiu202.sched.trans.handler.DefaultExceptionHandler;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
@@ -99,7 +100,7 @@ public class ScheduleJobNettyServer implements ScheduleServer {
     protected SseSessionContext findSseSessionContext() {
         if (this.sseSessionContext == null) {
             this.sseSessionContext = new SseSessionContext();
-            this.getServerWorker().setSessionContext(this.sseSessionContext);
+            this.getServerWorker().addRequestHandler(new SseSessionRequestOperationHandler(this.sseSessionContext));
         }
         return this.sseSessionContext;
     }

@@ -1,20 +1,19 @@
 package com.github.aqiu202.sched.trans.msg;
 
 import com.github.aqiu202.sched.trans.msg.simple.*;
-import com.github.aqiu202.sched.trans.msg.simple.*;
 
 public enum OperationCommand {
 
-    register(1, RegisterOperation.class, RegisterOperationResult.class),
-    keepalive(2, KeepaliveOperation.class, KeepaliveOperationResult.class),
-    unregister(3, UnregisterOperation.class, UnregisterOperationResult.class),
-    trigger(4, null, TriggerOperationResult.class),
-    triggerReply(5, TriggerReplyOperation.class, OperationResult.class),
-    clientNotify(6, ClientNotifyOperation.class, null),
-    initializeTasks(7, InitializeTasksOperation.class, null),
-    confirm(8, ConfirmOperation.class, null);
+    register(Operation.CODE_REGISTER, RegisterOperation.class, RegisterOperationResult.class),
+    keepalive(Operation.CODE_KEEPALIVE, KeepaliveOperation.class, KeepaliveOperationResult.class),
+    unregister(Operation.CODE_UNREGISTER, UnregisterOperation.class, UnregisterOperationResult.class),
+    trigger(Operation.CODE_TRIGGER, null, TriggerOperationResult.class),
+    triggerReply(Operation.CODE_TRIGGER_REPLY, TriggerReplyOperation.class, OperationResult.class),
+    clientNotify(Operation.CODE_CLIENT_NOTIFY, ClientNotifyOperation.class, null),
+    initializeTasks(Operation.CODE_INITIALIZE_TASKS, InitializeTasksOperation.class, null),
+    confirm(Operation.CODE_CONFIRM, ConfirmOperation.class, null);
 
-    private final int commandCode;
+    public final int commandCode;
     private final Class<? extends Operation> requestClass;
     private final Class<? extends OperationResult> responseClass;
 
