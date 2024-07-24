@@ -45,7 +45,7 @@ public class HttpServerProcessHandler extends ChannelInboundHandlerAdapter {
     private final NettyWebApplication application;
     private final SseSessionContext sseSessionContext;
     private final EndpointInvoker endpointInvoker = new SimpleEndpointInvoker();
-    private final PathParameterResolver parameterResolver = new SimplePathParameterResolver();
+    private final PathPartResolver pathPartResolver = new SimplePathPartResolver();
 
     public HttpServerProcessHandler(String contextPath, NettyWebApplication application, SseSessionContext sseSessionContext) {
         this.rootHttpRequestDispatcher = new RootHttpRequestDispatcher(contextPath);
@@ -145,8 +145,8 @@ public class HttpServerProcessHandler extends ChannelInboundHandlerAdapter {
     }
 
     public HttpPath buildHttpPath(String path) {
-        List<PathParameter> pathParameters = this.parameterResolver.resolveParameters(path);
-        return new SimpleHttpPath(path, pathParameters);
+        List<PathPart> pathParts = this.pathPartResolver.resolveParts(path);
+        return new SimpleHttpPath(path, pathParts);
     }
 
     public void initFileHandlers() {

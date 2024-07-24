@@ -3,7 +3,7 @@ package com.github.aqiu202.sched.server.http.path;
 import java.util.HashMap;
 import java.util.Map;
 
-public class SimplePathVariables implements PathVariables{
+public class SimplePathVariables implements PathVariables {
 
     private final Map<String, PathVariable> variableMap = new HashMap<>();
 

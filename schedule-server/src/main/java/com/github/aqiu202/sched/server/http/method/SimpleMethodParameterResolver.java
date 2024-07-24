@@ -7,7 +7,7 @@ import com.github.aqiu202.sched.server.http.ReadableHttpRequest;
 import com.github.aqiu202.sched.server.http.path.HttpPath;
 import com.github.aqiu202.sched.server.http.path.PathVariableResolver;
 import com.github.aqiu202.sched.server.http.path.PathVariables;
-import com.github.aqiu202.sched.server.http.path.SimplePathResolver;
+import com.github.aqiu202.sched.server.http.path.SimplePathVariableResolver;
 import io.netty.handler.codec.http.HttpHeaders;
 import io.netty.handler.codec.http.cookie.Cookie;
 import org.slf4j.Logger;
@@ -27,7 +27,7 @@ public class SimpleMethodParameterResolver implements MethodParameterResolver {
 
     private static final Logger log = LoggerFactory.getLogger(SimpleMethodParameterResolver.class);
 
-    private final PathVariableResolver pathVariableResolver = new SimplePathResolver();
+    private final PathVariableResolver pathVariableResolver = new SimplePathVariableResolver();
     private final ParameterNamesResolver parameterNamesResolver = new ProxyParameterNamesResolver();
 
     @Override
@@ -51,8 +51,11 @@ public class SimpleMethodParameterResolver implements MethodParameterResolver {
             } else if (HttpHeaders.class.isAssignableFrom(type)) {
                 args[i] = request.getHeaders();
             } else if ((pathParam = ReflectionUtils.findAnnotation(parameter, PathParam.class)) != null) {
-                PathVariables pathVariables = this.pathVariableResolver.resolve(httpPath.getPath(), request.getRelativePath());
-                if (ClassUtils.isBasicType(type)) {
+                PathVariables pathVariables = this.pathVariableResolver.resolve(httpPath, request.getRelativePath());
+                if (pathVariables == null) {
+                    log.error("路径匹配异常:{}<==>{}", httpPath.getPath(), request.getRelativePath());
+                    throw new RuntimeException(String.format("路径匹配异常:%s<==>%s", httpPath.getPath(), request.getRelativePath()));
+                } else if (ClassUtils.isBasicType(type)) {
                     String value = pathParam.value();
                     if (StringUtils.isNotBlank(value)) {
                         name = value;

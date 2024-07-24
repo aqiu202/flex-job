@@ -1,5 +1,7 @@
 package com.github.aqiu202.sched.server.http.path;
 
+import java.util.Collection;
+
 public interface PathVariables {
 
     PathVariable getPathVariable(String name);
@@ -13,4 +15,8 @@ public interface PathVariables {
     }
 
     void addPathVariable(PathVariable pathVariable);
+
+    default void addPathVariables(Collection<PathVariable> pathVariable) {
+        pathVariable.forEach(this::addPathVariable);
+    }
 }

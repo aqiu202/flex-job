@@ -6,14 +6,14 @@ import java.util.Objects;
 public class SimpleHttpPath implements HttpPath {
     private final String path;
     private final int level;
-    private final List<PathParameter> parameters;
+    private final List<PathPart> parts;
     private Boolean hasRegexParameter;
     private String regexPath;
 
-    public SimpleHttpPath(String path, List<PathParameter> parameters) {
+    public SimpleHttpPath(String path, List<PathPart> parts) {
         this.path = path;
         this.level = path.substring(1).split("/").length;
-        this.parameters = parameters;
+        this.parts = parts;
     }
 
     @Override
@@ -35,8 +35,8 @@ public class SimpleHttpPath implements HttpPath {
     }
 
     @Override
-    public List<PathParameter> getParameters() {
-        return parameters;
+    public List<PathPart> getParts() {
+        return parts;
     }
 
     @Override
@@ -45,11 +45,9 @@ public class SimpleHttpPath implements HttpPath {
             if (this.hasParameters()) {
                 String path = this.getPath();
                 String[] pathArray = path.substring(1).split("/");
-                for (PathParameter parameter : this.getParameters()) {
-                    if (parameter.hasRegex()) {
-                        pathArray[parameter.getIndex() - 1] = parameter.getRegex();
-                    } else {
-                        pathArray[parameter.getIndex() - 1] = "[^/]+";
+                for (PathPart part : this.getParts()) {
+                    if (part instanceof RegexPathPart) {
+                        pathArray[part.getIndex()] = part.getMatchString();
                     }
                 }
                 this.regexPath = "/" + String.join("/", pathArray);
@@ -65,12 +63,12 @@ public class SimpleHttpPath implements HttpPath {
         if (this == object) return true;
         if (object == null || getClass() != object.getClass()) return false;
         SimpleHttpPath httpPath = (SimpleHttpPath) object;
-        return level == httpPath.level && Objects.equals(path, httpPath.path) && Objects.equals(parameters, httpPath.parameters);
+        return level == httpPath.level && Objects.equals(path, httpPath.path) && Objects.equals(parts, httpPath.parts);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(path, level, parameters);
+        return Objects.hash(path, level, parts);
     }
 
 }

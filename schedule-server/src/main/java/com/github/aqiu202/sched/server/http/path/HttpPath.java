@@ -10,23 +10,13 @@ public interface HttpPath {
 
     int getLevel();
 
-    List<PathParameter> getParameters();
+    List<PathPart> getParts();
 
     String getRegexPath();
 
     default boolean hasParameters() {
-        return CollectionUtils.isNotEmpty(this.getParameters());
+        return CollectionUtils.isNotEmpty(this.getParts())
+                && this.getParts().stream().anyMatch(p -> p instanceof RegexPathPart);
     }
 
-    default boolean hasRegexParameter() {
-        if (CollectionUtils.isEmpty(this.getParameters())) {
-            return false;
-        }
-        for (PathParameter parameter : this.getParameters()) {
-            if (parameter.hasRegex()) {
-                return true;
-            }
-        }
-        return false;
-    }
 }

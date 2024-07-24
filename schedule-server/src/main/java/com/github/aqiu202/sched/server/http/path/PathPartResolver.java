@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * 路径参数解析器
  */
-public interface PathParameterResolver {
+public interface PathPartResolver {
 
-    List<PathParameter> resolveParameters(String template);
+    List<PathPart> resolveParts(String template);
 }
