@@ -222,7 +222,7 @@ public class SimpleInjectContext implements InjectContext {
             if (StringUtils.isNotBlank(beanName)) {
                 bw = this.findWrapper(beanName);
             } else {
-                bw = this.findSingleWrapper(elementType);
+                bw = this.findSingleWrapper(beanType);
             }
             bws = Collections.singletonList(bw);
         }

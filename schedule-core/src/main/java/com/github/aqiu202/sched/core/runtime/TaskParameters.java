@@ -1,5 +1,6 @@
 package com.github.aqiu202.sched.core.runtime;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.github.aqiu202.sched.util.ClassUtils;
 import com.github.aqiu202.sched.util.JacksonUtils;
 
@@ -15,7 +16,7 @@ public class TaskParameters {
     }
 
     public TaskParameters(String str) {
-        this(JacksonUtils.toObject(str, Map.class));
+        this(JacksonUtils.toObject(str, new TypeReference<Map<String, Object>>() {}));
     }
 
     public TaskParameters(Map<String, Object> parameters) {

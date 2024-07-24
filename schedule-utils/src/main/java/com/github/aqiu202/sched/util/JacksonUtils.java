@@ -62,12 +62,24 @@ public class JacksonUtils {
         }
     }
 
+    public static <T> T toObject(byte[] source, TypeReference<T> targetType) {
+        try {
+            return MAPPER.readValue(source, targetType);
+        } catch (IOException e) {
+            throw new RuntimeException("Json反序列化异常", e);
+        }
+    }
+
     public static String toJson(Object target) {
         return new String(toBytes(target), StandardCharsets.UTF_8);
     }
 
 
     public static <T> T toObject(String source, Class<T> targetType) {
+        return toObject(source.getBytes(StandardCharsets.UTF_8), targetType);
+    }
+
+    public static <T> T toObject(String source, TypeReference<T> targetType) {
         return toObject(source.getBytes(StandardCharsets.UTF_8), targetType);
     }
 
