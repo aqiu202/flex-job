@@ -16,14 +16,13 @@ public class NettyWebApplication extends Application {
 
     public void addPackage(String pkg, boolean recursive) {
         if (this.context != null) {
-            this.context.addPackage(pkg);
+            this.context.addPackage(pkg, recursive);
         }
     }
 
     public void addPackage(String pkg) {
         this.addPackage(pkg, true);
     }
-
 
     @Override
     public Map<String, Object> getProperties() {

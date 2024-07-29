@@ -58,7 +58,10 @@ public interface InjectContext {
 
     List<BeanWrapper> initialize(Class<?>[] classes);
 
+    default List<BeanWrapper> addPackage(String packageName, boolean recursive) {
+        return this.initialize(this.getBeanScanner().scanBeans(packageName, recursive).toArray(new Class[0]));
+    }
     default List<BeanWrapper> addPackage(String packageName) {
-        return this.initialize(this.getBeanScanner().scanBeans(packageName, true).toArray(new Class[0]));
+        return this.addPackage(packageName, true);
     }
 }
