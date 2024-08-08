@@ -13,6 +13,7 @@ import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalTimeSerializer;
 
 import java.io.IOException;
+import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
@@ -55,6 +56,9 @@ public class JacksonUtils {
 
 
     public static <T> T toObject(byte[] source, Class<T> targetType) {
+        if (String.class.equals(targetType)) {
+            return (T) new String(source, StandardCharsets.UTF_8);
+        }
         try {
             return MAPPER.readValue(source, targetType);
         } catch (IOException e) {
@@ -63,6 +67,10 @@ public class JacksonUtils {
     }
 
     public static <T> T toObject(byte[] source, TypeReference<T> targetType) {
+        Type type = targetType.getType();
+        if (String.class.equals(type)) {
+            return (T) new String(source, StandardCharsets.UTF_8);
+        }
         try {
             return MAPPER.readValue(source, targetType);
         } catch (IOException e) {
@@ -131,4 +139,5 @@ public class JacksonUtils {
             this.dateTime = dateTime;
         }
     }
+
 }
