@@ -6,7 +6,7 @@ import com.github.aqiu202.sched.trans.msg.OperationResult;
 import java.util.ArrayList;
 import java.util.List;
 
-public class InitializeTasksOperation implements Operation {
+public class InitializeTasksOperation extends CommonOperation {
 
     public InitializeTasksOperation() {
     }

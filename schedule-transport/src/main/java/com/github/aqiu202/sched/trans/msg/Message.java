@@ -1,5 +1,6 @@
 package com.github.aqiu202.sched.trans.msg;
 
+import com.github.aqiu202.sched.trans.msg.simple.CommonOperation;
 import com.github.aqiu202.sched.trans.serialize.MessageSerializerStore;
 import io.netty.buffer.ByteBuf;
 
@@ -7,13 +8,12 @@ public abstract class Message<T extends MessageBody> {
 
     private MessageHeader header;
 
-    private T body;
+    private MessageBody body;
 
     public void encode(ByteBuf byteBuf, MessageSerializerStore messageSerializerStore) {
         byteBuf.writeInt(header.getMagic());
         byteBuf.writeInt(header.getVersion());
         byteBuf.writeLong(header.getStreamId());
-        byteBuf.writeInt(header.getCommandCode());
         byte serializeMode = header.getSerializeMode();
         byteBuf.writeByte(serializeMode);
         byte[] bytes = messageSerializerStore.serialize(serializeMode, this.body);
@@ -34,12 +34,11 @@ public abstract class Message<T extends MessageBody> {
         header.setMagic(magic);
         header.setVersion(version);
         header.setStreamId(streamId);
-        header.setCommandCode(commandCode);
         int readableLength = msg.readableBytes();
         byte[] bodyBytes = new byte[readableLength];
         msg.readBytes(bodyBytes);
         this.header = header;
-        this.body = messageSerializer.deserialize(serializeMode, bodyBytes, this.getBodyClass(commandCode));
+        this.body = messageSerializer.deserialize(serializeMode, bodyBytes, CommonOperation.class);
     }
 
     public MessageHeader getHeader() {
@@ -50,11 +49,11 @@ public abstract class Message<T extends MessageBody> {
         this.header = header;
     }
 
-    public T getBody() {
+    public MessageBody getBody() {
         return body;
     }
 
-    public void setBody(T body) {
+    public void setBody(MessageBody body) {
         this.body = body;
     }
 

@@ -6,7 +6,7 @@ import com.github.aqiu202.sched.trans.msg.OperationResult;
 
 import java.util.List;
 
-public class UnregisterOperation implements Operation {
+public class UnregisterOperation extends CommonOperation {
 
     private String clientName;
     private List<TriggerOperationResult> unExecutedTasks;

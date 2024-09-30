@@ -9,7 +9,7 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-public class ModifyOperation implements Operation {
+public class ModifyOperation extends CommonOperation {
 
     private String clientName;
 

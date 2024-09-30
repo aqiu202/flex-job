@@ -1,10 +1,8 @@
 package com.github.aqiu202.sched.trans.msg.simple;
 
-
-import com.github.aqiu202.sched.trans.msg.Operation;
 import com.github.aqiu202.sched.trans.msg.OperationResult;
 
-public class KeepaliveOperation implements Operation {
+public class KeepaliveOperation extends CommonOperation {
 
     public KeepaliveOperation() {
         this.time = System.currentTimeMillis();

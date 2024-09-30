@@ -5,7 +5,7 @@ import com.github.aqiu202.sched.trans.msg.Operation;
 import javax.annotation.Nullable;
 import java.time.ZonedDateTime;
 
-public class TriggerReplyOperation implements Operation {
+public class TriggerReplyOperation extends CommonOperation {
 
     private Boolean success;
     private String jobId;

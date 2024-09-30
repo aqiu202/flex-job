@@ -8,7 +8,6 @@ public class MessageHeader {
     private int magic = CUSTOM_PROTOCOL_MAGIC;
     private int version = 1;
     private long streamId;
-    private int commandCode;
     private byte serializeMode;
 
     private MessageHeader() {}
@@ -47,14 +46,6 @@ public class MessageHeader {
         this.streamId = streamId;
     }
 
-    public int getCommandCode() {
-        return commandCode;
-    }
-
-    public void setCommandCode(int commandCode) {
-        this.commandCode = commandCode;
-    }
-
     public byte getSerializeMode() {
         return serializeMode;
     }
@@ -72,7 +63,6 @@ public class MessageHeader {
         return "MessageHeader{" +
                 "version=" + version +
                 ", streamId=" + streamId +
-                ", commandCode=" + commandCode +
                 ", serializeMode=" + serializeMode +
                 '}';
     }

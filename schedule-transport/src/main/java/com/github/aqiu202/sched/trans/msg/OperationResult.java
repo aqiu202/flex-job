@@ -1,6 +1,8 @@
 package com.github.aqiu202.sched.trans.msg;
 
-public class OperationResult implements MessageBody {
+import com.github.aqiu202.sched.trans.msg.simple.CommonOperation;
+
+public class OperationResult extends CommonOperation {
 
     private boolean success;
 
