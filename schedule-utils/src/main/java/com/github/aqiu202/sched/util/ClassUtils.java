@@ -19,6 +19,8 @@ public abstract class ClassUtils {
             Boolean.class, Long.class, Float.class,
             Double.class, Character.class);
 
+    private static final Map<String, Class<?>> classesMap = new HashMap<>();
+
     private static final ClassLoader classLoader;
 
     static {
@@ -38,7 +40,12 @@ public abstract class ClassUtils {
 
     public static Class<?> resolveClass(String className) {
         try {
-            return classLoader.loadClass(className);
+            if (classesMap.containsKey(className)) {
+                return classesMap.get(className);
+            }
+            Class<?> clz = classLoader.loadClass(className);
+            classesMap.put(className, clz);
+            return clz;
         } catch (ClassNotFoundException e) {
             return null;
         }
@@ -46,8 +53,12 @@ public abstract class ClassUtils {
 
     public static Optional<Class<?>> handleClass(String className) {
         Class<?> result;
+        if (classesMap.containsKey(className)) {
+            return Optional.ofNullable(classesMap.get(className));
+        }
         try {
             result = classLoader.loadClass(className);
+            classesMap.put(className, result);
         } catch (ClassNotFoundException e) {
             result = null;
         }

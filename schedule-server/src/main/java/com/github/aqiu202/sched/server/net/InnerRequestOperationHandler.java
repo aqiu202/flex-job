@@ -36,7 +36,7 @@ public class InnerRequestOperationHandler implements RequestOperationHandler {
         this.serverWorker = serverWorker;
     }
 
-    @RpcHandler(value = Operation.CODE_REGISTER, acceptTypes = RegisterOperation.class)
+    @RpcHandler(acceptTypes = RegisterOperation.class)
     public void onRegister(ChannelHandlerContext ctx, RegisterOperation regOp) {
         log.debug("客户端正在注册：{}", regOp);
         // 先添加job，赋予job唯一标识，再进行后续注册逻辑
@@ -49,7 +49,7 @@ public class InnerRequestOperationHandler implements RequestOperationHandler {
         this.clientManager.registerClient(ctx, regOp);
     }
 
-    @RpcHandler(value = Operation.CODE_CONFIRM)
+    @RpcHandler
     public void onConfirm(ChannelHandlerContext ctx) {
         ClientManager cm = this.clientManager;
         String clientName = cm.getClientName(ctx);
@@ -68,7 +68,7 @@ public class InnerRequestOperationHandler implements RequestOperationHandler {
         }
     }
 
-    @RpcHandler(value = Operation.CODE_UNREGISTER, acceptTypes = UnregisterOperation.class)
+    @RpcHandler(acceptTypes = UnregisterOperation.class)
     public void onUnRegister(ChannelHandlerContext ctx, UnregisterOperation unregisterOperation) {
         log.debug("客户端[{}]正在注销", unregisterOperation.getClientName());
         this.serverWorker.processRemove(ctx);
@@ -80,7 +80,7 @@ public class InnerRequestOperationHandler implements RequestOperationHandler {
         }
     }
 
-    @RpcHandler(value = Operation.CODE_TRIGGER_REPLY, acceptTypes = TriggerReplyOperation.class)
+    @RpcHandler(acceptTypes = TriggerReplyOperation.class)
     public void onTriggerReply(ChannelHandlerContext ctx, TriggerReplyOperation replyOperation) {
         String taskId = replyOperation.getTaskId();
         TaskRecordStore taskRecordStore = this.groupTaskManager.getTaskRecordStore();
@@ -109,7 +109,7 @@ public class InnerRequestOperationHandler implements RequestOperationHandler {
         }
     }
 
-    @RpcHandler(value = Operation.CODE_CLIENT_NOTIFY, acceptTypes = ClientNotifyOperation.class)
+    @RpcHandler(acceptTypes = ClientNotifyOperation.class)
     public void onClientNotify(ClientNotifyOperation notifyOperation) {
         String clientName = notifyOperation.getClientName();
         TaskRecordStore taskRecordStore = this.groupTaskManager.getTaskRecordStore();
@@ -128,7 +128,7 @@ public class InnerRequestOperationHandler implements RequestOperationHandler {
         }
     }
 
-    @RpcHandler(value = Operation.CODE_INITIALIZE_TASKS, acceptTypes = InitializeTasksOperation.class)
+    @RpcHandler(acceptTypes = InitializeTasksOperation.class)
     public void onInitializeTasks(InitializeTasksOperation ito) {
         log.debug("接收到客户端的初始化任务： {}", ito.getInitializeTasks());
         List<InitializeTask> initializeTasks = ito.getInitializeTasks();
@@ -139,7 +139,7 @@ public class InnerRequestOperationHandler implements RequestOperationHandler {
         }
     }
 
-    @RpcHandler(value = Operation.CODE_KEEPALIVE, acceptTypes = KeepaliveOperation.class)
+    @RpcHandler(acceptTypes = KeepaliveOperation.class)
     public void onKeepalive(KeepaliveOperation keepaliveOperation) {
         String clientName = keepaliveOperation.getClientName();
         log.debug("接收到客户端[{}]的心跳", clientName);

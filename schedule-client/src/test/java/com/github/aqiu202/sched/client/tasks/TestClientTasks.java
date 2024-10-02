@@ -10,12 +10,18 @@ import org.slf4j.LoggerFactory;
 import java.time.LocalDateTime;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 标识该类是一个定时任务配置类
+ */
 @ScheduledTarget
 public class TestClientTasks {
 
     private static final Logger log = LoggerFactory.getLogger(TestClientTasks.class);
 
-    //    @ScheduledJob(cron = "40 * * * * ?")
+    /**
+     * 测试任务001 每分钟执行一次
+     * @param context 执行上下文
+     */
     @ScheduledJob(name = "测试任务001", cron = "1 * * * * ?", parameters = "{\"p1\": 135}")
     LocalDateTime test001(ExecutionContext context) {
         System.out.println(ExecutionContextHolder.get() == context);
@@ -23,13 +29,18 @@ public class TestClientTasks {
         return LocalDateTime.now();
     }
 
+    /**
+     * 测试任务002 每分钟执行一次
+     */
     @ScheduledJob(name = "测试任务002", cron = "31 * * * * ?")
     LocalDateTime test002() {
         log.info("I am Test002");
         return LocalDateTime.now();
     }
 
-    //    @ScheduledJob(cron = "0 * * * * ?")
+    /**
+     * 测试任务003 每30秒执行一次
+     */
     @ScheduledJob(name = "测试任务003",period = 30, periodTimeUnit = TimeUnit.SECONDS)
     LocalDateTime test003() {
         log.info("I am Test003");

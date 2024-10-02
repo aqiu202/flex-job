@@ -5,7 +5,7 @@ import com.github.aqiu202.sched.trans.msg.OperationResult;
 import com.github.aqiu202.sched.trans.client.AbstractScheduleJobClient;
 import com.github.aqiu202.sched.trans.client.ScheduleJobClient;
 
-public class RegisterOperation extends AbstractScheduleJobClient extends CommonOperation, ScheduleJobClient {
+public class RegisterOperation extends AbstractScheduleJobClient implements ScheduleJobClient {
 
     public RegisterOperation(ScheduleJobClient client) {
         this.name = client.getName();

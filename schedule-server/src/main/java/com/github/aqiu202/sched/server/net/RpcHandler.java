@@ -9,13 +9,10 @@ import java.lang.annotation.*;
 @Documented
 public @interface RpcHandler {
 
-    /**
-     * Rpc命令编号
-     */
-    int value() default 0;
+    int order() default 0;
 
     /**
      * 可处理的报文类型
      */
-    Class<? extends Operation>[] acceptTypes() default {};
+    Class<?>[] acceptTypes() default {};
 }

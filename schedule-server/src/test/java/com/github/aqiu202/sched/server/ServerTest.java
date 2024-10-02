@@ -20,14 +20,23 @@ public class ServerTest {
         assertTrue(true);
     }
 
+    /**
+     * 测试服务端启动
+     */
     @Test
     public void testServer() {
+        // 声明服务端
         ScheduleJobNettyServer server = new ScheduleJobNettyServer();
-        ServerWorker worker = ServerWorker.builder().clientSelector(ClientSelectors.FAIR)
+        ServerWorker worker = ServerWorker.builder()
+                // 设置服务端的复杂均衡模式为公平竞争（根据延迟，选择延迟低的客户端下发任务）
+                .clientSelector(ClientSelectors.FAIR)
+                // 启用预下派模式，提前1秒下派任务，防止网络延迟导致任务下派延迟
                 .advanceDuration(Duration.parse("PT1S"))
+                // 设置服务端HTTP服务的根路径，默认为"/"
 //                .contextPath("/schedule")
                 .build();
         server.setServerWorker(worker);
+        // 启动服务端
         server.start();
     }
 }

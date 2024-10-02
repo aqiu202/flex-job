@@ -1,12 +1,18 @@
 package com.github.aqiu202.sched.server.net;
 
+import com.github.aqiu202.sched.trans.msg.MessageBody;
 import com.github.aqiu202.sched.trans.msg.Operation;
 import com.github.aqiu202.sched.trans.msg.RequestMessage;
+import com.github.aqiu202.sched.util.ClassUtils;
+import com.github.aqiu202.sched.util.CollectionUtils;
 import com.github.aqiu202.sched.util.ReflectionUtils;
 import io.netty.channel.ChannelHandlerContext;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 服务端用于分发Rpc请求的接口，配合{@link RpcHandler}注解进行使用
@@ -14,49 +20,72 @@ import java.lang.reflect.Parameter;
 public interface RequestOperationHandler {
 
     default Method findMatchedHandler(RequestMessage msg) {
+        List<Method> matchedHandlers = this.findMatchedHandlers(msg);
+        return !matchedHandlers.isEmpty() ? matchedHandlers.get(0) : null;
+    }
+
+    default List<Method> findMatchedHandlers(RequestMessage msg) {
         return ReflectionUtils.getAllMethod(this.getClass())
-                .stream().filter(m -> ReflectionUtils.isAnnotationPresent(m, RpcHandler.class))
-                .filter(m ->
+                .stream().map(m ->
                         {
-                            RpcHandler anno = ReflectionUtils.getAnnotation(m, RpcHandler.class);
-                            Class<? extends Operation>[] acceptTypes = anno.acceptTypes();
-                            int commandCode = msg.getHeader().getCommandCode();
+                            RpcHandler annotation = ReflectionUtils.getAnnotation(m, RpcHandler.class);
+                            if (annotation != null) {
+                                return new MethodHandlerPair(m, annotation);
+                            }
+                            return null;
+                        }
+                )
+                .filter(pair ->
+                        {
+                            if (pair == null) {
+                                return false;
+                            }
+                            RpcHandler anno = pair.getRpcHandler();
+                            Class<?>[] acceptTypes = anno.acceptTypes();
                             boolean result = false;
-                            if (commandCode == anno.value()) {
-                                Operation body = msg.getBody();
-                                if (acceptTypes.length > 0) {
-                                    for (Class<? extends Operation> acceptType : acceptTypes) {
-                                        if (acceptType.isAssignableFrom(body.getClass())) {
-                                            result = true;
-                                            break;
-                                        }
-                                    }
-                                } else {
-                                    result = true;
+                            MessageBody body = msg.getBody();
+                            if (acceptTypes.length > 0) {
+                                Class<?> bodyClass = ClassUtils.resolveClass(body.getType());
+                                if (bodyClass == null) {
+                                    return false;
                                 }
+                                for (Class<?> acceptType : acceptTypes) {
+                                    if (acceptType.isAssignableFrom(bodyClass)) {
+                                        result = true;
+                                        break;
+                                    }
+                                }
+                            } else {
+                                // 默认全部匹配
+                                result = true;
                             }
                             return result;
                         }
-                ).findFirst().orElse(null);
+                )
+                .sorted(Comparator.comparing(pair -> pair.getRpcHandler().order()))
+                .map(MethodHandlerPair::getMethod)
+                .collect(Collectors.toList());
     }
 
     default void process(ChannelHandlerContext ctx, RequestMessage msg) {
-        Method matchedHandler = this.findMatchedHandler(msg);
-        if (matchedHandler != null) {
-            Parameter[] parameters = matchedHandler.getParameters();
-            Object[] args = new Object[parameters.length];
-            Operation body = msg.getBody();
-            for (int i = 0; i < parameters.length; i++) {
-                Parameter parameter = parameters[i];
-                Class<?> parameterType = parameter.getType();
-                if (Operation.class.isAssignableFrom(parameterType)) {
-                    args[i] = body;
+        List<Method> matchedHandlers = this.findMatchedHandlers(msg);
+        if (CollectionUtils.isNotEmpty(matchedHandlers)) {
+            for (Method matchedHandler : matchedHandlers) {
+                Parameter[] parameters = matchedHandler.getParameters();
+                Object[] args = new Object[parameters.length];
+                MessageBody body = msg.getBody();
+                for (int i = 0; i < parameters.length; i++) {
+                    Parameter parameter = parameters[i];
+                    Class<?> parameterType = parameter.getType();
+                    if (Operation.class.isAssignableFrom(parameterType)) {
+                        args[i] = body;
+                    }
+                    if (ChannelHandlerContext.class.isAssignableFrom(parameterType)) {
+                        args[i] = ctx;
+                    }
                 }
-                if (ChannelHandlerContext.class.isAssignableFrom(parameterType)) {
-                    args[i] = ctx;
-                }
+                ReflectionUtils.invokeMethod(matchedHandler, this, args);
             }
-            ReflectionUtils.invokeMethod(matchedHandler, this, args);
         }
     }
 

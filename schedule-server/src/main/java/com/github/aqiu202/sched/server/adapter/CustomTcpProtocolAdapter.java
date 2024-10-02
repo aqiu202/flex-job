@@ -20,6 +20,7 @@ public class CustomTcpProtocolAdapter implements ProtocolAdapter {
 
     @Override
     public boolean support(ByteBuf msg) {
+        // 自定义TCP消息魔数，用于区分自定义协议
         int magic = msg.getInt(2);
         return MessageHeader.CUSTOM_PROTOCOL_MAGIC == magic;
     }

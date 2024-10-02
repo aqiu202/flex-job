@@ -28,7 +28,6 @@ public abstract class Message<T extends MessageBody> {
         int magic = msg.readInt();
         int version = msg.readInt();
         long streamId = msg.readLong();
-        int commandCode = msg.readInt();
         byte serializeMode = msg.readByte();
         MessageHeader header = MessageHeader.create(serializeMode);
         header.setMagic(magic);
