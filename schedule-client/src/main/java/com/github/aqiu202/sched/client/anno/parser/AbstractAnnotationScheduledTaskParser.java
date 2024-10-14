@@ -1,10 +1,8 @@
 package com.github.aqiu202.sched.client.anno.parser;
 
 import com.github.aqiu202.sched.client.job.AnnotationJob;
-import com.github.aqiu202.sched.client.reflect.parser.SimpleAnnotationParser;
 import com.github.aqiu202.sched.client.anno.ScheduledAnnotationEntry;
 import com.github.aqiu202.sched.client.anno.ScheduledJob;
-import com.github.aqiu202.sched.client.reflect.parser.AnnotationParser;
 import com.github.aqiu202.sched.core.clock.SimpleClockWrapper;
 import com.github.aqiu202.sched.core.runtime.TaskParameters;
 import com.github.aqiu202.sched.core.schedule.SimpleTask;

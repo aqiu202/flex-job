@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.core.runtime;
 
-import com.github.aqiu202.sched.core.id.IdGenerator;
-import com.github.aqiu202.sched.core.id.StringSnowFlakeIdGenerator;
+import com.github.aqiu202.flex.core.id.IdGenerator;
+import com.github.aqiu202.flex.core.id.StringSnowFlakeIdGenerator;
 import com.github.aqiu202.sched.core.task.ImmutableTaskContext;
 import com.github.aqiu202.sched.core.task.TaskContext;
 

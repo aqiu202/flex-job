@@ -7,8 +7,7 @@ import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.runtime.ExecutionContext;
 import com.github.aqiu202.sched.core.schedule.CallableExecutor;
 import com.github.aqiu202.sched.core.schedule.OnceScheduler;
-import com.github.aqiu202.sched.trans.msg.ResponseMessage;
-import com.github.aqiu202.sched.trans.msg.simple.TriggerOperationResult;
+import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
 import io.netty.channel.ChannelHandlerContext;
 
 import java.time.ZonedDateTime;

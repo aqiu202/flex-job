@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.server.task;
 
-import com.github.aqiu202.sched.core.id.IdGenerator;
-import com.github.aqiu202.sched.core.id.StringSnowFlakeIdGenerator;
+import com.github.aqiu202.flex.core.id.IdGenerator;
+import com.github.aqiu202.flex.core.id.StringSnowFlakeIdGenerator;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
 import com.github.aqiu202.sched.util.StringUtils;
 import com.github.aqiu202.sched.server.data.Pagination;

@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.client.job;
 
-import com.github.aqiu202.sched.trans.msg.simple.TriggerOperationResult;
+import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;

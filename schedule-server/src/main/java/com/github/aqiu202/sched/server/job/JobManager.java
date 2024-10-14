@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.server.job;
 
-import com.github.aqiu202.sched.core.id.IdGenerator;
-import com.github.aqiu202.sched.core.id.StringSnowFlakeIdGenerator;
+import com.github.aqiu202.flex.core.id.IdGenerator;
+import com.github.aqiu202.flex.core.id.StringSnowFlakeIdGenerator;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.key.JobKeyDescriptor;
 import com.github.aqiu202.sched.util.StringUtils;

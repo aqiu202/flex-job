@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.server.client;
 
-import com.github.aqiu202.sched.trans.client.ScheduleJobClient;
+import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 import com.github.aqiu202.sched.server.data.ClientNetworkRelation;
 import com.github.aqiu202.sched.server.data.ClientSessionRelation;
 import io.netty.channel.Channel;
@@ -20,7 +20,6 @@ public class ClientManager {
 
     private ClientJobStore clientJobStore = new SimpleClientJobStore();
 
-
     public ClientStore getClientStore() {
         return clientStore;
     }
@@ -37,7 +36,7 @@ public class ClientManager {
         this.clientJobStore = clientJobStore;
     }
 
-    public void registerClient(ChannelHandlerContext ctx, ScheduleJobClient client) {
+    public void registerClient(ChannelHandlerContext ctx, ClientDescriptor client) {
         Channel channel = ctx.channel();
         String clientName = client.getName();
         this.clientNetworkRelation.addClient(channel.remoteAddress(), clientName);
@@ -51,7 +50,7 @@ public class ClientManager {
      * @param clientName 客户端名称
      */
     public void confirmClient(String clientName) {
-        ScheduleJobClient client = this.getClientStore().getClient(clientName);
+        ClientDescriptor client = this.getClientStore().getClient(clientName);
         this.getClientJobStore().addClient(client);
         this.getClientStore().activeClient(clientName);
     }
@@ -76,11 +75,11 @@ public class ClientManager {
         return this.clientNetworkRelation.getClientName(ctx.channel().remoteAddress());
     }
 
-    public List<ScheduleJobClient> findClientsByJobId(String jobId) {
+    public List<ClientDescriptor> findClientsByJobId(String jobId) {
         return this.getClientJobStore().findClientNamesByJobId(jobId)
                 .stream()
                 .map(name -> this.getClientStore().getClient(name))
-                .filter(ScheduleJobClient::isAvailable)
+                .filter(ClientDescriptor::isAvailable)
                 .collect(Collectors.toList());
     }
 

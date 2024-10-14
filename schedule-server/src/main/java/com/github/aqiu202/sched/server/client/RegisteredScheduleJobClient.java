@@ -2,21 +2,21 @@ package com.github.aqiu202.sched.server.client;
 
 import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
-import com.github.aqiu202.sched.trans.client.ScheduleJobClient;
-import com.github.aqiu202.sched.trans.server.ServerAddress;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
+import com.github.aqiu202.sched.trans.client.ClientDescriptor;
+import com.github.aqiu202.sched.trans.server.ServerAddress;
 
 import java.net.SocketAddress;
 import java.util.List;
 
-public class RegisteredScheduleJobClient implements ScheduleJobClient {
+public class RegisteredScheduleJobClient extends ClientDescriptor {
 
-    private final ScheduleJobClient proxyClient;
+    private final ClientDescriptor proxyClient;
     private final String address;
     // 客户端与服务端的网络延迟
     private long latency;
 
-    public RegisteredScheduleJobClient(ScheduleJobClient proxyClient, SocketAddress address) {
+    public RegisteredScheduleJobClient(ClientDescriptor proxyClient, SocketAddress address) {
         this.proxyClient = proxyClient;
         this.address = resolveClientAddress(address);
     }
@@ -55,9 +55,10 @@ public class RegisteredScheduleJobClient implements ScheduleJobClient {
         return this.proxyClient.getWebEndpoint();
     }
 
-    @Override
     public JobDescriptor addJob(Job<?> job) {
-        return this.proxyClient.addJob(job);
+        JobDescriptor descriptor = job.toDescriptor();
+        this.proxyClient.getJobs().add(descriptor);
+        return descriptor;
     }
 
     public List<JobDescriptor> getJobs() {

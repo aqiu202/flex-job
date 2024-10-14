@@ -1,5 +1,6 @@
 package com.github.aqiu202.sched.server.client;
 
+import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 import com.github.aqiu202.sched.trans.client.ScheduleJobClient;
 
 import java.util.ArrayList;
@@ -9,10 +10,10 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class SimpleClientStore implements ClientStore {
 
-    private final Map<String, ScheduleJobClient> clientMap = new ConcurrentHashMap<>();
+    private final Map<String, ClientDescriptor> clientMap = new ConcurrentHashMap<>();
 
     @Override
-    public void addClient(ScheduleJobClient client) {
+    public void addClient(ClientDescriptor client) {
         String clientName = client.getName();
         if (clientMap.containsKey(clientName)) {
             throw new RuntimeException("该名称的客户端已经注册过了 - " + clientName);
@@ -21,12 +22,12 @@ public class SimpleClientStore implements ClientStore {
     }
 
     @Override
-    public ScheduleJobClient getClient(String name) {
+    public ClientDescriptor getClient(String name) {
         return this.clientMap.get(name);
     }
 
     @Override
-    public List<ScheduleJobClient> getAll() {
+    public List<ClientDescriptor> getAll() {
         return new ArrayList<>(this.clientMap.values());
     }
 

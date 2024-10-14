@@ -1,20 +1,20 @@
 package com.github.aqiu202.sched.server.client;
 
-import com.github.aqiu202.sched.trans.client.ScheduleJobClient;
+import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 
 import java.util.List;
 
 public interface ClientStore {
 
-    void addClient(ScheduleJobClient client);
+    void addClient(ClientDescriptor client);
 
     default void activeClient(String name) {
         this.getClient(name).setAvailable(true);
     }
 
-    ScheduleJobClient getClient(String name);
+    ClientDescriptor getClient(String name);
 
-    List<ScheduleJobClient> getAll();
+    List<ClientDescriptor> getAll();
 
     void removeClient(String clientName);
 

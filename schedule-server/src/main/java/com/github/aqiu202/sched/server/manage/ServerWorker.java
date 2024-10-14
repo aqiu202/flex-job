@@ -1,21 +1,17 @@
 package com.github.aqiu202.sched.server.manage;
 
+import com.github.aqiu202.flex.server.http.path.PathUtils;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.server.client.*;
 import com.github.aqiu202.sched.server.data.TaskRecordStore;
 import com.github.aqiu202.sched.server.data.TestTaskRecordStore;
-import com.github.aqiu202.sched.server.http.path.PathUtils;
 import com.github.aqiu202.sched.server.job.JobManager;
 import com.github.aqiu202.sched.server.job.JobStore;
 import com.github.aqiu202.sched.server.lb.ClientSelectors;
-import com.github.aqiu202.sched.server.net.InnerRequestOperationHandler;
-import com.github.aqiu202.sched.server.net.RequestOperationHandler;
 import com.github.aqiu202.sched.server.schedule.SimpleServerSchedulerFactory;
 import com.github.aqiu202.sched.server.task.TaskManager;
 import com.github.aqiu202.sched.server.task.TaskStore;
-import com.github.aqiu202.sched.trans.client.ScheduleJobClient;
-import com.github.aqiu202.sched.trans.handler.MessageProcessor;
-import com.github.aqiu202.sched.trans.msg.RequestMessage;
+import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 import com.github.aqiu202.sched.trans.serialize.MessageSerializerName;
 import com.github.aqiu202.sched.util.StringUtils;
 import io.netty.channel.ChannelHandlerContext;
@@ -23,27 +19,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
 
-public class ServerWorker implements MessageProcessor<RequestMessage> {
+public class ServerWorker {
 
     private static final Logger log = LoggerFactory.getLogger(ServerWorker.class);
     public static final String ROOT_PATH = "/";
     private final ClientManager clientManager;
     private final GroupTaskManager groupTaskManager;
-    private final List<RequestOperationHandler> requestHandlers = new ArrayList<>();
 
     private ServerWorker(ClientManager clientManager, GroupTaskManager groupTaskManager) {
         this.clientManager = clientManager;
         this.groupTaskManager = groupTaskManager;
-        this.initRequestHandler();
-    }
-
-    private void initRequestHandler() {
-        this.addRequestHandler(new InnerRequestOperationHandler(this));
     }
 
     private String contextPath = ROOT_PATH;
@@ -64,28 +50,13 @@ public class ServerWorker implements MessageProcessor<RequestMessage> {
         this.contextPath = contextPath;
     }
 
-    public void addRequestHandler(RequestOperationHandler requestHandler) {
-        this.requestHandlers.add(requestHandler);
-        this.requestHandlers.sort(Comparator.comparingInt(RequestOperationHandler::getOrder));
-    }
 
-    public List<RequestOperationHandler> getRequestHandlers() {
-        return Collections.unmodifiableList(this.requestHandlers);
-    }
-
-    @Override
-    public void processMessage(ChannelHandlerContext ctx, RequestMessage msg) {
-        for (RequestOperationHandler requestHandler : this.getRequestHandlers()) {
-            requestHandler.process(ctx, msg);
-        }
-    }
-
-    @Override
+    // TODO 待添加到Handler类中处理
     public void processRemove(ChannelHandlerContext ctx) {
         ClientManager clientManager = this.getClientManager();
         if (clientManager.hasClient(ctx)) {
             String clientName = clientManager.getClientName(ctx);
-            ScheduleJobClient client = clientManager.getClientStore().getClient(clientName);
+            ClientDescriptor client = clientManager.getClientStore().getClient(clientName);
             GroupTaskManager gm = this.getGroupTaskManager();
             for (JobDescriptor jobDescriptor : client.getJobs()) {
                 gm.subtractJob(jobDescriptor);

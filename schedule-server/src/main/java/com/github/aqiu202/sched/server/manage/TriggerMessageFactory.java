@@ -2,11 +2,7 @@ package com.github.aqiu202.sched.server.manage;
 
 import com.github.aqiu202.sched.core.runtime.ExecutionContext;
 import com.github.aqiu202.sched.core.runtime.TaskParameters;
-import com.github.aqiu202.sched.trans.msg.MessageHeader;
-import com.github.aqiu202.sched.trans.msg.OperationCommand;
-import com.github.aqiu202.sched.trans.msg.OperationResult;
-import com.github.aqiu202.sched.trans.msg.ResponseMessage;
-import com.github.aqiu202.sched.trans.msg.simple.TriggerOperationResult;
+import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
 
 import java.util.Map;
 
@@ -27,7 +23,6 @@ public class TriggerMessageFactory {
         MessageHeader header = MessageHeader.create(this.getSerializerMode());
         long streamId = System.currentTimeMillis();
         header.setStreamId(streamId);
-        header.setCommandCode(OperationCommand.trigger.getCommandCode());
         responseMessage.setHeader(header);
         responseMessage.setBody(this.createMessageBody(executionContext, param));
         return responseMessage;

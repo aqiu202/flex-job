@@ -1,10 +1,10 @@
 package com.github.aqiu202.sched.core.task;
 
+import com.github.aqiu202.flex.core.id.IdGenerator;
+import com.github.aqiu202.flex.core.id.StringSnowFlakeIdGenerator;
 import com.github.aqiu202.sched.core.clock.ClockProvider;
 import com.github.aqiu202.sched.core.clock.SimpleClockWrapper;
 import com.github.aqiu202.sched.core.clock.SystemClockProvider;
-import com.github.aqiu202.sched.core.id.IdGenerator;
-import com.github.aqiu202.sched.core.id.StringSnowFlakeIdGenerator;
 import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.runtime.ExecutionContext;
 import com.github.aqiu202.sched.core.runtime.SimpleExecutionContext;

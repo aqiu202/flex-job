@@ -1,11 +1,7 @@
 package com.github.aqiu202.sched.client.job;
 
-import com.github.aqiu202.sched.trans.msg.MessageHeader;
-import com.github.aqiu202.sched.trans.msg.OperationCommand;
-import com.github.aqiu202.sched.trans.msg.RequestMessage;
-import com.github.aqiu202.sched.trans.msg.ResponseMessage;
-import com.github.aqiu202.sched.trans.msg.simple.TriggerOperationResult;
-import com.github.aqiu202.sched.trans.msg.simple.TriggerReplyOperation;
+import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
+import com.github.aqiu202.sched.trans.msg.TriggerReplyOperation;
 import io.netty.channel.ChannelHandlerContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,7 +50,6 @@ public class ServerReplayRunnable implements Runnable {
         }
         RequestMessage replyMessage = new RequestMessage();
         MessageHeader header = this.responseMessage.getHeader();
-        header.setCommandCode(OperationCommand.triggerReply.getCommandCode());
         replyMessage.setHeader(header);
         TriggerReplyOperation replyOperation = new TriggerReplyOperation(success, result, tor);
         replyOperation.setActualExecuteTime(ZonedDateTime.now());
