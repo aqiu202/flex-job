@@ -1,15 +1,11 @@
 package com.github.aqiu202.sched.client;
 
+import com.github.aqiu202.sched.client.config.ScheduleClientConfiguration;
 import com.github.aqiu202.sched.client.scan.TaskScanner;
 import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.schedule.LocaleScheduler;
-import com.github.aqiu202.sched.core.schedule.Task;
-import com.github.aqiu202.sched.trans.http.HttpNettyClient;
-import com.github.aqiu202.sched.trans.server.IPAddress;
-import io.netty.handler.codec.http.*;
 import org.junit.Test;
 
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -24,18 +20,20 @@ public class ClientTest {
     public void testClient() {
         TaskScanner taskScanner = new TaskScanner();
         // 声明客户端
-        ScheduleNettyClient client = new ScheduleNettyClient("test001");
+        ScheduleClientConfiguration config = new ScheduleClientConfiguration();
+        config.setName("client001");
+        // 设置权重
+        config.setWeight(4);
+        ScheduleJobClient client = new ScheduleJobClient(config);
         // 扫描JOB
         List<Job<?>> jobs = taskScanner.scanForJobs("com.github.aqiu202.sched.client.tasks");
-        client.addJobs(jobs);
+        client.getJobStorage().addJobs(jobs);
         // 扫描任务
-        List<Task<?>> tasks = taskScanner.scan("com.github.aqiu202.sched.client.tasks");
-        client.addInitializedTasks(tasks);
-        // 连接服务端
-        IPAddress serverAddress = new IPAddress();
+//        List<Task<?>> tasks = taskScanner.scan("com.github.aqiu202.sched.client.tasks");
+//        client.addInitializedTasks(tasks);
         // 测试对ipv6的支持
 //        serverAddress.setHost("fe80::5a53:ced8:2155:9113");
-        client.connect(serverAddress);
+        client.start();
         try {
             // 阻塞当前线程，防止线程退出
             Thread.currentThread().join();
@@ -45,19 +43,19 @@ public class ClientTest {
     }
 
     /**
-     *  启动客户端test002
+     * 启动客户端test002
      */
     @Test
     public void testClient2() {
         TaskScanner taskScanner = new TaskScanner();
-        ScheduleNettyClient client = new ScheduleNettyClient("test002");
+        ScheduleClientConfiguration config = new ScheduleClientConfiguration();
+        config.setName("client002");
         // 设置权重
-        client.setWeight(4);
+        config.setWeight(4);
+        ScheduleJobClient client = new ScheduleJobClient(config);
         List<Job<?>> jobs = taskScanner.scanForJobs("com.github.aqiu202.sched.client.tasks");
-        client.addJobs(jobs);
-        List<Task<?>> tasks = taskScanner.scan("com.github.aqiu202.sched.client.tasks");
-        client.addInitializedTasks(tasks);
-        client.connect(new IPAddress());
+        client.getJobStorage().addJobs(jobs);
+        client.start();
         try {
             // 阻塞当前线程，防止线程退出
             Thread.currentThread().join();
@@ -72,11 +70,15 @@ public class ClientTest {
     @Test
     public void testClient3() {
         TaskScanner taskScanner = new TaskScanner();
-        ScheduleNettyClient client = new ScheduleNettyClient("test003");
+        ScheduleClientConfiguration config = new ScheduleClientConfiguration();
+        config.setName("client003");
+        // 设置权重
+        config.setWeight(4);
+        ScheduleJobClient client = new ScheduleJobClient(config);
         List<Job<?>> jobs = taskScanner.scanForJobs("com.github.aqiu202.sched.client.tasks");
-        client.addJobs(jobs);
+        client.getJobStorage().addJobs(jobs);
 //        client.setWeight(0);
-        client.connect(new IPAddress());
+        client.start();
         try {
             // 阻塞当前线程，防止线程退出
             Thread.currentThread().join();
@@ -86,28 +88,13 @@ public class ClientTest {
     }
 
     /**
-     * 测试http客户端
-     */
-    @Test
-    public void testHttpClient1() throws Exception {
-        HttpNettyClient httpClient = new HttpNettyClient();
-        httpClient.setMaxConnections(4);
-        DefaultFullHttpRequest httpRequest = new DefaultFullHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET,
-                "http://127.0.0.1:9099/apis/jobs");
-        httpRequest.headers().set(HttpHeaderNames.CONTENT_TYPE, HttpHeaderValues.APPLICATION_JSON);
-        FullHttpResponse response = httpClient.request(httpRequest);
-        System.out.println(response.content().toString(StandardCharsets.UTF_8));
-        System.out.println("success!");
-    }
-
-    /**
      * 测试扫描任务，并本地调度
      */
     @Test
     public void testTaskScanner() throws InterruptedException {
         TaskScanner taskScanner = new TaskScanner();
 //        taskScanner.setClockProvider(OffsetClockProvider.of(Duration.of(2, ChronoUnit.SECONDS)));
-        String packageName = "com.github.aqiu202.sched.core.tasks";
+        String packageName = "com.github.aqiu202.sched.client.tasks";
         LocaleScheduler localeScheduler = new LocaleScheduler();
         taskScanner.scanAndStart(packageName, localeScheduler);
         // 阻塞当前线程，防止线程退出

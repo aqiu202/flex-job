@@ -1,5 +1,6 @@
 package com.github.aqiu202.sched.client.handler;
 
+import com.github.aqiu202.flex.core.msg.MessageHandlerContext;
 import com.github.aqiu202.sched.client.job.ExecutingTasks;
 import com.github.aqiu202.sched.client.job.JobFutureSupplier;
 import com.github.aqiu202.sched.client.job.ServerReplayRunnable;
@@ -8,7 +9,6 @@ import com.github.aqiu202.sched.core.runtime.ExecutionContext;
 import com.github.aqiu202.sched.core.schedule.CallableExecutor;
 import com.github.aqiu202.sched.core.schedule.OnceScheduler;
 import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
-import io.netty.channel.ChannelHandlerContext;
 
 import java.time.ZonedDateTime;
 import java.util.concurrent.Future;
@@ -16,11 +16,11 @@ import java.util.function.Supplier;
 
 public interface JobTriggerHandler {
 
-    default void handle(TriggerOperationResult tor, Job<?> job, ChannelHandlerContext ctx,
-                        ResponseMessage responseMessage, ExecutingTasks executingTasks) {
+    default void handle(TriggerOperationResult tor, Job<?> job, MessageHandlerContext ctx) {
         ZonedDateTime executeTime = tor.getExecuteTime();
         Supplier<Future<?>> futureSupplier = new JobFutureSupplier(this.buildContext(tor), job, this.getCallableExecutor());
-        ServerReplayRunnable serverReplayRunnable = new ServerReplayRunnable(futureSupplier, ctx, responseMessage, executingTasks);
+        ExecutingTasks executingTasks = this.getExecutingTasks();
+        ServerReplayRunnable serverReplayRunnable = new ServerReplayRunnable(futureSupplier, ctx, executingTasks);
         ZonedDateTime now = ZonedDateTime.now();
         if (executeTime.compareTo(now) <= 0) {
             serverReplayRunnable.run();
@@ -37,4 +37,6 @@ public interface JobTriggerHandler {
     CallableExecutor getCallableExecutor();
 
     OnceScheduler getOnceScheduler();
+
+    ExecutingTasks getExecutingTasks();
 }

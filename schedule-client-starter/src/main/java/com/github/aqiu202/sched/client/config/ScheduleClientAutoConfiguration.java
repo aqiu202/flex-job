@@ -1,14 +1,13 @@
 package com.github.aqiu202.sched.client.config;
 
-import com.github.aqiu202.sched.client.ScheduleClient;
-import com.github.aqiu202.sched.client.ScheduleNettyClient;
+import com.github.aqiu202.flex.core.server.IPAddress;
+import com.github.aqiu202.flex.core.server.ServerAddress;
+import com.github.aqiu202.sched.client.ScheduleJobClient;
 import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.schedule.LocaleScheduler;
 import com.github.aqiu202.sched.core.schedule.ScheduleTaskFactory;
 import com.github.aqiu202.sched.core.schedule.Scheduler;
 import com.github.aqiu202.sched.core.schedule.Task;
-import com.github.aqiu202.sched.trans.server.IPAddress;
-import com.github.aqiu202.sched.trans.server.ServerAddress;
 import com.github.aqiu202.sched.core.task.SimpleScheduleTaskFactory;
 import com.github.aqiu202.sched.util.StringUtils;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -38,34 +37,34 @@ public class ScheduleClientAutoConfiguration {
     static class OnlineClientAutoConfiguration {
 
         @Bean
-        public ScheduleClient scheduleClient(List<Task<?>> tasks,
-                                             ConfigurableEnvironment environment,
-                                             ServerProperties serverProperties,
-                                             ScheduleClientProperty clientProperty) {
+        public ScheduleJobClient scheduleClient(List<Task<?>> tasks,
+                                                ConfigurableEnvironment environment,
+                                                ServerProperties serverProperties,
+                                                ScheduleClientProperty clientProperty) {
             Integer port = serverProperties.getPort();
             IPAddress webEndpoint = new IPAddress(port);
             String name = this.generateClient(clientProperty, environment, webEndpoint);
-            ScheduleNettyClient client = new ScheduleNettyClient(name);
-            client.setWebEndpoint(webEndpoint);
-            client.setMessageSerializerName(clientProperty.getSerializerName());
+            ScheduleClientConfiguration clientConfig = new ScheduleClientConfiguration();
+            clientConfig.setRetryDelay(clientProperty.getRetryDelay());
+            clientConfig.setWeight(clientProperty.getWeight());
+            clientConfig.setName(name);
+            clientConfig.setScheduleThreads(clientProperty.getScheduleThreads());
+            clientConfig.setWorkThreads(clientProperty.getWorkThreads());
+            clientConfig.setSerializerMode(clientProperty.getSerializerMode());
+            clientConfig.setServerAddress(clientProperty.getServerAddress());
+            clientConfig.setLogger(clientProperty.getLogger());
+            ScheduleJobClient client = new ScheduleJobClient(clientConfig);
             List<Job<?>> jobs = tasks.stream()
                     .map(Task::getJob)
                     .distinct().collect(Collectors.toList());
-            client.addJobs(jobs);
-            if (clientProperty.isSupportInitializedTask()) {
-                client.addInitializedTasks(tasks);
-            }
-            client.setWeight(clientProperty.getWeight());
-            client.setRetryDelay(clientProperty.getRetryDelay());
-            ScheduleClientProperty.LoggerProperty logger = clientProperty.getLogger();
-            client.setLoggerLevel(logger.getLevel());
-            client.setLoggerName(logger.getName());
-            this.connectWithDaemonThread(client, clientProperty.getServerAddress());
+//            client.addJobs(jobs);
+            this.connectWithDaemonThread(client);
             return client;
         }
 
-        private void connectWithDaemonThread(ScheduleNettyClient client, IPAddress serverAddress) {
-            Thread daemonThread = new Thread(() -> client.connect(serverAddress));
+        private void connectWithDaemonThread(ScheduleJobClient client) {
+//            Thread daemonThread = new Thread(client::start);
+            Thread daemonThread = new Thread(client::start);
             daemonThread.setName("ScheduleClient-Thread");
             daemonThread.setDaemon(true);
             daemonThread.start();
@@ -75,7 +74,8 @@ public class ScheduleClientAutoConfiguration {
             return String.format("%s:%d", address.getHost(), address.getPort());
         }
 
-        private String generateClient(ScheduleClientProperty clientProperty, Environment environment, ServerAddress address) {
+        private String generateClient(ScheduleClientProperty clientProperty,
+                                      Environment environment, ServerAddress address) {
             String name = clientProperty.getName();
             if (StringUtils.isBlank(name)) {
                 name = environment.getProperty("spring.application.name");

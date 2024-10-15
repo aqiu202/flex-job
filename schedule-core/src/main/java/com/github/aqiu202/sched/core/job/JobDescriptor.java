@@ -14,7 +14,7 @@ public class JobDescriptor implements SafeResource, Cloneable {
     private String type;
     private Properties otherProperties;
 
-    private boolean available;
+    private boolean available = false;
 
     public JobDescriptor() {
     }

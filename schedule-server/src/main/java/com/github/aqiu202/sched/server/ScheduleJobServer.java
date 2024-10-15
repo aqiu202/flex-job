@@ -1,40 +1,37 @@
 package com.github.aqiu202.sched.server;
 
 import com.github.aqiu202.flex.core.prop.FlexServerConfiguration;
-import com.github.aqiu202.flex.server.SimpleFlexRegistry;
-import com.github.aqiu202.flex.server.adapter.HttpProtocolAdapter;
-import com.github.aqiu202.flex.server.adapter.ProtocolAdapter;
+import com.github.aqiu202.flex.server.SimpleFlexServer;
 import com.github.aqiu202.flex.server.admin.NettyWebApplication;
-import com.github.aqiu202.flex.server.handler.HttpServerProcessHandler;
-import com.github.aqiu202.flex.server.http.SseSessionContext;
 import com.github.aqiu202.flex.server.ioc.InjectContext;
-import com.github.aqiu202.flex.server.ioc.SimpleInjectContext;
+import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.server.client.ClientManager;
+import com.github.aqiu202.sched.server.config.ScheduleServerConfiguration;
 import com.github.aqiu202.sched.server.data.TaskRecordStore;
-import com.github.aqiu202.sched.server.handler.ScheduleJobMessageHandler;
+import com.github.aqiu202.sched.server.handler.ServerMessageHandler;
 import com.github.aqiu202.sched.server.job.JobManager;
 import com.github.aqiu202.sched.server.manage.GroupTaskManager;
 import com.github.aqiu202.sched.server.manage.ServerWorker;
 import com.github.aqiu202.sched.server.task.TaskManager;
-import io.netty.handler.logging.LogLevel;
-import io.netty.handler.logging.LoggingHandler;
+import com.github.aqiu202.sched.trans.client.ClientDescriptor;
+import io.netty.channel.ChannelHandlerContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.annotation.Nonnull;
+import java.util.List;
 
-public class ScheduleJobNettyServer extends SimpleFlexRegistry {
+public class ScheduleJobServer extends SimpleFlexServer {
 
-    private static final Logger log = LoggerFactory.getLogger(ScheduleJobNettyServer.class);
+    private static final Logger log = LoggerFactory.getLogger(ScheduleJobServer.class);
 
     public static final String DEFAULT_SERVER_LOGGER_NAME = "SCHEDULE-SERVER";
 
-    private LogLevel loggerLevel = LogLevel.DEBUG;
+    private final ScheduleServerConfiguration serverConfiguration;
 
-    private String loggerName = DEFAULT_SERVER_LOGGER_NAME;
-
-    public ScheduleJobNettyServer(FlexServerConfiguration configuration) {
+    public ScheduleJobServer(ScheduleServerConfiguration configuration) {
         super(configuration);
+        this.serverConfiguration = configuration;
     }
 
     protected ServerWorker serverWorker;
@@ -51,19 +48,19 @@ public class ScheduleJobNettyServer extends SimpleFlexRegistry {
         return serverWorker;
     }
 
-
-    protected HttpServerProcessHandler buildHttpServerProcessHandler(ServerWorker serverWorker) {
-        return new HttpServerProcessHandler(serverWorker.getContextPath(), this.buildNettyWebApplication(serverWorker), this.findSseSessionContext());
+    protected NettyWebApplication buildNettyWebApplication() {
+        List<String> scanPackages = serverConfiguration.getScanPackages();
+        String[] packages;
+        if (scanPackages == null) {
+            packages = new String[0];
+        } else {
+            packages = scanPackages.toArray(new String[0]);
+        }
+        return new NettyWebApplication(this.buildInjectContext(), packages);
     }
 
-
-    protected NettyWebApplication buildNettyWebApplication(ServerWorker serverWorker) {
-        return new NettyWebApplication(this.buildInjectContext(serverWorker));
-    }
-
-    protected InjectContext buildInjectContext(ServerWorker serverWorker) {
-        InjectContext context = new SimpleInjectContext();
-        context.registerSingle(context);
+    protected InjectContext buildInjectContext() {
+        InjectContext context = super.buildInjectContext();
         context.registerSingle(serverWorker);
         GroupTaskManager groupTaskManager = serverWorker.getGroupTaskManager();
         TaskRecordStore taskRecordStore = groupTaskManager.getTaskRecordStore();
@@ -80,13 +77,7 @@ public class ScheduleJobNettyServer extends SimpleFlexRegistry {
         TaskManager taskManager = groupTaskManager.getTaskManager();
         context.registerSingle(taskManager);
         context.registerSingle(taskManager.getTaskStore());
-        SseSessionContext ssc = this.findSseSessionContext();
-        context.registerSingle(ssc);
         return context;
-    }
-
-    protected ProtocolAdapter buildHttpProtocolAdapter(ServerWorker serverWorker) {
-        return new HttpProtocolAdapter(this.buildHttpServerProcessHandler(serverWorker));
     }
 
     @Override
@@ -102,11 +93,25 @@ public class ScheduleJobNettyServer extends SimpleFlexRegistry {
 
     @Override
     public void initializeAfterStarted() {
-        this.addMessageHandler(new ScheduleJobMessageHandler(this.getServerWorker()));
+        this.addMessageHandler(new ServerMessageHandler(this));
     }
 
-    protected LoggingHandler createLoggerHandler() {
-        return new LoggingHandler(this.getLoggerName(), this.getLoggerLevel());
+    @Override
+    public void processRemove(ChannelHandlerContext ctx) {
+        ServerWorker worker = this.getServerWorker();
+        ClientManager clientManager = worker.getClientManager();
+        if (clientManager.hasClient(ctx)) {
+            String clientName = clientManager.getClientName(ctx);
+            ClientDescriptor client = clientManager.getClientStore().getClient(clientName);
+            GroupTaskManager gm = worker.getGroupTaskManager();
+            for (JobDescriptor jobDescriptor : client.getJobs()) {
+                gm.subtractJob(jobDescriptor);
+            }
+            clientManager.removeClient(ctx);
+        } else {
+            log.debug("客户端未注册或者已经注销：{},不需要再次注销", ctx.channel().remoteAddress());
+        }
+        super.processRemove(ctx);
     }
 
     @Override
@@ -118,19 +123,4 @@ public class ScheduleJobNettyServer extends SimpleFlexRegistry {
         super.shutdown();
     }
 
-    public LogLevel getLoggerLevel() {
-        return this.loggerLevel;
-    }
-
-    public String getLoggerName() {
-        return this.loggerName;
-    }
-
-    public void setLoggerLevel(LogLevel loggerLevel) {
-        this.loggerLevel = loggerLevel;
-    }
-
-    public void setLoggerName(String loggerName) {
-        this.loggerName = loggerName;
-    }
 }

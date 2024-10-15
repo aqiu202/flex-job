@@ -1,0 +1,55 @@
+package com.github.aqiu202.sched.client.handler;
+
+import com.github.aqiu202.flex.core.handler.AnnotationFlexMessageHandler;
+import com.github.aqiu202.flex.core.handler.RpcHandler;
+import com.github.aqiu202.flex.core.msg.MessageHandlerContext;
+import com.github.aqiu202.sched.client.ScheduleJobClient;
+import com.github.aqiu202.sched.client.job.JobStorage;
+import com.github.aqiu202.sched.core.job.Job;
+import com.github.aqiu202.sched.core.job.JobDescriptor;
+import com.github.aqiu202.sched.trans.msg.ConfirmOperation;
+import com.github.aqiu202.sched.trans.msg.RegisterOperationResult;
+import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
+import com.github.aqiu202.sched.util.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.List;
+
+public class ClientMessageHandler extends AnnotationFlexMessageHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(ClientMessageHandler.class);
+
+    private final ScheduleJobClient client;
+
+    public ClientMessageHandler(ScheduleJobClient client) {
+        this.client = client;
+    }
+
+    @RpcHandler(RegisterOperationResult.class)
+    public void onRegister(MessageHandlerContext ctx, RegisterOperationResult msg) {
+        log.debug("接收到注册结果：{}", msg);
+        List<JobDescriptor> serverTaskDescriptors = msg.getServerJobDescriptors();
+        JobStorage jobStorage = this.client.getJobStorage();
+        for (JobDescriptor sjd : serverTaskDescriptors) {
+            jobStorage.confirmJob(sjd);
+        }
+        ctx.setResult(new ConfirmOperation());
+    }
+
+    @RpcHandler(TriggerOperationResult.class)
+    public void onTriggerResult(MessageHandlerContext ctx, TriggerOperationResult msg) {
+        String jobId = msg.getJobId();
+        JobStorage jobStorage = this.client.getJobStorage();
+        JobTriggerHandler jobTriggerHandler = this.client.getJobTriggerHandler();
+        if (StringUtils.isNotBlank(jobId)) {
+            Job<?> job = jobStorage.findJobById(jobId);
+            if (jobTriggerHandler != null) {
+                jobTriggerHandler.handle(msg, job, ctx);
+            }
+        }
+    }
+
+
+}
+

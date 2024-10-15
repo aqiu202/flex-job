@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.server.config;
 
-import com.github.aqiu202.sched.server.ScheduleJobNettyServer;
+import com.github.aqiu202.sched.server.ScheduleJobServer;
 import com.github.aqiu202.sched.trans.serialize.MessageSerializerName;
 import io.netty.handler.logging.LogLevel;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -18,7 +18,7 @@ public class ScheduleServerProperty {
     /**
      * 端口 默认9099
      */
-    private int port = ScheduleJobNettyServer.DEFAULT_PORT;
+    private int port = ScheduleJobServer.DEFAULT_PORT;
     /**
      * 定时任务下派执行线程数量 默认CPU核数的2倍
      */
@@ -145,7 +145,7 @@ public class ScheduleServerProperty {
         /**
          * 日志名称
          */
-        private String name = ScheduleJobNettyServer.DEFAULT_SERVER_LOGGER_NAME;
+        private String name = ScheduleJobServer.DEFAULT_SERVER_LOGGER_NAME;
         /**
          * 日志级别 默认DEBUG
          */

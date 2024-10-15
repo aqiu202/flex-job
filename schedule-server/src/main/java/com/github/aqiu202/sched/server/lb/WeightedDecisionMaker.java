@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.server.lb;
 
-import com.github.aqiu202.sched.trans.client.WeightedObject;
+import com.github.aqiu202.flex.core.client.WeightedObject;
 
 import java.util.List;
 

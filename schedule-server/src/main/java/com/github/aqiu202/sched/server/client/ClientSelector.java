@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.server.client;
 
 import com.github.aqiu202.sched.core.task.TaskContext;
-import com.github.aqiu202.sched.trans.client.ScheduleJobClient;
+import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 
 import java.util.List;
 
@@ -16,9 +16,9 @@ public interface ClientSelector {
      *
      * @param clients     客户端列表
      * @param taskContext 本次任务触发的信息
-     * @return {@link ScheduleJobClient}
+     * @return {@link ClientDescriptor}
      * @author aqiu 2022/10/12 10:06
      **/
-    ScheduleJobClient select(List<ScheduleJobClient> clients, TaskContext taskContext);
+    ClientDescriptor select(List<ClientDescriptor> clients, TaskContext taskContext);
 
 }

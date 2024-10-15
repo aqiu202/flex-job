@@ -1,5 +1,6 @@
 package com.github.aqiu202.sched.server.manage;
 
+import com.github.aqiu202.flex.core.serialize.MessageSerializerMode;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.job.ServerTaskFunction;
 import com.github.aqiu202.sched.core.key.JobKeyDescriptor;
@@ -12,9 +13,6 @@ import com.github.aqiu202.sched.core.task.SimpleTaskContext;
 import com.github.aqiu202.sched.core.task.TaskContext;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
 import com.github.aqiu202.sched.core.trigger.TriggerDescriptor;
-import com.github.aqiu202.sched.util.CollectionUtils;
-import com.github.aqiu202.sched.util.JacksonUtils;
-import com.github.aqiu202.sched.util.StringUtils;
 import com.github.aqiu202.sched.server.client.ClientChannelSelector;
 import com.github.aqiu202.sched.server.data.NewTask;
 import com.github.aqiu202.sched.server.data.RecordType;
@@ -27,7 +25,9 @@ import com.github.aqiu202.sched.server.schedule.SimpleServerSchedulerFactory;
 import com.github.aqiu202.sched.server.task.TaskManager;
 import com.github.aqiu202.sched.trans.msg.InitializeTask;
 import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
-import com.github.aqiu202.sched.trans.serialize.MessageSerializerName;
+import com.github.aqiu202.sched.util.CollectionUtils;
+import com.github.aqiu202.sched.util.JacksonUtils;
+import com.github.aqiu202.sched.util.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -47,7 +47,7 @@ public class GroupTaskManager {
     private ClientChannelSelector clientChannelSelector;
     private TriggerMessageFactory triggerMessageFactory;
     private TaskCallableFactory taskCallableFactory;
-    private MessageSerializerName messageSerializerName;
+    private MessageSerializerMode messageSerializerName;
     private TaskRecordStore taskRecordStore;
 
     public static final String DEFAULT_JOB_GROUP = "JOB_GROUP";
@@ -80,11 +80,11 @@ public class GroupTaskManager {
         return schedulerFactory;
     }
 
-    public MessageSerializerName getMessageSerializerName() {
+    public MessageSerializerMode getMessageSerializerName() {
         return messageSerializerName;
     }
 
-    public void setMessageSerializerName(MessageSerializerName messageSerializerName) {
+    public void setMessageSerializerName(MessageSerializerMode messageSerializerName) {
         this.messageSerializerName = messageSerializerName;
     }
 
@@ -102,7 +102,7 @@ public class GroupTaskManager {
 
     public TriggerMessageFactory getTriggerMessageFactory() {
         if (triggerMessageFactory == null) {
-            this.triggerMessageFactory = new TriggerMessageFactory(this.getMessageSerializerName().getValue());
+            this.triggerMessageFactory = new TriggerMessageFactory();
         }
         return triggerMessageFactory;
     }

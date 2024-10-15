@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.client.scan;
 
+import com.github.aqiu202.flex.core.scan.filter.MethodAnnotationFilter;
 import com.github.aqiu202.sched.client.anno.ScheduledJob;
-import com.github.aqiu202.sched.core.scan.filter.MethodAnnotationFilter;
 
 import java.lang.annotation.Annotation;
 

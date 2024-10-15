@@ -56,15 +56,14 @@ public class SimpleTaskCallable implements ServerTaskFunction {
     public Object apply(ExecutionContext executionContext) {
         TaskContext taskContext = this.getTaskContext();
         log.info("开始派发事件：{}", taskContext);
-        ResponseMessage triggerMessage = this.getMessageFactory().createMessage(executionContext,
+        TriggerOperationResult triggerMessage = this.getMessageFactory().createMessage(executionContext,
                 executionContext.getParameters());
         ClientChannelWrapper channelWrapper = this.getClientChannelSelector().select(taskContext);
         if (this.taskRecordStore != null) {
             RegisteredScheduleJobClient client = (RegisteredScheduleJobClient) channelWrapper.getClient();
             TaskRecord tr = new TaskRecord();
-            OperationResult body = triggerMessage.getBody();
             // 任务执行记录时间设置为任务的计划执行时间，防止记录时间有误差导致误解
-            LocalDateTime dateTime = ((TriggerOperationResult) body).getExecuteTime().toLocalDateTime();
+            LocalDateTime dateTime = triggerMessage.getExecuteTime().toLocalDateTime();
             tr.setCreatedTime(dateTime);
             tr.setClientName(client.getName());
             tr.setClientAddr(client.getAddress());

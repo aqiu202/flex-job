@@ -1,9 +1,10 @@
 package com.github.aqiu202.sched.client.config;
 
-import com.github.aqiu202.sched.client.ScheduleNettyClient;
-import com.github.aqiu202.sched.trans.server.IPAddress;
-import com.github.aqiu202.sched.trans.serialize.MessageSerializerName;
-import io.netty.handler.logging.LogLevel;
+import com.github.aqiu202.flex.core.prop.LogLevel;
+import com.github.aqiu202.flex.core.prop.LoggerProperty;
+import com.github.aqiu202.flex.core.serialize.MessageSerializerMode;
+import com.github.aqiu202.flex.core.server.IPAddress;
+import com.github.aqiu202.sched.client.ScheduleJobClient;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.NestedConfigurationProperty;
 
@@ -36,7 +37,7 @@ public class ScheduleClientProperty {
     /**
      * 报文序列化名称
      */
-    private MessageSerializerName serializerName = MessageSerializerName.PROTOSTUFF;
+    private MessageSerializerMode serializerMode = MessageSerializerMode.PROTOSTUFF;
     /**
      * 客户端断开后重试的延迟时间（单位毫秒），默认10秒
      */
@@ -59,7 +60,7 @@ public class ScheduleClientProperty {
      * 客户端日志配置
      */
     @NestedConfigurationProperty
-    private LoggerProperty logger = new LoggerProperty();
+    private LoggerProperty logger = new LoggerProperty(ScheduleJobClient.DEFAULT_CLIENT_LOGGER_NAME, LogLevel.DEBUG);
 
     public int getWorkThreads() {
         return workThreads;
@@ -101,12 +102,12 @@ public class ScheduleClientProperty {
         this.name = name;
     }
 
-    public MessageSerializerName getSerializerName() {
-        return serializerName;
+    public MessageSerializerMode getSerializerMode() {
+        return serializerMode;
     }
 
-    public void setSerializerName(MessageSerializerName serializerName) {
-        this.serializerName = serializerName;
+    public void setSerializerMode(MessageSerializerMode serializerMode) {
+        this.serializerMode = serializerMode;
     }
 
     public long getRetryDelay() {
@@ -152,30 +153,4 @@ public class ScheduleClientProperty {
         this.logger = logger;
     }
 
-    public static class LoggerProperty {
-        /**
-         * 日志名称
-         */
-        private String name = ScheduleNettyClient.DEFAULT_CLIENT_LOGGER_NAME;
-        /**
-         * 日志级别 默认DEBUG
-         */
-        private LogLevel level = LogLevel.DEBUG;
-
-        public String getName() {
-            return name;
-        }
-
-        public void setName(String name) {
-            this.name = name;
-        }
-
-        public LogLevel getLevel() {
-            return level;
-        }
-
-        public void setLevel(LogLevel level) {
-            this.level = level;
-        }
-    }
 }

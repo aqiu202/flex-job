@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.server.controller;
 
-import com.github.aqiu202.sched.trans.client.ScheduleJobClient;
+import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 import com.github.aqiu202.sched.server.client.ClientStore;
 import com.github.aqiu202.sched.server.data.JsonResult;
 import com.github.aqiu202.sched.trans.msg.RegisterOperation;
@@ -29,7 +29,7 @@ public class ClientController {
     @Path("/clients")
     public JsonResult modifyClient(@BeanParam RegisterOperation param) {
         String name = param.getName();
-        ScheduleJobClient client = this.clientStore.getClient(name);
+        ClientDescriptor client = this.clientStore.getClient(name);
         if (client == null) {
             throw new RuntimeException(String.format("客户端不存在[%s]", name));
         }
@@ -40,7 +40,7 @@ public class ClientController {
     @GET
     @Path("client/jobs")
     public JsonResult clientJobs(String name) {
-        ScheduleJobClient client = this.clientStore.getClient(name);
+        ClientDescriptor client = this.clientStore.getClient(name);
         if (client != null) {
             return JsonResult.judge(client.getJobs());
         }

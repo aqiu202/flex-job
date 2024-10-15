@@ -1,7 +1,6 @@
 package com.github.aqiu202.sched.server.client;
 
 import com.github.aqiu202.sched.trans.client.ClientDescriptor;
-import com.github.aqiu202.sched.trans.client.ScheduleJobClient;
 
 import java.util.ArrayList;
 import java.util.List;

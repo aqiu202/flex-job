@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.server.config;
 
-import com.github.aqiu202.sched.server.ScheduleJobNettyServer;
+import com.github.aqiu202.sched.server.ScheduleJobServer;
 import com.github.aqiu202.sched.server.client.ClientManager;
 import com.github.aqiu202.sched.server.data.TaskRecordStore;
 import com.github.aqiu202.sched.server.manage.GroupTaskManager;
@@ -54,9 +54,9 @@ public class ScheduleServerAutoConfiguration {
     }
 
     @Bean
-    public ScheduleJobNettyServer scheduleJobNettyServer(ScheduleServerProperty serverProperty,
-                                                         ServerWorker serverWorker) {
-        ScheduleJobNettyServer server = new ScheduleJobNettyServer(serverProperty.getPort());
+    public ScheduleJobServer scheduleJobNettyServer(ScheduleServerProperty serverProperty,
+                                                    ServerWorker serverWorker) {
+        ScheduleJobServer server = new ScheduleJobServer(serverProperty.getPort());
         server.setServerWorker(serverWorker);
         ScheduleServerProperty.LoggerProperty logger = serverProperty.getLogger();
         server.setLoggerLevel(logger.getLevel());
@@ -65,8 +65,8 @@ public class ScheduleServerAutoConfiguration {
         return server;
     }
 
-    private void startDaemonAwaitThread(ScheduleJobNettyServer scheduleJobNettyServer) {
-        Thread awaitThread = new Thread(scheduleJobNettyServer::start);
+    private void startDaemonAwaitThread(ScheduleJobServer scheduleJobServer) {
+        Thread awaitThread = new Thread(scheduleJobServer::start);
         awaitThread.setName("ScheduleServer-Thread");
         awaitThread.setContextClassLoader(this.getClass().getClassLoader());
         awaitThread.setDaemon(false);

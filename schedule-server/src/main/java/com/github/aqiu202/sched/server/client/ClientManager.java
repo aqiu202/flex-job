@@ -1,5 +1,6 @@
 package com.github.aqiu202.sched.server.client;
 
+import com.github.aqiu202.flex.core.msg.MessageHandlerContext;
 import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 import com.github.aqiu202.sched.server.data.ClientNetworkRelation;
 import com.github.aqiu202.sched.server.data.ClientSessionRelation;
@@ -36,12 +37,12 @@ public class ClientManager {
         this.clientJobStore = clientJobStore;
     }
 
-    public void registerClient(ChannelHandlerContext ctx, ClientDescriptor client) {
-        Channel channel = ctx.channel();
+    public void registerClient(MessageHandlerContext ctx, ClientDescriptor client) {
+        Channel channel = ctx.getCtx().channel();
         String clientName = client.getName();
         this.clientNetworkRelation.addClient(channel.remoteAddress(), clientName);
         this.clientSessionRelation.addSession(clientName, channel);
-        RegisteredScheduleJobClient registeredClient = new RegisteredScheduleJobClient(client, ctx.channel().remoteAddress());
+        RegisteredScheduleJobClient registeredClient = new RegisteredScheduleJobClient(client, channel.remoteAddress());
         this.getClientStore().addClient(registeredClient);
     }
 

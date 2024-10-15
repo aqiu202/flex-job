@@ -1,5 +1,6 @@
 package com.github.aqiu202.sched.server;
 
+import com.github.aqiu202.sched.server.config.ScheduleServerConfiguration;
 import com.github.aqiu202.sched.server.manage.ServerWorker;
 import com.github.aqiu202.sched.server.lb.ClientSelectors;
 import org.junit.Test;
@@ -25,8 +26,9 @@ public class ServerTest {
      */
     @Test
     public void testServer() {
+        ScheduleServerConfiguration config = new ScheduleServerConfiguration();
         // 声明服务端
-        ScheduleJobNettyServer server = new ScheduleJobNettyServer();
+        ScheduleJobServer server = new ScheduleJobServer(config);
         ServerWorker worker = ServerWorker.builder()
                 // 设置服务端的复杂均衡模式为公平竞争（根据延迟，选择延迟低的客户端下发任务）
                 .clientSelector(ClientSelectors.FAIR)

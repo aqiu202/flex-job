@@ -4,7 +4,6 @@ import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
 import com.github.aqiu202.sched.trans.client.ClientDescriptor;
-import com.github.aqiu202.sched.trans.server.ServerAddress;
 
 import java.net.SocketAddress;
 import java.util.List;
@@ -48,11 +47,6 @@ public class RegisteredScheduleJobClient extends ClientDescriptor {
     @Override
     public void setAvailable(boolean available) {
         this.proxyClient.setAvailable(available);
-    }
-
-    @Override
-    public ServerAddress getWebEndpoint() {
-        return this.proxyClient.getWebEndpoint();
     }
 
     public JobDescriptor addJob(Job<?> job) {

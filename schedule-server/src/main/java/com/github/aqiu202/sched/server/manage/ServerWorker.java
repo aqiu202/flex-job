@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.server.manage;
 
+import com.github.aqiu202.flex.core.serialize.MessageSerializerMode;
 import com.github.aqiu202.flex.server.http.path.PathUtils;
-import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.server.client.*;
 import com.github.aqiu202.sched.server.data.TaskRecordStore;
 import com.github.aqiu202.sched.server.data.TestTaskRecordStore;
@@ -11,10 +11,7 @@ import com.github.aqiu202.sched.server.lb.ClientSelectors;
 import com.github.aqiu202.sched.server.schedule.SimpleServerSchedulerFactory;
 import com.github.aqiu202.sched.server.task.TaskManager;
 import com.github.aqiu202.sched.server.task.TaskStore;
-import com.github.aqiu202.sched.trans.client.ClientDescriptor;
-import com.github.aqiu202.sched.trans.serialize.MessageSerializerName;
 import com.github.aqiu202.sched.util.StringUtils;
-import io.netty.channel.ChannelHandlerContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -50,23 +47,6 @@ public class ServerWorker {
         this.contextPath = contextPath;
     }
 
-
-    // TODO 待添加到Handler类中处理
-    public void processRemove(ChannelHandlerContext ctx) {
-        ClientManager clientManager = this.getClientManager();
-        if (clientManager.hasClient(ctx)) {
-            String clientName = clientManager.getClientName(ctx);
-            ClientDescriptor client = clientManager.getClientStore().getClient(clientName);
-            GroupTaskManager gm = this.getGroupTaskManager();
-            for (JobDescriptor jobDescriptor : client.getJobs()) {
-                gm.subtractJob(jobDescriptor);
-            }
-            clientManager.removeClient(ctx);
-        } else {
-            log.debug("客户端未注册或者已经注销：{},不需要再次注销", ctx.channel().remoteAddress());
-        }
-    }
-
     public static Builder builder() {
         return new Builder();
     }
@@ -78,7 +58,7 @@ public class ServerWorker {
         private Integer schedulerThreads;
         private Integer workThreads;
         private Duration advanceDuration = Duration.ZERO;
-        private MessageSerializerName messageSerializerName = MessageSerializerName.JSON;
+        private MessageSerializerMode messageSerializerName = MessageSerializerMode.JSON;
         private JobManager jobManager;
         private TaskManager taskManager;
         private JobStore jobStore;
@@ -156,7 +136,7 @@ public class ServerWorker {
             return this;
         }
 
-        public Builder messageSerializerName(MessageSerializerName messageSerializerName) {
+        public Builder messageSerializerName(MessageSerializerMode messageSerializerName) {
             if (messageSerializerName != null) {
                 this.messageSerializerName = messageSerializerName;
             }

@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.client.scan;
 
+import com.github.aqiu202.flex.core.scan.filter.ClassFilter;
 import com.github.aqiu202.sched.client.anno.ScheduledTarget;
-import com.github.aqiu202.sched.core.scan.filter.ClassFilter;
 
 public class ScheduledClassAnnotationFilter implements ClassFilter {
 

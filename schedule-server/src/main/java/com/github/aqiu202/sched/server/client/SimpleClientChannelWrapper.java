@@ -1,14 +1,14 @@
 package com.github.aqiu202.sched.server.client;
 
 
-import com.github.aqiu202.sched.trans.client.ScheduleJobClient;
+import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 import io.netty.channel.Channel;
 
 public class SimpleClientChannelWrapper implements ClientChannelWrapper{
     private final Channel channel;
-    private final ScheduleJobClient client;
+    private final ClientDescriptor client;
 
-    public SimpleClientChannelWrapper(Channel channel, ScheduleJobClient client) {
+    public SimpleClientChannelWrapper(Channel channel, ClientDescriptor client) {
         this.channel = channel;
         this.client = client;
     }
@@ -19,7 +19,7 @@ public class SimpleClientChannelWrapper implements ClientChannelWrapper{
     }
 
     @Override
-    public ScheduleJobClient getClient() {
+    public ClientDescriptor getClient() {
         return client;
     }
 }

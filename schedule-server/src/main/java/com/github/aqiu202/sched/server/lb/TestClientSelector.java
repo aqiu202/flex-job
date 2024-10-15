@@ -2,7 +2,7 @@ package com.github.aqiu202.sched.server.lb;
 
 import com.github.aqiu202.sched.core.task.TaskContext;
 import com.github.aqiu202.sched.server.client.ClientSelector;
-import com.github.aqiu202.sched.trans.client.ScheduleJobClient;
+import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 
 import java.util.List;
 
@@ -11,7 +11,7 @@ import java.util.List;
  */
 public class TestClientSelector implements ClientSelector {
     @Override
-    public ScheduleJobClient select(List<ScheduleJobClient> clients, TaskContext taskContext) {
+    public ClientDescriptor select(List<ClientDescriptor> clients, TaskContext taskContext) {
         return clients.get(0);
     }
 }

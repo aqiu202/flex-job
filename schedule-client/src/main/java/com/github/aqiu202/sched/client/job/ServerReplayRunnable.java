@@ -1,8 +1,9 @@
 package com.github.aqiu202.sched.client.job;
 
+import com.github.aqiu202.flex.core.msg.FlexMessage;
+import com.github.aqiu202.flex.core.msg.MessageHandlerContext;
 import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
 import com.github.aqiu202.sched.trans.msg.TriggerReplyOperation;
-import io.netty.channel.ChannelHandlerContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,23 +18,20 @@ public class ServerReplayRunnable implements Runnable {
 
     private final Supplier<Future<?>> futureSupplier;
 
-    private final ChannelHandlerContext ctx;
-
-    private final ResponseMessage responseMessage;
+    private final MessageHandlerContext ctx;
 
     private final ExecutingTasks executingTasks;
 
-    public ServerReplayRunnable(Supplier<Future<?>> futureSupplier, ChannelHandlerContext ctx,
-                                ResponseMessage responseMessage, ExecutingTasks executingTasks) {
+    public ServerReplayRunnable(Supplier<Future<?>> futureSupplier, MessageHandlerContext ctx, ExecutingTasks executingTasks) {
         this.futureSupplier = futureSupplier;
         this.ctx = ctx;
-        this.responseMessage = responseMessage;
         this.executingTasks = executingTasks;
     }
 
     @Override
     public void run() {
-        TriggerOperationResult tor = (TriggerOperationResult) this.responseMessage.getBody();
+        FlexMessage responseMessage = this.ctx.getMessage();
+        TriggerOperationResult tor = (TriggerOperationResult) responseMessage.getBody().resolvedContent();
         Future<?> future = this.futureSupplier.get();
         boolean success = false;
         Object result = null;
@@ -48,17 +46,13 @@ public class ServerReplayRunnable implements Runnable {
                 executingTasks.removeTask(tor);
             }
         }
-        RequestMessage replyMessage = new RequestMessage();
-        MessageHeader header = this.responseMessage.getHeader();
-        replyMessage.setHeader(header);
         TriggerReplyOperation replyOperation = new TriggerReplyOperation(success, result, tor);
         replyOperation.setActualExecuteTime(ZonedDateTime.now());
         if (throwable != null) {
             replyOperation.setErrType(throwable.getClass().getName());
             replyOperation.setErrMsg(throwable.getMessage());
         }
-        replyMessage.setBody(replyOperation);
-        this.ctx.writeAndFlush(replyMessage);
+        this.ctx.setResult(replyOperation.withTraceId(responseMessage.getHeader().getTraceId()));
         log.debug("执行结果：{}, 执行时间：{}", result, tor.getExecuteTime().withZoneSameInstant(ZoneId.systemDefault()));
     }
 }

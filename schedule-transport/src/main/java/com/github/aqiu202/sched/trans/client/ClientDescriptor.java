@@ -1,18 +1,17 @@
 package com.github.aqiu202.sched.trans.client;
 
+import com.github.aqiu202.flex.core.client.WeightedObject;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
-import com.github.aqiu202.sched.trans.server.ServerAddress;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class ClientDescriptor {
+public class ClientDescriptor implements WeightedObject {
 
     protected String name;
     protected int weight;
     protected boolean available;
-    protected ServerAddress webEndpoint;
     protected List<JobDescriptor> jobs = new ArrayList<>();
     protected List<TaskDescriptor> initializedTasks = new ArrayList<>();
 
@@ -38,14 +37,6 @@ public class ClientDescriptor {
 
     public void setAvailable(boolean available) {
         this.available = available;
-    }
-
-    public ServerAddress getWebEndpoint() {
-        return webEndpoint;
-    }
-
-    public void setWebEndpoint(ServerAddress webEndpoint) {
-        this.webEndpoint = webEndpoint;
     }
 
     public List<JobDescriptor> getJobs() {

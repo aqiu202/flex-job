@@ -2,8 +2,10 @@ package com.github.aqiu202.sched.server.handler;
 
 import com.github.aqiu202.flex.core.handler.AnnotationFlexMessageHandler;
 import com.github.aqiu202.flex.core.handler.RpcHandler;
+import com.github.aqiu202.flex.core.msg.MessageHandlerContext;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
+import com.github.aqiu202.sched.server.ScheduleJobServer;
 import com.github.aqiu202.sched.server.client.ClientManager;
 import com.github.aqiu202.sched.server.client.ClientStore;
 import com.github.aqiu202.sched.server.client.RegisteredScheduleJobClient;
@@ -24,21 +26,24 @@ import org.slf4j.LoggerFactory;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class ScheduleJobMessageHandler extends AnnotationFlexMessageHandler {
+public class ServerMessageHandler extends AnnotationFlexMessageHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(ScheduleJobMessageHandler.class);
+    private static final Logger log = LoggerFactory.getLogger(ServerMessageHandler.class);
+
+    private final ScheduleJobServer server;
     private final ServerWorker serverWorker;
     private final GroupTaskManager groupTaskManager;
     private final ClientManager clientManager;
 
-    public ScheduleJobMessageHandler(ServerWorker serverWorker) {
+    public ServerMessageHandler(ScheduleJobServer server) {
+        this.server = server;
+        this.serverWorker = server.getServerWorker();
         this.groupTaskManager = serverWorker.getGroupTaskManager();
         this.clientManager = serverWorker.getClientManager();
-        this.serverWorker = serverWorker;
     }
 
     @RpcHandler(RegisterOperation.class)
-    public void onRegister(ChannelHandlerContext ctx, RegisterOperation regOp) {
+    public void onRegister(MessageHandlerContext ctx, RegisterOperation regOp) {
         log.debug("客户端正在注册：{}", regOp);
         // 先添加job，赋予job唯一标识，再进行后续注册逻辑
         List<JobDescriptor> jobs = regOp.getJobs();
@@ -48,9 +53,10 @@ public class ScheduleJobMessageHandler extends AnnotationFlexMessageHandler {
             }
         }
         this.clientManager.registerClient(ctx, regOp);
+        ctx.setResult(new RegisterOperationResult(jobs));
     }
 
-    @RpcHandler
+    @RpcHandler(ConfirmOperation.class)
     public void onConfirm(ChannelHandlerContext ctx) {
         ClientManager cm = this.clientManager;
         String clientName = cm.getClientName(ctx);
@@ -72,7 +78,7 @@ public class ScheduleJobMessageHandler extends AnnotationFlexMessageHandler {
     @RpcHandler(UnregisterOperation.class)
     public void onUnRegister(ChannelHandlerContext ctx, UnregisterOperation unregisterOperation) {
         log.debug("客户端[{}]正在注销", unregisterOperation.getClientName());
-        this.serverWorker.processRemove(ctx);
+        this.server.processRemove(ctx);
         List<TriggerOperationResult> unExecutedTasks = unregisterOperation.getUnExecutedTasks();
         if (CollectionUtils.isNotEmpty(unExecutedTasks)) {
             for (TriggerOperationResult unExecutedTask : unExecutedTasks) {

@@ -21,7 +21,7 @@ public class ExecutingTasks {
         this.removeTask(tor.getExecutionId());
     }
 
-    public Map<String, TriggerOperationResult> getTasks() {
+    public Map<String, TriggerOperationResult> getExistingTasks() {
         return tasks;
     }
 
