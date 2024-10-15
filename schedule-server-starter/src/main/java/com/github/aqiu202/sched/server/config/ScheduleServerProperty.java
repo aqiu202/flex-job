@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.server.config;
 
+import com.github.aqiu202.flex.core.serialize.MessageSerializerMode;
 import com.github.aqiu202.sched.server.ScheduleJobServer;
-import com.github.aqiu202.sched.trans.serialize.MessageSerializerName;
 import io.netty.handler.logging.LogLevel;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.NestedConfigurationProperty;
@@ -39,7 +39,7 @@ public class ScheduleServerProperty {
     /**
      * 报文序列化名称
      */
-    private MessageSerializerName serializerName = MessageSerializerName.PROTOSTUFF;
+    private MessageSerializerMode serializerName = MessageSerializerMode.PROTOSTUFF;
     /**
      * 开启预下派模式，提前下派时长，默认3秒钟
      */
@@ -125,11 +125,11 @@ public class ScheduleServerProperty {
         this.loadBalanceStrategy = loadBalanceStrategy;
     }
 
-    public MessageSerializerName getSerializerName() {
+    public MessageSerializerMode getSerializerName() {
         return serializerName;
     }
 
-    public void setSerializerName(MessageSerializerName serializerName) {
+    public void setSerializerName(MessageSerializerMode serializerName) {
         this.serializerName = serializerName;
     }
 

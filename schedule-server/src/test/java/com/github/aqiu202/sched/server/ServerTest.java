@@ -1,11 +1,13 @@
 package com.github.aqiu202.sched.server;
 
 import com.github.aqiu202.sched.server.config.ScheduleServerConfiguration;
+import com.github.aqiu202.sched.server.controller.TaskController;
 import com.github.aqiu202.sched.server.manage.ServerWorker;
 import com.github.aqiu202.sched.server.lb.ClientSelectors;
 import org.junit.Test;
 
 import java.time.Duration;
+import java.util.Collections;
 
 import static org.junit.Assert.assertTrue;
 
@@ -27,6 +29,7 @@ public class ServerTest {
     @Test
     public void testServer() {
         ScheduleServerConfiguration config = new ScheduleServerConfiguration();
+        config.setScanPackages(Collections.singletonList(TaskController.class.getPackage().getName()));
         // 声明服务端
         ScheduleJobServer server = new ScheduleJobServer(config);
         ServerWorker worker = ServerWorker.builder()
