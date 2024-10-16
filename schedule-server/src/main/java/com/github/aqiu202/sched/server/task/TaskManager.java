@@ -2,8 +2,8 @@ package com.github.aqiu202.sched.server.task;
 
 import com.github.aqiu202.flex.core.id.IdGenerator;
 import com.github.aqiu202.flex.core.id.StringSnowFlakeIdGenerator;
+import com.github.aqiu202.flex.util.StringUtils;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
-import com.github.aqiu202.sched.util.StringUtils;
 import com.github.aqiu202.sched.server.data.Pagination;
 
 import java.util.List;
@@ -12,18 +12,22 @@ import java.util.Map;
 public class TaskManager {
 
     private IdGenerator<String> idGenerator = new StringSnowFlakeIdGenerator();
-    private TaskStore taskStore = new RAMTaskStore();
 
+    public TaskManager(TaskStore taskStore) {
+        this.taskStore = taskStore;
+    }
+
+    public TaskManager() {
+        this(new RAMTaskStore());
+    }
+
+    private final TaskStore taskStore;
     public void setDefaultIdGenerator(IdGenerator<String> idGenerator) {
         this.idGenerator = idGenerator;
     }
 
     public TaskStore getTaskStore() {
         return taskStore;
-    }
-
-    public void setTaskStore(TaskStore taskStore) {
-        this.taskStore = taskStore;
     }
 
     /**

@@ -3,10 +3,10 @@ package com.github.aqiu202.sched.server.controller;
 import com.github.aqiu202.sched.server.task.TaskManager;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
-import com.github.aqiu202.sched.util.CollectionUtils;
+import com.github.aqiu202.flex.util.CollectionUtils;
 import com.github.aqiu202.sched.server.data.JsonResult;
 import com.github.aqiu202.sched.server.job.JobStore;
-import com.github.aqiu202.sched.server.manage.GroupTaskManager;
+import com.github.aqiu202.sched.server.manage.ServerTaskManager;
 import com.github.aqiu202.sched.server.schedule.ServerScheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,7 +30,7 @@ public class JobController {
     @Inject
     private TaskManager taskManager;
     @Resource
-    private GroupTaskManager groupTaskManager;
+    private ServerTaskManager serverTaskManager;
 
     @GET
     @Path("jobs")
@@ -55,7 +55,7 @@ public class JobController {
             throw new IllegalArgumentException("该Job不存在");
         }
         this.jobStore.remove(jd);
-        ServerScheduler scheduler = this.groupTaskManager.findScheduler(jd);
+        ServerScheduler scheduler = this.serverTaskManager.findScheduler(jd);
         // 查找对应的任务全部取消
         List<TaskDescriptor> tds = this.taskManager.findByJobId(jd.getId());
         if (CollectionUtils.isNotEmpty(tds)) {

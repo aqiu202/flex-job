@@ -6,10 +6,10 @@ import com.github.aqiu202.sched.server.task.TaskManager;
 import com.github.aqiu202.sched.core.runtime.TaskParameters;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
 import com.github.aqiu202.sched.core.trigger.TriggerDescriptor;
-import com.github.aqiu202.sched.util.DateTimeUtils;
-import com.github.aqiu202.sched.util.JacksonUtils;
-import com.github.aqiu202.sched.util.StringUtils;
-import com.github.aqiu202.sched.server.manage.GroupTaskManager;
+import com.github.aqiu202.sched.server.util.DateTimeUtils;
+import com.github.aqiu202.flex.util.JacksonUtils;
+import com.github.aqiu202.flex.util.StringUtils;
+import com.github.aqiu202.sched.server.manage.ServerTaskManager;
 
 import javax.inject.Named;
 import javax.ws.rs.*;
@@ -24,17 +24,17 @@ public class TaskController {
 
     private static final ExecutorService triggerExecutor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors() * 2);
 
-    public TaskController(GroupTaskManager groupTaskManager,
+    public TaskController(ServerTaskManager serverTaskManager,
                           TaskManager taskManager,
                           SseSessionContext sseSessionContext,
                           TaskRecordStore taskRecordStore) {
-        this.groupTaskManager = groupTaskManager;
+        this.serverTaskManager = serverTaskManager;
         this.taskManager = taskManager;
         this.sseSessionContext = sseSessionContext;
         this.taskRecordStore = taskRecordStore;
     }
 
-    private final GroupTaskManager groupTaskManager;
+    private final ServerTaskManager serverTaskManager;
     private final TaskManager taskManager;
     private final SseSessionContext sseSessionContext;
     private final TaskRecordStore taskRecordStore;
@@ -52,7 +52,7 @@ public class TaskController {
     @POST
     @Path("tasks/trigger/{taskId}")
     public JsonResult triggerTask(@PathParam("taskId") String taskId, @BeanParam Map<String, Object> parameters) {
-        triggerExecutor.submit(() -> this.groupTaskManager.triggerById(taskId, new TaskParameters(parameters)));
+        triggerExecutor.submit(() -> this.serverTaskManager.triggerById(taskId, new TaskParameters(parameters)));
         TaskRecord taskRecord = this.buildTaskRecord(taskId, RecordType.TASK_TRIGGER.getCode(), null);
         this.taskRecordStore.add(taskRecord);
         this.sseSessionContext.sendMessage(taskId, String.format("%s: 任务[%s]被手动触发", DateTimeUtils.nowString(), taskId));
@@ -70,14 +70,14 @@ public class TaskController {
         if (StringUtils.isBlank(tgd.getCron()) && tgd.getPeriod() <= 0) {
             throw new IllegalArgumentException("无效的触发策略");
         }
-        this.groupTaskManager.createTask(newTask);
+        this.serverTaskManager.createTask(newTask);
         return JsonResult.ok();
     }
 
     @POST
     @Path("tasks/pause/{taskId}")
     public JsonResult pauseTask(@PathParam("taskId") String taskId) {
-        boolean result = this.groupTaskManager.pauseById(taskId);
+        boolean result = this.serverTaskManager.pauseById(taskId);
         TaskRecord taskRecord = this.buildTaskRecord(taskId, RecordType.TASK_PAUSE.getCode(), String.valueOf(result));
         this.taskRecordStore.add(taskRecord);
         this.sseSessionContext.sendMessage(taskId, String.format("%s: 任务[%s]暂停", DateTimeUtils.nowString(), taskId));
@@ -87,7 +87,7 @@ public class TaskController {
     @POST
     @Path("tasks/resume/{taskId}")
     public JsonResult resumeTask(@PathParam("taskId") String taskId) {
-        boolean result = this.groupTaskManager.resumeById(taskId);
+        boolean result = this.serverTaskManager.resumeById(taskId);
         TaskRecord taskRecord = this.buildTaskRecord(taskId, RecordType.TASK_RESUME.getCode(), String.valueOf(result));
         this.taskRecordStore.add(taskRecord);
         this.sseSessionContext.sendMessage(taskId, String.format("%s: 任务[%s]恢复", DateTimeUtils.nowString(), taskId));
@@ -97,7 +97,7 @@ public class TaskController {
     @POST
     @Path("tasks/remove/{taskId}")
     public JsonResult removeTask(@PathParam("taskId") String taskId) {
-        boolean result = this.groupTaskManager.removeById(taskId);
+        boolean result = this.serverTaskManager.removeById(taskId);
         this.sseSessionContext.sendMessage(taskId, String.format("%s: 任务[%s]被删除", DateTimeUtils.nowString(), taskId));
         return JsonResult.judge(result);
     }
@@ -106,7 +106,7 @@ public class TaskController {
     @Path("tasks/modify")
     public JsonResult modifyTask(@BeanParam ModifyTask modifyTask) {
         String taskId = modifyTask.getTaskId();
-        TaskDescriptor td = this.groupTaskManager.findTaskById(taskId);
+        TaskDescriptor td = this.serverTaskManager.findTaskById(taskId);
         if (td == null) {
             throw new IllegalArgumentException(String.format("任务不存在[%s]", taskId));
         }
@@ -119,7 +119,7 @@ public class TaskController {
         if (StringUtils.isNotBlank(param)) {
             taskParam = JacksonUtils.toObject(param, Map.class);
         }
-        this.groupTaskManager.modifyTask(td, modifyTask.getTrigger(), taskParam);
+        this.serverTaskManager.modifyTask(td, modifyTask.getTrigger(), taskParam);
         TaskRecord taskRecord = this.buildTaskRecord(taskId, RecordType.TASK_MODIFY.getCode(), null);
         this.taskRecordStore.add(taskRecord);
         this.sseSessionContext.sendMessage(taskId, String.format("%s: 任务[%s]更新", DateTimeUtils.nowString(), taskId));
@@ -129,7 +129,7 @@ public class TaskController {
     @POST
     @Path("tasks/pauseAll")
     public JsonResult pauseAllTask() {
-        this.groupTaskManager.pauseAll();
+        this.serverTaskManager.pauseAll();
         this.sseSessionContext.broadcastMessage(String.format("%s: 任务暂停", DateTimeUtils.nowString()));
         return JsonResult.ok();
     }
@@ -137,7 +137,7 @@ public class TaskController {
     @POST
     @Path("tasks/resumeAll")
     public JsonResult resumeAllTask() {
-        this.groupTaskManager.resumeAll();
+        this.serverTaskManager.resumeAll();
         this.sseSessionContext.broadcastMessage(String.format("%s: 任务恢复", DateTimeUtils.nowString()));
         return JsonResult.ok();
     }
@@ -151,7 +151,7 @@ public class TaskController {
     }
 
     protected TaskRecord buildTaskRecord(String taskId, int type, String result) {
-        TaskDescriptor task = this.groupTaskManager.findTaskById(taskId);
+        TaskDescriptor task = this.serverTaskManager.findTaskById(taskId);
         TaskRecord tr = new TaskRecord();
         tr.setType(type);
         tr.setTask(task);

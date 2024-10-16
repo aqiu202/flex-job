@@ -1,8 +1,9 @@
 package com.github.aqiu202.sched.server.config;
 
+import com.github.aqiu202.flex.core.prop.LogLevel;
+import com.github.aqiu202.flex.core.prop.LoggerProperty;
 import com.github.aqiu202.flex.core.serialize.MessageSerializerMode;
 import com.github.aqiu202.sched.server.ScheduleJobServer;
-import io.netty.handler.logging.LogLevel;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.NestedConfigurationProperty;
 
@@ -39,7 +40,7 @@ public class ScheduleServerProperty {
     /**
      * 报文序列化名称
      */
-    private MessageSerializerMode serializerName = MessageSerializerMode.PROTOSTUFF;
+    private MessageSerializerMode serializerMode = MessageSerializerMode.PROTOSTUFF;
     /**
      * 开启预下派模式，提前下派时长，默认3秒钟
      */
@@ -59,7 +60,7 @@ public class ScheduleServerProperty {
      * 服务端日志配置
      */
     @NestedConfigurationProperty
-    private LoggerProperty logger = new LoggerProperty();
+    private LoggerProperty logger = new LoggerProperty(ScheduleJobServer.DEFAULT_SERVER_LOGGER_NAME, LogLevel.DEBUG);
 
     public LoggerProperty getLogger() {
         return logger;
@@ -125,12 +126,12 @@ public class ScheduleServerProperty {
         this.loadBalanceStrategy = loadBalanceStrategy;
     }
 
-    public MessageSerializerMode getSerializerName() {
-        return serializerName;
+    public MessageSerializerMode getSerializerMode() {
+        return serializerMode;
     }
 
-    public void setSerializerName(MessageSerializerMode serializerName) {
-        this.serializerName = serializerName;
+    public void setSerializerMode(MessageSerializerMode serializerMode) {
+        this.serializerMode = serializerMode;
     }
 
     public Duration getAdvanceDuration() {
@@ -141,31 +142,5 @@ public class ScheduleServerProperty {
         this.advanceDuration = advanceDuration;
     }
 
-    public static class LoggerProperty {
-        /**
-         * 日志名称
-         */
-        private String name = ScheduleJobServer.DEFAULT_SERVER_LOGGER_NAME;
-        /**
-         * 日志级别 默认DEBUG
-         */
-        private LogLevel level = LogLevel.DEBUG;
-
-        public String getName() {
-            return name;
-        }
-
-        public void setName(String name) {
-            this.name = name;
-        }
-
-        public LogLevel getLevel() {
-            return level;
-        }
-
-        public void setLevel(LogLevel level) {
-            this.level = level;
-        }
-    }
 
 }

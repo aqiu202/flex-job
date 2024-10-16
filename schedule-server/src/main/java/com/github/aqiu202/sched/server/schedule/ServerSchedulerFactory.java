@@ -8,17 +8,17 @@ import java.time.Duration;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class SimpleServerSchedulerFactory extends AbstractSchedulerFactory<ServerScheduler> {
+public class ServerSchedulerFactory extends AbstractSchedulerFactory<ServerScheduler> {
 
-    public SimpleServerSchedulerFactory() {
+    public ServerSchedulerFactory() {
         this(ScheduleTaskFactory.DEFAULT_WORKER_POOL_SIZE);
     }
 
-    public SimpleServerSchedulerFactory(ExecutorService executor) {
+    public ServerSchedulerFactory(ExecutorService executor) {
         super(executor);
     }
 
-    public SimpleServerSchedulerFactory(int nThreads) {
+    public ServerSchedulerFactory(int nThreads) {
         super(Executors.newFixedThreadPool(nThreads));
     }
 

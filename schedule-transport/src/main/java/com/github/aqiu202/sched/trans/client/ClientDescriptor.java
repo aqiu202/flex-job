@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.trans.client;
 
-import com.github.aqiu202.flex.core.client.WeightedObject;
+import com.github.aqiu202.flex.core.lb.WeightedObject;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
 

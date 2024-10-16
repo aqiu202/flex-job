@@ -3,6 +3,8 @@ package com.github.aqiu202.sched.server.handler;
 import com.github.aqiu202.flex.core.handler.AnnotationFlexMessageHandler;
 import com.github.aqiu202.flex.core.handler.RpcHandler;
 import com.github.aqiu202.flex.core.msg.MessageHandlerContext;
+import com.github.aqiu202.flex.util.CollectionUtils;
+import com.github.aqiu202.flex.util.JacksonUtils;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
 import com.github.aqiu202.sched.server.ScheduleJobServer;
@@ -13,12 +15,9 @@ import com.github.aqiu202.sched.server.data.RecordType;
 import com.github.aqiu202.sched.server.data.TaskRecord;
 import com.github.aqiu202.sched.server.data.TaskRecordStore;
 import com.github.aqiu202.sched.server.job.JobManager;
-import com.github.aqiu202.sched.server.manage.GroupTaskManager;
-import com.github.aqiu202.sched.server.manage.ServerWorker;
+import com.github.aqiu202.sched.server.manage.ServerTaskManager;
 import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 import com.github.aqiu202.sched.trans.msg.*;
-import com.github.aqiu202.sched.util.CollectionUtils;
-import com.github.aqiu202.sched.util.JacksonUtils;
 import io.netty.channel.ChannelHandlerContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,15 +30,13 @@ public class ServerMessageHandler extends AnnotationFlexMessageHandler {
     private static final Logger log = LoggerFactory.getLogger(ServerMessageHandler.class);
 
     private final ScheduleJobServer server;
-    private final ServerWorker serverWorker;
-    private final GroupTaskManager groupTaskManager;
+    private final ServerTaskManager serverTaskManager;
     private final ClientManager clientManager;
 
     public ServerMessageHandler(ScheduleJobServer server) {
         this.server = server;
-        this.serverWorker = server.getServerWorker();
-        this.groupTaskManager = serverWorker.getGroupTaskManager();
-        this.clientManager = serverWorker.getClientManager();
+        this.serverTaskManager = server.getServerTaskManager();
+        this.clientManager = this.serverTaskManager.getClientManager();
     }
 
     @RpcHandler(RegisterOperation.class)
@@ -49,7 +46,7 @@ public class ServerMessageHandler extends AnnotationFlexMessageHandler {
         List<JobDescriptor> jobs = regOp.getJobs();
         if (CollectionUtils.isNotEmpty(jobs)) {
             for (JobDescriptor job : jobs) {
-                this.groupTaskManager.addJob(job);
+                this.serverTaskManager.addJob(job);
             }
         }
         this.clientManager.registerClient(ctx, regOp);
@@ -63,7 +60,7 @@ public class ServerMessageHandler extends AnnotationFlexMessageHandler {
         log.debug("接收到客户端[{}]的确认", clientName);
         cm.confirmClient(clientName);
         ClientDescriptor client = cm.getClientStore().getClient(clientName);
-        GroupTaskManager gtm = this.groupTaskManager;
+        ServerTaskManager gtm = this.serverTaskManager;
         JobManager jm = gtm.getJobManager();
         List<JobDescriptor> jobs = client.getJobs();
         for (JobDescriptor job : jobs) {
@@ -82,7 +79,7 @@ public class ServerMessageHandler extends AnnotationFlexMessageHandler {
         List<TriggerOperationResult> unExecutedTasks = unregisterOperation.getUnExecutedTasks();
         if (CollectionUtils.isNotEmpty(unExecutedTasks)) {
             for (TriggerOperationResult unExecutedTask : unExecutedTasks) {
-                this.groupTaskManager.reScheduleUnExecutedTask(unExecutedTask);
+                this.serverTaskManager.reScheduleUnExecutedTask(unExecutedTask);
             }
         }
     }
@@ -90,9 +87,9 @@ public class ServerMessageHandler extends AnnotationFlexMessageHandler {
     @RpcHandler(TriggerReplyOperation.class)
     public void onTriggerReply(ChannelHandlerContext ctx, TriggerReplyOperation replyOperation) {
         String taskId = replyOperation.getTaskId();
-        TaskRecordStore taskRecordStore = this.groupTaskManager.getTaskRecordStore();
+        TaskRecordStore taskRecordStore = this.serverTaskManager.getTaskRecordStore();
         if (taskRecordStore != null) {
-            TaskDescriptor td = this.groupTaskManager.getTaskManager().findById(taskId);
+            TaskDescriptor td = this.serverTaskManager.getTaskManager().findById(taskId);
             TaskRecord tr = new TaskRecord();
             tr.setType(RecordType.TASK_RESULT.getCode());
             String clientName = this.clientManager.getClientName(ctx);
@@ -119,10 +116,10 @@ public class ServerMessageHandler extends AnnotationFlexMessageHandler {
     @RpcHandler(ClientNotifyOperation.class)
     public void onClientNotify(ClientNotifyOperation notifyOperation) {
         String clientName = notifyOperation.getClientName();
-        TaskRecordStore taskRecordStore = this.groupTaskManager.getTaskRecordStore();
+        TaskRecordStore taskRecordStore = this.serverTaskManager.getTaskRecordStore();
         if (taskRecordStore != null) {
             String taskId = notifyOperation.getTaskId();
-            TaskDescriptor td = this.groupTaskManager.getTaskManager().findById(taskId);
+            TaskDescriptor td = this.serverTaskManager.getTaskManager().findById(taskId);
             TaskRecord tr = new TaskRecord();
             tr.setType(RecordType.CLIENT_LOG.getCode());
             RegisteredScheduleJobClient client = (RegisteredScheduleJobClient) this.clientManager.getClientStore().getClient(clientName);
@@ -141,7 +138,7 @@ public class ServerMessageHandler extends AnnotationFlexMessageHandler {
         List<InitializeTask> initializeTasks = ito.getInitializeTasks();
         if (CollectionUtils.isNotEmpty(initializeTasks)) {
             for (InitializeTask initializeTask : initializeTasks) {
-                this.groupTaskManager.createInitializeTask(initializeTask);
+                this.serverTaskManager.createInitializeTask(initializeTask);
             }
         }
     }

@@ -1,6 +1,8 @@
 package com.github.aqiu202.sched.server.manage;
 
-import com.github.aqiu202.flex.core.serialize.MessageSerializerMode;
+import com.github.aqiu202.flex.util.CollectionUtils;
+import com.github.aqiu202.flex.util.JacksonUtils;
+import com.github.aqiu202.flex.util.StringUtils;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.job.ServerTaskFunction;
 import com.github.aqiu202.sched.core.key.JobKeyDescriptor;
@@ -14,20 +16,21 @@ import com.github.aqiu202.sched.core.task.TaskContext;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
 import com.github.aqiu202.sched.core.trigger.TriggerDescriptor;
 import com.github.aqiu202.sched.server.client.ClientChannelSelector;
+import com.github.aqiu202.sched.server.client.ClientManager;
+import com.github.aqiu202.sched.server.client.ClientSelector;
+import com.github.aqiu202.sched.server.client.SimpleClientChannelSelector;
 import com.github.aqiu202.sched.server.data.NewTask;
 import com.github.aqiu202.sched.server.data.RecordType;
 import com.github.aqiu202.sched.server.data.TaskRecord;
 import com.github.aqiu202.sched.server.data.TaskRecordStore;
 import com.github.aqiu202.sched.server.job.JobManager;
 import com.github.aqiu202.sched.server.job.ServerJob;
+import com.github.aqiu202.sched.server.lb.ClientSelectors;
 import com.github.aqiu202.sched.server.schedule.ServerScheduler;
-import com.github.aqiu202.sched.server.schedule.SimpleServerSchedulerFactory;
+import com.github.aqiu202.sched.server.schedule.ServerSchedulerFactory;
 import com.github.aqiu202.sched.server.task.TaskManager;
 import com.github.aqiu202.sched.trans.msg.InitializeTask;
 import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
-import com.github.aqiu202.sched.util.CollectionUtils;
-import com.github.aqiu202.sched.util.JacksonUtils;
-import com.github.aqiu202.sched.util.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,20 +40,20 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-public class GroupTaskManager {
+public class ServerTaskManager {
 
-    private static final Logger log = LoggerFactory.getLogger(GroupTaskManager.class);
+    private static final Logger log = LoggerFactory.getLogger(ServerTaskManager.class);
+    private final SchedulerManager<ServerScheduler> schedulerManager = new SimpleSchedulerManager<>();
     private TaskManager taskManager = new TaskManager();
     private JobManager jobManager = new JobManager();
-    private final SchedulerManager<ServerScheduler> schedulerManager = new SimpleSchedulerManager<>();
-    private SimpleServerSchedulerFactory schedulerFactory;
+    private ClientManager clientManager = new ClientManager();
+    private ServerSchedulerFactory schedulerFactory;
     private ClientChannelSelector clientChannelSelector;
     private TriggerMessageFactory triggerMessageFactory;
     private TaskCallableFactory taskCallableFactory;
-    private MessageSerializerMode messageSerializerName;
     private TaskRecordStore taskRecordStore;
-
     public static final String DEFAULT_JOB_GROUP = "JOB_GROUP";
+    private ClientSelector clientSelector = ClientSelectors.POLLING;
 
     public TaskManager getTaskManager() {
         return taskManager;
@@ -68,24 +71,24 @@ public class GroupTaskManager {
         this.jobManager = jobManager;
     }
 
+    public ClientManager getClientManager() {
+        return clientManager;
+    }
+
+    public void setClientManager(ClientManager clientManager) {
+        this.clientManager = clientManager;
+    }
+
     public SchedulerManager<ServerScheduler> getSchedulerManager() {
         return schedulerManager;
     }
 
-    public void setSchedulerFactory(SimpleServerSchedulerFactory schedulerFactory) {
+    public void setSchedulerFactory(ServerSchedulerFactory schedulerFactory) {
         this.schedulerFactory = schedulerFactory;
     }
 
-    public SimpleServerSchedulerFactory getSchedulerFactory() {
+    public ServerSchedulerFactory getSchedulerFactory() {
         return schedulerFactory;
-    }
-
-    public MessageSerializerMode getMessageSerializerName() {
-        return messageSerializerName;
-    }
-
-    public void setMessageSerializerName(MessageSerializerMode messageSerializerName) {
-        this.messageSerializerName = messageSerializerName;
     }
 
     public TaskRecordStore getTaskRecordStore() {
@@ -125,11 +128,18 @@ public class GroupTaskManager {
                 this.getTaskRecordStore());
     }
 
-    public void setClientChannelSelector(ClientChannelSelector clientChannelSelector) {
-        this.clientChannelSelector = clientChannelSelector;
+    public void setClientSelector(ClientSelector clientSelector) {
+        this.clientSelector = clientSelector;
+    }
+
+    public ClientSelector getClientSelector() {
+        return clientSelector;
     }
 
     public ClientChannelSelector getClientChannelSelector() {
+        if (clientChannelSelector == null) {
+            this.clientChannelSelector = new SimpleClientChannelSelector(this.getClientManager(), this.getClientSelector());
+        }
         return clientChannelSelector;
     }
 
@@ -439,4 +449,5 @@ public class GroupTaskManager {
         }
         this.getTaskManager().sync(td);
     }
+
 }

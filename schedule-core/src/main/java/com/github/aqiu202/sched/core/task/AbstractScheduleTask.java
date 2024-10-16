@@ -2,6 +2,7 @@ package com.github.aqiu202.sched.core.task;
 
 import com.github.aqiu202.flex.core.id.IdGenerator;
 import com.github.aqiu202.flex.core.id.StringSnowFlakeIdGenerator;
+import com.github.aqiu202.flex.util.StringUtils;
 import com.github.aqiu202.sched.core.clock.ClockProvider;
 import com.github.aqiu202.sched.core.clock.SimpleClockWrapper;
 import com.github.aqiu202.sched.core.clock.SystemClockProvider;
@@ -15,7 +16,6 @@ import com.github.aqiu202.sched.core.schedule.OnceScheduler;
 import com.github.aqiu202.sched.core.schedule.ScheduleTask;
 import com.github.aqiu202.sched.core.trigger.SimpleTrigger;
 import com.github.aqiu202.sched.core.trigger.Trigger;
-import com.github.aqiu202.sched.util.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

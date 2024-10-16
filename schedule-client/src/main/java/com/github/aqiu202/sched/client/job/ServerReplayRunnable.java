@@ -52,7 +52,7 @@ public class ServerReplayRunnable implements Runnable {
             replyOperation.setErrType(throwable.getClass().getName());
             replyOperation.setErrMsg(throwable.getMessage());
         }
-        this.ctx.setResult(replyOperation.withTraceId(responseMessage.getHeader().getTraceId()));
+        this.ctx.writeAndFlush(replyOperation.withTraceId(responseMessage.getHeader().getTraceId()));
         log.debug("执行结果：{}, 执行时间：{}", result, tor.getExecuteTime().withZoneSameInstant(ZoneId.systemDefault()));
     }
 }

@@ -1,8 +1,8 @@
 package com.github.aqiu202.sched.core.task;
 
+import com.github.aqiu202.flex.util.StringUtils;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.runtime.TaskParameters;
-import com.github.aqiu202.sched.util.StringUtils;
 
 import java.util.Map;
 import java.util.Objects;

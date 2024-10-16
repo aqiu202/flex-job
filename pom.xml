@@ -16,7 +16,6 @@
         <module>schedule-client</module>
         <module>schedule-client-starter</module>
         <module>schedule-server-starter</module>
-        <module>schedule-utils</module>
         <!--        <module>schedule-server-springboot</module>-->
     </modules>
 
@@ -33,6 +32,7 @@
         <protostuff.version>1.8.0</protostuff.version>
         <maven.compiler.source>8</maven.compiler.source>
         <maven.compiler.target>8</maven.compiler.target>
+        <flex.version>1.0-SNAPSHOT</flex.version>
     </properties>
 
     <dependencies>
@@ -56,16 +56,9 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>io.netty</groupId>
-                <artifactId>netty-bom</artifactId>
-                <version>${netty.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <dependency>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-parent</artifactId>
-                <version>${spring.boot.version}</version>
+                <groupId>com.github.aqiu202</groupId>
+                <artifactId>flex-parent</artifactId>
+                <version>${flex.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -98,65 +91,6 @@
                 <groupId>com.github.aqiu202</groupId>
                 <artifactId>schedule-client-starter</artifactId>
                 <version>${scheduler.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.github.aqiu202</groupId>
-                <artifactId>schedule-utils</artifactId>
-                <version>${scheduler.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.datatype</groupId>
-                <artifactId>jackson-datatype-jsr310</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-databind</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-annotations</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-core</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.protostuff</groupId>
-                <artifactId>protostuff-core</artifactId>
-                <version>${protostuff.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.protostuff</groupId>
-                <artifactId>protostuff-runtime</artifactId>
-                <version>${protostuff.version}</version>
-            </dependency>
-            <!-- https://mvnrepository.com/artifact/com.google.code.findbugs/jsr305 -->
-            <dependency>
-                <groupId>com.google.code.findbugs</groupId>
-                <artifactId>jsr305</artifactId>
-                <version>${jsr305.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>ch.qos.logback</groupId>
-                <artifactId>logback-classic</artifactId>
-                <version>${logback.version}</version>
-                <optional>true</optional>
-            </dependency>
-            <dependency>
-                <groupId>ch.qos.logback</groupId>
-                <artifactId>logback-core</artifactId>
-                <version>${logback.version}</version>
-                <optional>true</optional>
-            </dependency>
-            <dependency>
-                <groupId>junit</groupId>
-                <artifactId>junit</artifactId>
-                <version>${junit.version}</version>
-                <scope>test</scope>
             </dependency>
         </dependencies>
     </dependencyManagement>

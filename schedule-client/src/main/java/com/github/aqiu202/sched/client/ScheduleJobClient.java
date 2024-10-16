@@ -1,7 +1,8 @@
 package com.github.aqiu202.sched.client;
 
 import com.github.aqiu202.flex.client.SimpleFlexClient;
-import com.github.aqiu202.flex.core.prop.FlexClientConfiguration;
+import com.github.aqiu202.flex.client.prop.FlexClientConfiguration;
+import com.github.aqiu202.flex.util.CollectionUtils;
 import com.github.aqiu202.sched.client.config.ScheduleClientConfiguration;
 import com.github.aqiu202.sched.client.handler.ClientMessageHandler;
 import com.github.aqiu202.sched.client.handler.JobTriggerHandler;
@@ -11,7 +12,6 @@ import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 import com.github.aqiu202.sched.trans.msg.RegisterOperation;
 import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
 import com.github.aqiu202.sched.trans.msg.UnregisterOperation;
-import com.github.aqiu202.sched.util.CollectionUtils;
 import io.netty.channel.ChannelHandlerContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +26,7 @@ public class ScheduleJobClient extends SimpleFlexClient {
     public ScheduleJobClient(ScheduleClientConfiguration configuration) {
         super(configuration);
         this.clientConfiguration = configuration;
+        this.initializeProcessors();
     }
 
     public static final String DEFAULT_CLIENT_LOGGER_NAME = "SCHEDULE-CLIENT";
@@ -34,6 +35,9 @@ public class ScheduleJobClient extends SimpleFlexClient {
     private JobStorage jobStorage = new JobStorage();
     private volatile boolean registered = false;
     private final ScheduleClientConfiguration clientConfiguration;
+    private void initializeProcessors() {
+        this.addMessageHandler(new ClientMessageHandler(this));
+    }
 
     public JobTriggerHandler getJobTriggerHandler() {
         if (jobTriggerHandler == null) {
@@ -56,7 +60,6 @@ public class ScheduleJobClient extends SimpleFlexClient {
 
     @Override
     public void onBeforeStart() {
-        this.addMessageHandler(new ClientMessageHandler(this));
         log.info("调度客户端正在连接服务...");
     }
 

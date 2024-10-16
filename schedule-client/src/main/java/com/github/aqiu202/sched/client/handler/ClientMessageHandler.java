@@ -10,7 +10,7 @@ import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.trans.msg.ConfirmOperation;
 import com.github.aqiu202.sched.trans.msg.RegisterOperationResult;
 import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
-import com.github.aqiu202.sched.util.StringUtils;
+import com.github.aqiu202.flex.util.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

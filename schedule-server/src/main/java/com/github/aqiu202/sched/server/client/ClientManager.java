@@ -17,9 +17,9 @@ public class ClientManager {
 
     private final ClientSessionRelation clientSessionRelation = new ClientSessionRelation();
 
-    private ClientStore clientStore = new SimpleClientStore();
+    private ClientStore clientStore = new RAMClientStore();
 
-    private ClientJobStore clientJobStore = new SimpleClientJobStore();
+    private ClientJobStore clientJobStore = new RAMClientJobStore();
 
     public ClientStore getClientStore() {
         return clientStore;

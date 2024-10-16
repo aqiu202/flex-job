@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.client.config;
 
-import com.github.aqiu202.flex.core.prop.FlexClientConfiguration;
+import com.github.aqiu202.flex.client.prop.FlexClientConfiguration;
 import com.github.aqiu202.sched.core.schedule.ExecutorOnceScheduler;
 import com.github.aqiu202.sched.core.schedule.OnceScheduler;
 import com.github.aqiu202.sched.core.schedule.ScheduleTaskFactory;
@@ -15,7 +15,8 @@ public class ScheduleClientConfiguration extends FlexClientConfiguration {
 
     private ExecutorService jobExecutor = Executors.newFixedThreadPool(ScheduleTaskFactory.DEFAULT_WORKER_POOL_SIZE);
     private OnceScheduler onceScheduler = new ExecutorOnceScheduler();
-    private long retryDelay = 10_000L;
+
+    private int weight = 1;
     /**
      * 定时任务执行线程数量 默认CPU核数的2倍
      */
@@ -57,11 +58,12 @@ public class ScheduleClientConfiguration extends FlexClientConfiguration {
         this.onceScheduler = onceScheduler;
     }
 
-    public long getRetryDelay() {
-        return retryDelay;
+    public int getWeight() {
+        return weight;
     }
 
-    public void setRetryDelay(long retryDelay) {
-        this.retryDelay = retryDelay;
+    public void setWeight(int weight) {
+        this.weight = weight;
     }
+
 }

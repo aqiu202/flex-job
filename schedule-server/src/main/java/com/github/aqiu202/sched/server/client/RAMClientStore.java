@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class SimpleClientStore implements ClientStore {
+public class RAMClientStore implements ClientStore {
 
     private final Map<String, ClientDescriptor> clientMap = new ConcurrentHashMap<>();
 

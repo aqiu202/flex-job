@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.client.anno.parser;
 
-import com.github.aqiu202.sched.util.CollectionUtils;
-import com.github.aqiu202.sched.util.ReflectionUtils;
+import com.github.aqiu202.flex.util.CollectionUtils;
+import com.github.aqiu202.flex.util.ReflectionUtils;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;

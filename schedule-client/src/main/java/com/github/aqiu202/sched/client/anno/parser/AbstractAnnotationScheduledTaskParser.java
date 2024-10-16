@@ -8,7 +8,7 @@ import com.github.aqiu202.sched.core.runtime.TaskParameters;
 import com.github.aqiu202.sched.core.schedule.SimpleTask;
 import com.github.aqiu202.sched.core.schedule.Task;
 import com.github.aqiu202.sched.core.trigger.Trigger;
-import com.github.aqiu202.sched.util.CollectionUtils;
+import com.github.aqiu202.flex.util.CollectionUtils;
 
 import java.lang.reflect.Method;
 import java.util.*;

@@ -2,7 +2,7 @@ package com.github.aqiu202.sched.server.controller;
 
 import com.github.aqiu202.flex.server.http.ReadableHttpRequest;
 import com.github.aqiu202.flex.server.http.SseSessionContext;
-import com.github.aqiu202.sched.util.StringUtils;
+import com.github.aqiu202.flex.util.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Named;

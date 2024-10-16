@@ -1,51 +1,57 @@
 package com.github.aqiu202.sched.server;
 
-import com.github.aqiu202.flex.core.prop.FlexServerConfiguration;
 import com.github.aqiu202.flex.server.SimpleFlexServer;
 import com.github.aqiu202.flex.server.admin.NettyWebApplication;
 import com.github.aqiu202.flex.server.ioc.InjectContext;
+import com.github.aqiu202.flex.server.prop.FlexServerConfiguration;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.server.client.ClientManager;
+import com.github.aqiu202.sched.server.config.ScheduleJobServerBuilder;
 import com.github.aqiu202.sched.server.config.ScheduleServerConfiguration;
 import com.github.aqiu202.sched.server.data.TaskRecordStore;
 import com.github.aqiu202.sched.server.handler.ServerMessageHandler;
+import com.github.aqiu202.sched.server.handler.SseSessionMessageHandler;
 import com.github.aqiu202.sched.server.job.JobManager;
-import com.github.aqiu202.sched.server.manage.GroupTaskManager;
-import com.github.aqiu202.sched.server.manage.ServerWorker;
+import com.github.aqiu202.sched.server.manage.ServerTaskManager;
+import com.github.aqiu202.sched.server.schedule.ServerSchedulerFactory;
 import com.github.aqiu202.sched.server.task.TaskManager;
 import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 import io.netty.channel.ChannelHandlerContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.annotation.Nonnull;
 import java.util.List;
 
 public class ScheduleJobServer extends SimpleFlexServer {
 
     private static final Logger log = LoggerFactory.getLogger(ScheduleJobServer.class);
 
+    public static final int DEFAULT_PORT = 9099;
+
     public static final String DEFAULT_SERVER_LOGGER_NAME = "SCHEDULE-SERVER";
 
     private final ScheduleServerConfiguration serverConfiguration;
 
+    private final ServerTaskManager serverTaskManager = new ServerTaskManager();
+
     public ScheduleJobServer(ScheduleServerConfiguration configuration) {
         super(configuration);
         this.serverConfiguration = configuration;
+        ServerSchedulerFactory schedulerFactory = new ServerSchedulerFactory(configuration.getWorkThreads());
+        schedulerFactory.setSchedulerThreads(configuration.getSchedulerThreads());
+        schedulerFactory.setAdvanceDuration(configuration.getAdvanceDuration());
+        this.serverTaskManager.setSchedulerFactory(schedulerFactory);
+        this.serverTaskManager.setTaskManager(new TaskManager(configuration.getTaskStore()));
+        this.serverTaskManager.setJobManager(new JobManager(configuration.getJobStore()));
+        this.serverTaskManager.setTaskRecordStore(configuration.getTaskRecordStore());
+        ClientManager clientManager = new ClientManager();
+        clientManager.setClientStore(configuration.getClientStore());
+        this.serverTaskManager.setClientManager(clientManager);
+        this.serverTaskManager.setClientSelector(configuration.getClientSelector());
     }
 
-    protected ServerWorker serverWorker;
-
-    public void setServerWorker(ServerWorker serverWorker) {
-        if (this.isStarted()) {
-            throw new RuntimeException("已经启动的服务无法更新ServerWorker");
-        }
-        this.serverWorker = serverWorker;
-    }
-
-    @Nonnull
-    public ServerWorker getServerWorker() {
-        return serverWorker;
+    public ServerTaskManager getServerTaskManager() {
+        return serverTaskManager;
     }
 
     protected NettyWebApplication buildNettyWebApplication() {
@@ -61,20 +67,19 @@ public class ScheduleJobServer extends SimpleFlexServer {
 
     protected InjectContext buildInjectContext() {
         InjectContext context = super.buildInjectContext();
-        context.registerSingle(serverWorker);
-        GroupTaskManager groupTaskManager = serverWorker.getGroupTaskManager();
-        TaskRecordStore taskRecordStore = groupTaskManager.getTaskRecordStore();
+        context.registerSingle(this.serverTaskManager);
+        TaskRecordStore taskRecordStore = this.serverTaskManager.getTaskRecordStore();
         if (taskRecordStore != null) {
             context.registerSingle(taskRecordStore);
         }
-        ClientManager clientManager = serverWorker.getClientManager();
+        ClientManager clientManager = this.serverTaskManager.getClientManager();
         context.registerSingle(clientManager);
         context.registerSingle(clientManager.getClientStore());
-        context.registerSingle(groupTaskManager);
-        JobManager jobManager = groupTaskManager.getJobManager();
+        context.registerSingle(clientManager.getClientJobStore());
+        JobManager jobManager = this.serverTaskManager.getJobManager();
         context.registerSingle(jobManager);
         context.registerSingle(jobManager.getJobStore());
-        TaskManager taskManager = groupTaskManager.getTaskManager();
+        TaskManager taskManager = this.serverTaskManager.getTaskManager();
         context.registerSingle(taskManager);
         context.registerSingle(taskManager.getTaskStore());
         return context;
@@ -94,18 +99,17 @@ public class ScheduleJobServer extends SimpleFlexServer {
     @Override
     public void initializeAfterStarted() {
         this.addMessageHandler(new ServerMessageHandler(this));
+        this.addMessageHandler(new SseSessionMessageHandler(this.findSseSessionContext()));
     }
 
     @Override
     public void processRemove(ChannelHandlerContext ctx) {
-        ServerWorker worker = this.getServerWorker();
-        ClientManager clientManager = worker.getClientManager();
+        ClientManager clientManager = this.serverTaskManager.getClientManager();
         if (clientManager.hasClient(ctx)) {
             String clientName = clientManager.getClientName(ctx);
             ClientDescriptor client = clientManager.getClientStore().getClient(clientName);
-            GroupTaskManager gm = worker.getGroupTaskManager();
             for (JobDescriptor jobDescriptor : client.getJobs()) {
-                gm.subtractJob(jobDescriptor);
+                this.serverTaskManager.subtractJob(jobDescriptor);
             }
             clientManager.removeClient(ctx);
         } else {
@@ -117,10 +121,14 @@ public class ScheduleJobServer extends SimpleFlexServer {
     @Override
     public void shutdown() {
         log.warn("ScheduleJob服务端正在停止...");
-        GroupTaskManager gtm = this.serverWorker.getGroupTaskManager();
-        gtm.inactiveAllTasks();
-        gtm.inactiveAllJobs();
+        this.serverTaskManager.inactiveAllTasks();
+        this.serverTaskManager.inactiveAllJobs();
         super.shutdown();
+    }
+
+
+    public static ScheduleJobServerBuilder builder() {
+        return new ScheduleJobServerBuilder();
     }
 
 }

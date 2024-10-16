@@ -1,9 +1,9 @@
 package com.github.aqiu202.sched.client.config;
 
+import com.github.aqiu202.flex.core.scan.filter.MethodAnnotationFilter;
 import com.github.aqiu202.sched.client.anno.ScheduledTarget;
 import com.github.aqiu202.sched.client.anno.parser.AnnotationScheduledTaskParser;
 import com.github.aqiu202.sched.client.anno.parser.SimpleAnnotationScheduledTaskParser;
-import com.github.aqiu202.sched.core.scan.filter.MethodAnnotationFilter;
 import com.github.aqiu202.sched.client.scan.ScheduledMethodAnnotationsFilter;
 import com.github.aqiu202.sched.core.key.JobKey;
 import com.github.aqiu202.sched.core.schedule.Task;

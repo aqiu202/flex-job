@@ -4,7 +4,7 @@ import com.github.aqiu202.flex.core.id.IdGenerator;
 import com.github.aqiu202.flex.core.id.StringSnowFlakeIdGenerator;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.key.JobKeyDescriptor;
-import com.github.aqiu202.sched.util.StringUtils;
+import com.github.aqiu202.flex.util.StringUtils;
 import com.github.aqiu202.sched.server.data.KeyCounter;
 import com.github.aqiu202.sched.server.data.Pagination;
 import org.slf4j.Logger;
@@ -18,7 +18,15 @@ public class JobManager {
     private static final Logger log = LoggerFactory.getLogger(JobManager.class);
     private IdGenerator<String> idGenerator = new StringSnowFlakeIdGenerator();
     private final KeyCounter<String> jobKeyCounter = new KeyCounter<>();
-    private JobStore jobStore = new RAMJobStore();
+    private final JobStore jobStore;
+
+    public JobManager(JobStore jobStore) {
+        this.jobStore = jobStore;
+    }
+
+    public JobManager() {
+        this(new RAMJobStore());
+    }
 
     public void setDefaultIdGenerator(IdGenerator<String> idGenerator) {
         this.idGenerator = idGenerator;
@@ -26,10 +34,6 @@ public class JobManager {
 
     public JobStore getJobStore() {
         return jobStore;
-    }
-
-    public void setJobStore(JobStore jobStore) {
-        this.jobStore = jobStore;
     }
 
     public void add(JobDescriptor jd) {

@@ -2,7 +2,7 @@ package com.github.aqiu202.sched.client.trigger;
 
 import com.github.aqiu202.sched.client.anno.ScheduledJob;
 import com.github.aqiu202.sched.core.trigger.*;
-import com.github.aqiu202.sched.util.StringUtils;
+import com.github.aqiu202.flex.util.StringUtils;
 
 import java.time.Clock;
 import java.time.ZonedDateTime;

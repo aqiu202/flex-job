@@ -3,7 +3,7 @@ package com.github.aqiu202.sched.server.client;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class SimpleClientJobStore implements ClientJobStore {
+public class RAMClientJobStore implements ClientJobStore {
 
     private final Map<String, Set<String>> jobMap = new ConcurrentHashMap<>();
 

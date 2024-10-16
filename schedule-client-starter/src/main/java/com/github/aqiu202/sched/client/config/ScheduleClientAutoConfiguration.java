@@ -9,7 +9,7 @@ import com.github.aqiu202.sched.core.schedule.ScheduleTaskFactory;
 import com.github.aqiu202.sched.core.schedule.Scheduler;
 import com.github.aqiu202.sched.core.schedule.Task;
 import com.github.aqiu202.sched.core.task.SimpleScheduleTaskFactory;
-import com.github.aqiu202.sched.util.StringUtils;
+import com.github.aqiu202.flex.util.StringUtils;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.web.ServerProperties;

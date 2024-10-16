@@ -2,7 +2,7 @@ package com.github.aqiu202.sched.server.job;
 
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.key.JobKeyDescriptor;
-import com.github.aqiu202.sched.util.StringUtils;
+import com.github.aqiu202.flex.util.StringUtils;
 import com.github.aqiu202.sched.server.data.Pagination;
 import com.github.aqiu202.sched.server.data.SimplePagination;
 import org.slf4j.Logger;
