@@ -1,9 +1,9 @@
 package com.github.aqiu202.sched.server;
 
 import com.github.aqiu202.flex.server.SimpleFlexServer;
-import com.github.aqiu202.flex.server.admin.NettyWebApplication;
 import com.github.aqiu202.flex.server.ioc.InjectContext;
 import com.github.aqiu202.flex.server.prop.FlexServerConfiguration;
+import com.github.aqiu202.flex.server.rest.FlexWebApplication;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.server.client.ClientManager;
 import com.github.aqiu202.sched.server.config.ScheduleJobServerBuilder;
@@ -54,7 +54,8 @@ public class ScheduleJobServer extends SimpleFlexServer {
         return serverTaskManager;
     }
 
-    protected NettyWebApplication buildNettyWebApplication() {
+    @Override
+    protected FlexWebApplication buildWebApplication() {
         List<String> scanPackages = serverConfiguration.getScanPackages();
         String[] packages;
         if (scanPackages == null) {
@@ -62,7 +63,7 @@ public class ScheduleJobServer extends SimpleFlexServer {
         } else {
             packages = scanPackages.toArray(new String[0]);
         }
-        return new NettyWebApplication(this.buildInjectContext(), packages);
+        return new FlexWebApplication(this.buildInjectContext(), packages);
     }
 
     protected InjectContext buildInjectContext() {
