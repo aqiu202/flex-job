@@ -57,11 +57,11 @@ public class RAMJobStore implements JobStore {
     @Override
     public List<JobDescriptor> search(int limit, Map<String, String> param) {
         List<JobDescriptor> all = this.getAll();
-        String description = param.get("description");
-        if (StringUtils.isNotBlank(description)) {
+        String searchKey = param.get("searchKey");
+        if (StringUtils.isNotBlank(searchKey)) {
             all = all.stream().filter(jd -> {
-                String jobDescription = jd.getDescription();
-                return StringUtils.isNotBlank(jobDescription) && jobDescription.contains(description);
+                JobKeyDescriptor jkd = jd.getKey();
+                return jkd != null && jkd.getName().contains(searchKey);
             }).collect(Collectors.toList());
         }
         int size = all.size();

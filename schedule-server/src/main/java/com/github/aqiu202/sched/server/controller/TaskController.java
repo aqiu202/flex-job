@@ -41,12 +41,11 @@ public class TaskController {
 
     @GET
     @Path("tasks")
-    public JsonResult tasks(
-            @QueryParam("offset") @DefaultValue("0") int offset,
-            @QueryParam("limit") @DefaultValue("10") int limit, Map<String, String> params) {
-        return JsonResult.ok(
-                this.taskManager.paging(offset / limit + 1, limit, params))
-                .put("supportQuery", taskRecordStore.supportQuery());
+    public TableResult<TaskDescriptor> tasks(
+            @QueryParam("offset") @DefaultValue("1") int page,
+            @QueryParam("size") @DefaultValue("10") int size, Map<String, String> params) {
+        return TableResult.of(
+                this.taskManager.paging(page, size, params));
     }
 
     @POST

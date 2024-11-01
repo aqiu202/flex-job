@@ -31,7 +31,7 @@ public class ServerTest {
                 // 启用预下派模式，提前1秒下派任务，防止网络延迟导致任务下派延迟
                 .advanceDuration(Duration.parse("PT1S"))
                 // 设置服务端HTTP服务的根路径，默认为"/"
-                .contextPath("/schedule")
+//                .contextPath("/schedule")
                 .build();
         // 启动服务端
         server.start();

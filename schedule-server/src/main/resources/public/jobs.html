@@ -4,132 +4,52 @@
     <meta charset="UTF-8">
     <title>定时任务-Job列表</title>
     <!--  <base href="/">-->
-    <link href="components/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-    <link href="components/bootstrap-table/bootstrap-table.min.css" rel="stylesheet">
-    <link href="components/select2/select2.min.css" rel="stylesheet">
+    <link href="components/layui/css/layui.css" rel="stylesheet">
     <link href="components/table/index.css" rel="stylesheet">
-    <style>
-        .msg {
-            display: none;
-            position: absolute;
-            width: 50%;
-            height: 50px;
-            left: 0;
-            right: 0;
-            margin: auto;
-            top: 0;
-            bottom: 0;
-            z-index: 99999;
-        }
-    </style>
 </head>
 <body>
 <div class="container">
     <div id="table-container">
-    </div>
-    <div id="alert" class="alert alert-success msg">
-        <a href="#" class="close">
-            &times;
-        </a>
-        <strong></strong>
-    </div>
-    <!-- 模态框   信息删除确认 -->
-    <div class="modal fade" id="removeConfirm">
-        <div class="modal-dialog">
-            <div class="modal-content message_align">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal"
-                            aria-label="Close">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                    <h4 class="modal-title">提示</h4>
-                </div>
-                <div class="modal-body">
-                    <p>删除Job时相应的任务也会同步删除，您确认要删除该Job吗？</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
-                    <button type="button" class="btn btn-primary" onclick="removeJob()">确认</button>
-                </div>
-            </div>
-            <!-- /.modal-content -->
-        </div>
-        <!-- /.modal-dialog -->
+        <table class="layui-hide" id="table"></table>
     </div>
 </div>
 </body>
-<script src="components/jquery/jquery.3.7.0.min.js"></script>
-<script src="components/bootstrap/js/bootstrap.min.js"></script>
-<script src="components/bootstrap-table/bootstrap-table.min.js"></script>
-<script src="components/bootstrap-table/locale/bootstrap-table-zh-CN.min.js"></script>
-<script src="components/select2/select2.min.js"></script>
-<script src="components/select2/locale/zh-CN.js"></script>
-<script src="components/table/colResizable.min.js"></script>
+<script src="components/layui/layui.js"></script>
 <script src="components/ajax/index.js"></script>
 <script src="components/table/index.js"></script>
 <script>
     let $table
     let rows = 10
-    let currentJob
+    let layer
     const http = NoahAjax.create();
     http.addResponseInterceptor((res) => {
         return res.data;
     })
-
-    function msg(message) {
-        $('#alert strong').text(message)
-        $('#alert').show()
-        setTimeout(() => $('#alert').hide(), 3000)
-    }
-
-    function showRemoveConfirm(job = {}) {
-        currentJob = job
-        $('#removeConfirm').modal('show')
-
-    }
-
-    function removeJob() {
-        http.post(`/apis/jobs/remove/${currentJob.id}`).then(res => {
-            if (res.success === true) {
-                msg('Job删除成功')
-                $table.reload()
-                $('#removeConfirm').modal('hide')
-            }
-        })
-    }
-
-    function initTable() {
-        $table.initialize({
-            url: '/apis/jobs',
+    layui.use(['layer'], function () {
+        layer = layui.layer
+        $table = new Table()
+        $table.render({
+            url: 'apis/jobs',
             columns: [
-                // {
-                //     checkbox: true,
-                //     visible: true                  //是否显示复选框
-                // },
                 {
                     field: 'id',
-                    title: 'Job ID',
-                    width: 150
+                    title: 'Job ID'
                 }, {
                     field: 'key.group',
-                    title: 'Job分组',
-                    formatter(value, row, index) {
-                        return row.key && row.key.group || '-'
-                    }
-                }, {
+                    title: 'Job分组'
+                },
+                {
                     field: 'key.name',
-                    title: 'Job名称',
-                    formatter(value, row, index) {
-                        return row.key && row.key.name || '-'
-                    }
-                }, {
+                    title: 'Job名称'
+                },
+                {
                     field: 'type',
                     title: 'Job类型',
-                    formatter(v, row, index) {
-                        if (!v) {
+                    render(val, row, index) {
+                        if (!val) {
                             return '简单类型';
                         }
-                        return v === 'BS_JOB' ? '工软基台' : '其他'
+                        return '其他'
                     }
                 }, {
                     field: 'description',
@@ -137,33 +57,36 @@
                 }, {
                     field: 'available',
                     title: '是否可用',
-                    formatter(value, row, index) {
-                        return value === true ? `<span class="success-text">是</span>` : `<span class="error-text">否</span>`
+                    render(val, row, index) {
+                        return val === true ? `<span class="success-text">是</span>` : `<span class="error-text">否</span>`
                     }
                 }, {
                     field: 'handle',
                     title: '操作',
-                    formatter(value, row, index) {
-                        return ['<button class="btn-mini btn-danger remove">',
+                    render(val, row, index) {
+                        return ['<a class="layui-btn layui-btn-sm layui-bg-red" lay-event="remove">',
                             '删除',
-                            '</button>'].join('')
-                    },
-                    events: {
-                        'click .remove': function (e, value, row, index) {
-                            showRemoveConfirm(row)
-                        }
+                            '</a>'].join('')
                     }
-                }]
-        })
-    }
-
-    $(function () {
-        $table = new Table()
-        initTable()
-
-        $('#alert a').click(function () {
-            $(this).closest('div').hide()
+                }
+            ],
+            rowEvents: {
+                remove(e, row) {
+                    layer.confirm('删除Job时相应的任务也会同步删除，您确认要删除该Job吗？', {icon: 3}, function(){
+                        removeJob(row)
+                    });
+                }
+            }
         })
     })
+
+    function removeJob(row) {
+        http.post(`/apis/jobs/remove/${row.id}`).then(res => {
+            if (res.success === true) {
+                layer.msg('Job删除成功', {icon: 1})
+                $table.reload()
+            }
+        })
+    }
 </script>
 </html>
