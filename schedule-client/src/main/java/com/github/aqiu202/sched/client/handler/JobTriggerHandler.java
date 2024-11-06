@@ -8,7 +8,7 @@ import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.runtime.ExecutionContext;
 import com.github.aqiu202.sched.core.schedule.CallableExecutor;
 import com.github.aqiu202.sched.core.schedule.OnceScheduler;
-import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
+import com.github.aqiu202.sched.trans.msg.TriggerOperation;
 
 import java.time.ZonedDateTime;
 import java.util.concurrent.Future;
@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 
 public interface JobTriggerHandler {
 
-    default void handle(TriggerOperationResult tor, Job<?> job, MessageHandlerContext ctx) {
+    default void handle(TriggerOperation tor, Job<?> job, MessageHandlerContext ctx) {
         ZonedDateTime executeTime = tor.getExecuteTime();
         Supplier<Future<?>> futureSupplier = new JobFutureSupplier(this.buildContext(tor), job, this.getCallableExecutor());
         ExecutingTasks executingTasks = this.getExecutingTasks();
@@ -30,7 +30,7 @@ public interface JobTriggerHandler {
         }
     }
 
-    default ExecutionContext buildContext(TriggerOperationResult tor) {
+    default ExecutionContext buildContext(TriggerOperation tor) {
         return tor.toExecutionContext();
     }
 

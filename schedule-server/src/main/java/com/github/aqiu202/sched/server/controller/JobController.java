@@ -1,6 +1,5 @@
 package com.github.aqiu202.sched.server.controller;
 
-import com.github.aqiu202.sched.server.data.TableResult;
 import com.github.aqiu202.sched.server.task.TaskManager;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
@@ -35,10 +34,10 @@ public class JobController {
 
     @GET
     @Path("jobs")
-    public TableResult<JobDescriptor> jobs(@QueryParam("page") @DefaultValue("1") int page,
-                            @QueryParam("size") @DefaultValue("10") int size, Map<String, SortedSet<String>> params) {
-        return TableResult.of(
-                this.jobStore.paging(page, size, null));
+    public JsonResult jobs(@QueryParam("offset") @DefaultValue("0") int offset,
+                           @QueryParam("limit") @DefaultValue("10") int limit, Map<String, SortedSet<String>> params) {
+        return JsonResult.judge(
+                this.jobStore.paging(offset / limit + 1, limit, null));
     }
 
     @GET

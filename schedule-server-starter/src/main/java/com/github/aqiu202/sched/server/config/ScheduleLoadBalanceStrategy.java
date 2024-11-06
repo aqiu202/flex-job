@@ -11,6 +11,7 @@ public enum ScheduleLoadBalanceStrategy {
     WEIGHTED_RANDOM(ClientSelectors.WEIGHTED_RANDOM),
     HASH(ClientSelectors.HASH),
     FAIR(ClientSelectors.FAIR),
+    BROADCAST(ClientSelectors.BROADCAST),
     @Deprecated
     FIRST(ClientSelectors.TEST);
     private final ClientSelector clientSelector;

@@ -11,9 +11,9 @@ import com.github.aqiu202.sched.core.runtime.TaskParameters;
 import java.time.ZonedDateTime;
 import java.util.Map;
 
-public class TriggerOperationResult implements MessageContent {
+public class TriggerOperation implements MessageContent {
 
-    public TriggerOperationResult(ExecutionContext executionContext, Map<String, Object> parameters) {
+    public TriggerOperation(ExecutionContext executionContext, Map<String, Object> parameters) {
         this.executionId = executionContext.getExecutionId();
         TaskContext taskContext = executionContext.getTaskContext();
         this.taskId = taskContext.getTaskId();
@@ -23,7 +23,7 @@ public class TriggerOperationResult implements MessageContent {
         this.executeTime = executionContext.getExecutionTime();
     }
 
-    public TriggerOperationResult() {
+    public TriggerOperation() {
     }
 
     private String executionId;
@@ -85,7 +85,7 @@ public class TriggerOperationResult implements MessageContent {
         return executeTime;
     }
 
-    public TriggerOperationResult setExecuteTime(ZonedDateTime executeTime) {
+    public TriggerOperation setExecuteTime(ZonedDateTime executeTime) {
         this.executeTime = executeTime;
         return this;
     }
@@ -98,7 +98,7 @@ public class TriggerOperationResult implements MessageContent {
 
     @Override
     public String toString() {
-        return "TriggerOperationResult{" +
+        return "TriggerOperation{" +
                 "executionId='" + executionId + '\'' +
                 ", taskId='" + taskId + '\'' +
                 ", job=" + job +

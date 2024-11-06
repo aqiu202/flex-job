@@ -10,7 +10,7 @@ import com.github.aqiu202.sched.client.handler.SimpleJobTriggerHandler;
 import com.github.aqiu202.sched.client.job.JobStorage;
 import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 import com.github.aqiu202.sched.trans.msg.RegisterOperation;
-import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
+import com.github.aqiu202.sched.trans.msg.TriggerOperation;
 import com.github.aqiu202.sched.trans.msg.UnregisterOperation;
 import io.netty.channel.ChannelHandlerContext;
 import org.slf4j.Logger;
@@ -114,7 +114,7 @@ public class ScheduleJobClient extends SimpleFlexClient {
                 .setClientName(this.getName());
         JobTriggerHandler jobTriggerHandler = this.getJobTriggerHandler();
         // 客户端关闭时将未执行的任务通知服务端
-        Map<String, TriggerOperationResult> unExecutedTasks = this.jobTriggerHandler.getExecutingTasks().getExistingTasks();
+        Map<String, TriggerOperation> unExecutedTasks = this.jobTriggerHandler.getExecutingTasks().getExistingTasks();
         if (CollectionUtils.isNotEmpty(unExecutedTasks)) {
             unregisterOperation.setUnExecutedTasks(new ArrayList<>(unExecutedTasks.values()));
         }

@@ -1,14 +1,13 @@
 package com.github.aqiu202.sched.server.client;
 
-
-import com.github.aqiu202.sched.trans.client.ClientDescriptor;
+import com.github.aqiu202.sched.trans.msg.RegisteredClientDescriptor;
 import io.netty.channel.Channel;
 
 public class SimpleClientChannelWrapper implements ClientChannelWrapper{
     private final Channel channel;
-    private final ClientDescriptor client;
+    private final RegisteredClientDescriptor client;
 
-    public SimpleClientChannelWrapper(Channel channel, ClientDescriptor client) {
+    public SimpleClientChannelWrapper(Channel channel, RegisteredClientDescriptor client) {
         this.channel = channel;
         this.client = client;
     }
@@ -19,7 +18,7 @@ public class SimpleClientChannelWrapper implements ClientChannelWrapper{
     }
 
     @Override
-    public ClientDescriptor getClient() {
+    public RegisteredClientDescriptor getClient() {
         return client;
     }
 }

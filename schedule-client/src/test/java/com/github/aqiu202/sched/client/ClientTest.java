@@ -45,15 +45,16 @@ public class ClientTest {
     }
 
     /**
-     * 启动客户端test002
+     * 启动第二个客户端
      */
     @Test
     public void testClient2() {
         TaskScanner taskScanner = new TaskScanner();
         ScheduleClientConfiguration config = new ScheduleClientConfiguration();
-        config.setName("client002");
+        config.setName("client001");
         // 设置权重
         config.setWeight(4);
+        config.setServerAddress(new IPAddress(9099));
         ScheduleJobClient client = new ScheduleJobClient(config);
         List<Job<?>> jobs = taskScanner.scanForJobs("com.github.aqiu202.sched.client.tasks");
         client.getJobStorage().addJobs(jobs);

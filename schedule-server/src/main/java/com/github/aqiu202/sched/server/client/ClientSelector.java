@@ -2,7 +2,9 @@ package com.github.aqiu202.sched.server.client;
 
 import com.github.aqiu202.sched.core.task.TaskContext;
 import com.github.aqiu202.sched.trans.client.ClientDescriptor;
+import com.github.aqiu202.sched.trans.msg.RegisteredClientDescriptor;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -16,9 +18,13 @@ public interface ClientSelector {
      *
      * @param clients     客户端列表
      * @param taskContext 本次任务触发的信息
-     * @return {@link ClientDescriptor}
+     * @return {@link RegisteredClientDescriptor}
      * @author aqiu 2022/10/12 10:06
      **/
-    ClientDescriptor select(List<ClientDescriptor> clients, TaskContext taskContext);
+    RegisteredClientDescriptor selectOne(List<RegisteredClientDescriptor> clients, TaskContext taskContext);
+
+    default List<RegisteredClientDescriptor> select(List<RegisteredClientDescriptor> clients, TaskContext taskContext) {
+        return Collections.singletonList(this.selectOne(clients, taskContext));
+    }
 
 }

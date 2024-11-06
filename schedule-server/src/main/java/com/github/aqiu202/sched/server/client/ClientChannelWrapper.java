@@ -1,11 +1,11 @@
 package com.github.aqiu202.sched.server.client;
 
-import com.github.aqiu202.sched.trans.client.ClientDescriptor;
+import com.github.aqiu202.sched.trans.msg.RegisteredClientDescriptor;
 import io.netty.channel.Channel;
 
 public interface ClientChannelWrapper {
 
     Channel getChannel();
 
-    ClientDescriptor getClient();
+    RegisteredClientDescriptor getClient();
 }

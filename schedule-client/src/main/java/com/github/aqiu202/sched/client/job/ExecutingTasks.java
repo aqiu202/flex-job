@@ -1,15 +1,15 @@
 package com.github.aqiu202.sched.client.job;
 
-import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
+import com.github.aqiu202.sched.trans.msg.TriggerOperation;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ExecutingTasks {
 
-    private final Map<String, TriggerOperationResult> tasks = new ConcurrentHashMap<>();
+    private final Map<String, TriggerOperation> tasks = new ConcurrentHashMap<>();
 
-    public void addTask(TriggerOperationResult tor) {
+    public void addTask(TriggerOperation tor) {
         this.tasks.put(tor.getExecutionId(), tor);
     }
 
@@ -17,11 +17,11 @@ public class ExecutingTasks {
         this.tasks.remove(executionId);
     }
 
-    public void removeTask(TriggerOperationResult tor) {
+    public void removeTask(TriggerOperation tor) {
         this.removeTask(tor.getExecutionId());
     }
 
-    public Map<String, TriggerOperationResult> getExistingTasks() {
+    public Map<String, TriggerOperation> getExistingTasks() {
         return tasks;
     }
 

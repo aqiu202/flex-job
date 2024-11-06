@@ -30,11 +30,10 @@ import com.github.aqiu202.sched.server.schedule.ServerScheduler;
 import com.github.aqiu202.sched.server.schedule.ServerSchedulerFactory;
 import com.github.aqiu202.sched.server.task.TaskManager;
 import com.github.aqiu202.sched.trans.msg.InitializeTask;
-import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
+import com.github.aqiu202.sched.trans.msg.TriggerOperation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -239,7 +238,7 @@ public class ServerTaskManager {
             log.debug("任务[{}]处于过期状态，可以在管理页面修改调度策略以恢复任务的正常调度", td);
             task.invalid();
         }
-        this.getTaskRecordStore().add(this.buildTaskRecord(taskId, RecordType.TASK_ACTIVE, null));
+        this.getTaskRecordStore().add(new TaskRecord(td, RecordType.TASK_ACTIVE));
         if (!paused && valid) {
             log.debug("任务处于可调度状态，开始进行调度：{}", td);
             scheduler.start(taskId);
@@ -273,7 +272,7 @@ public class ServerTaskManager {
      *
      * @param tor 未执行的任务信息
      */
-    public void reScheduleUnExecutedTask(TriggerOperationResult tor) {
+    public void reScheduleUnExecutedTask(TriggerOperation tor) {
         JobDescriptor jd = tor.getJob();
         if (jd != null) {
             ServerScheduler scheduler = this.findScheduler(jd);
@@ -301,23 +300,13 @@ public class ServerTaskManager {
                         String taskId = td.getId();
                         log.debug("Job[{}]相关的任务[{}]正在取消排程", jd, taskId);
                         scheduler.remove(taskId);
-                        this.getTaskRecordStore().add(this.buildTaskRecord(taskId, RecordType.TASK_INACTIVE, null));
+                        this.getTaskRecordStore().add(new TaskRecord(td, RecordType.TASK_INACTIVE));
                         this.getTaskManager().inactive(taskId);
                         log.debug("Job[{}]相关的任务[{}]已经标记为不可用，并已取消排程", jd, taskId);
                     }
                 }
             }
         }
-    }
-
-    private TaskRecord buildTaskRecord(String taskId, RecordType type, String result) {
-        TaskDescriptor task = this.findTaskById(taskId);
-        TaskRecord tr = new TaskRecord();
-        tr.setType(type.getCode());
-        tr.setTask(task);
-        tr.setCreatedTime(LocalDateTime.now());
-        tr.setResult(result);
-        return tr;
     }
 
     public ServerScheduler findScheduler(JobDescriptor taskDescr) {

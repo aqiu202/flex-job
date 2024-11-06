@@ -6,16 +6,17 @@ import com.github.aqiu202.sched.server.client.ClientChannelWrapper;
 import com.github.aqiu202.sched.core.job.ServerTaskFunction;
 import com.github.aqiu202.sched.core.runtime.ExecutionContext;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
-import com.github.aqiu202.sched.server.client.RegisteredScheduleJobClient;
+import com.github.aqiu202.sched.trans.msg.RegisteredClientDescriptor;
 import com.github.aqiu202.sched.server.data.RecordType;
 import com.github.aqiu202.sched.server.data.TaskRecord;
 import com.github.aqiu202.sched.server.data.TaskRecordStore;
-import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
+import com.github.aqiu202.sched.trans.msg.TriggerOperation;
 import io.netty.channel.Channel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 服务端下派任务的Callable，基于TCP（默认）
@@ -56,26 +57,31 @@ public class SimpleTaskCallable implements ServerTaskFunction {
     public Object apply(ExecutionContext executionContext) {
         TaskContext taskContext = this.getTaskContext();
         log.info("开始派发事件：{}", taskContext);
-        TriggerOperationResult triggerMessage = this.getMessageFactory().createMessage(executionContext,
+        TriggerOperation triggerMessage = this.getMessageFactory().createMessage(executionContext,
                 executionContext.getParameters());
-        ClientChannelWrapper channelWrapper = this.getClientChannelSelector().select(taskContext);
-        if (this.taskRecordStore != null) {
-            RegisteredScheduleJobClient client = (RegisteredScheduleJobClient) channelWrapper.getClient();
-            TaskRecord tr = new TaskRecord();
-            // 任务执行记录时间设置为任务的计划执行时间，防止记录时间有误差导致误解
-            LocalDateTime dateTime = triggerMessage.getExecuteTime().toLocalDateTime();
-            tr.setCreatedTime(dateTime);
-            tr.setClientName(client.getName());
-            tr.setClientAddr(client.getAddress());
-            String taskId = taskContext.getTaskId();
-            TaskDescriptor td = new TaskDescriptor();
-            td.setId(taskId);
-            tr.setTask(td);
-            tr.setType(RecordType.TASK_EXECUTION.getCode());
-            this.taskRecordStore.add(tr);
+        List<ClientChannelWrapper> channelWrappers = this.getClientChannelSelector().select(taskContext);
+        for (ClientChannelWrapper channelWrapper : channelWrappers) {
+            if (this.taskRecordStore != null) {
+                RegisteredClientDescriptor client = channelWrapper.getClient();
+                TaskRecord tr = new TaskRecord();
+                // 任务执行记录时间设置为任务的计划执行时间，防止记录时间有误差导致误解
+                LocalDateTime dateTime = triggerMessage.getExecuteTime().toLocalDateTime();
+                tr.setCreatedTime(dateTime);
+                if (client != null) {
+                    tr.setClientName(client.getName());
+                    tr.setClientId(client.getId());
+                    tr.setClientAddr(client.getAddress());
+                }
+                String taskId = taskContext.getTaskId();
+                TaskDescriptor td = new TaskDescriptor();
+                td.setId(taskId);
+                tr.setTask(td);
+                tr.setType(RecordType.TASK_EXECUTION.getCode());
+                this.taskRecordStore.add(tr);
+            }
+            Channel channel = channelWrapper.getChannel();
+            channel.writeAndFlush(triggerMessage);
         }
-        Channel channel = channelWrapper.getChannel();
-        channel.writeAndFlush(triggerMessage);
         return null;
     }
 

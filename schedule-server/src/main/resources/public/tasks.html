@@ -7,8 +7,6 @@
     <link href="components/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link href="components/bootstrap-table/bootstrap-table.min.css" rel="stylesheet">
     <link href="components/select2/select2.min.css" rel="stylesheet">
-    <link href="components/layui/css/layui.css" rel="stylesheet">
-    <link href="components/layui/exts/selectInput/selectInput.css" rel="stylesheet">
     <link href="components/table/index.css" rel="stylesheet">
     <style>
         .msg {
@@ -26,7 +24,7 @@
     </style>
 </head>
 <body>
-<div class="body-container">
+<div class="container">
     <div id="table-container"></div>
     <div id="alert" class="alert alert-success msg">
         <a href="#" class="close">
@@ -83,68 +81,79 @@
             </div><!-- /.modal-content -->
         </div><!-- /.modal-dialog -->
     </div>
-    <form class="layui-form layui-form-pane" style="display: none" id="add-task-form" lay-filter="addTask">
-        <div class="layui-form-item">
-            <label class="layui-form-label">任务名称</label>
-            <div class="layui-input-block">
-                <input type="text" name="taskName" autocomplete="off" placeholder="请输入"
-                       lay-verify="required" class="layui-input">
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">选择Job</label>
-            <div class="layui-input-block">
-                <div id="jobId"></div>
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">Cron表达式</label>
-            <div class="layui-input-block">
-                <input type="text" name="taskCron" autocomplete="off" placeholder="请输入cron表达式"
-                       lay-verify="required" class="layui-input">
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">执行周期（毫秒）</label>
-            <div class="layui-input-block">
-                <input type="number" name="taskPeriod" autocomplete="off" placeholder="请输入"
-                       lay-verify="required" class="layui-input">
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">延迟时长（毫秒）</label>
-            <div class="layui-input-block">
-                <input type="number" name="initialDelay" autocomplete="off" placeholder="请输入"
-                       lay-verify="required" class="layui-input">
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">周期执行方式</label>
-            <div class="layui-input-block">
-                <select class="layui-select" name="fixedRate">
-                    <option value="">选择执行方式</option>
-                    <option value="true">固定间隔</option>
-                    <option value="false">固定延迟</option>
-                </select>
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">是否立即执行</label>
-            <div class="layui-input-block">
-                <select class="layui-select" name="immediately">
-                    <option value="false">否</option>
-                    <option value="true">是</option>
-                </select>
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">执行参数</label>
-            <div class="layui-input-block">
-                                    <textarea class="layui-textarea" name="createTaskParam"
-                                              autocomplete="off" placeholder="请输入参数"></textarea>
-            </div>
-        </div>
-    </form>
+    <div class="modal fade" id="addTaskModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×
+                    </button>
+                    <h4 class="modal-title">添加定时任务</h4>
+                </div>
+                <div class="modal-body">
+                    <form class="form-horizontal" role="form">
+                        <div class="form-group">
+                            <label for="taskName" class="col-sm-3 control-label">任务名称</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" id="taskName">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="jobId" class="col-sm-3 control-label">选择Job</label>
+                            <div class="col-sm-9">
+                                <select class="form-control" id="jobId" style="width: 100%"></select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="taskCron" class="col-sm-3 control-label">Cron表达式</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" id="taskCron">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="taskPeriod" class="col-sm-3 control-label">执行周期（毫秒）</label>
+                            <div class="col-sm-9">
+                                <input type="number" class="form-control" id="taskPeriod">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="initialDelay" class="col-sm-3 control-label">延迟时长（毫秒）</label>
+                            <div class="col-sm-9">
+                                <input type="number" class="form-control" id="initialDelay">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="fixedRate" class="col-sm-3 control-label">周期执行方式</label>
+                            <div class="col-sm-9">
+                                <select class="form-control" id="fixedRate">
+                                    <option value="true">固定间隔</option>
+                                    <option value="false">固定延迟</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="immediately" class="col-sm-3 control-label">是否立即执行</label>
+                            <div class="col-sm-9">
+                                <select class="form-control" id="immediately">
+                                    <option value="false">否</option>
+                                    <option value="true">是</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="createTaskParam" class="col-sm-3 control-label">执行参数</label>
+                            <div class="col-sm-9">
+                                <textarea class="form-control" id="createTaskParam" placeholder="请输入参数"></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="createTask()">确认</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+    </div>
     <div class="modal fade" id="editTaskModal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -257,11 +266,9 @@
 <script src="components/select2/locale/zh-CN.js"></script>
 <script src="components/table/colResizable.min.js"></script>
 <script src="components/ajax/index.js"></script>
-<script src="components/layui/layui.js"></script>
-<script src="components/layui/exts/selectInput/selectInput.js"></script>
 <script src="components/table/index.js"></script>
 <script>
-    let $table, $recordTable
+    let $table,$recordTable
     let rows = 10
     const http = NoahAjax.create()
     let currentTask
@@ -272,44 +279,44 @@
 
     function operateFormatter(value, row, index) {
         const strings = [
-            '<button class="btn-mini btn-info" lay-event="edit">',
+            '<button class="btn-mini btn-info edit">',
             '编辑',
             '</button>'
         ]
         const available = row.available;
         if (available === true) {
             Array.prototype.push.apply(strings, [
-                '<button class="btn-mini btn-info" lay-event="trigger">',
+                '<button class="btn-mini btn-info trigger">',
                 '手动触发',
                 '</button>',
             ])
             if (row.paused === true) {
                 Array.prototype.push.apply(strings, [
-                    '<button class="btn-mini btn-success" lay-event="resume">',
+                    '<button class="btn-mini btn-success resume">',
                     '恢复',
                     '</button>'
                 ])
             } else {
                 Array.prototype.push.apply(strings, [
-                    '<button class="btn-mini btn-warning" lay-event="pause">',
+                    '<button class="btn-mini btn-warning pause">',
                     '暂停',
                     '</button>'
                 ])
             }
             Array.prototype.push.apply(strings, [
-                '<button class="btn-mini btn-info" lay-event="console">',
+                '<button class="btn-mini btn-info console">',
                 '查看控制台',
                 '</button>'
             ])
         }
         Array.prototype.push.apply(strings, [
-            '<button class="btn-mini btn-danger" lay-event="remove">',
+            '<button class="btn-mini btn-danger remove">',
             '删除',
             '</button>'
         ])
         if (supportQuery === true) {
             Array.prototype.push.apply(strings, [
-                '<button class="btn-mini btn-info" lay-event="records">',
+                '<button class="btn-mini btn-info record">',
                 '执行记录',
                 '</button>'
             ])
@@ -500,21 +507,22 @@
     }
 
     function initTable() {
-        $table.render({
-            checkbox: true,
-            height: 'full-60',
+        $table.initialize({
             url: '/apis/tasks',
             buttons: [
                 {
                     text: '添加',
-                    type: 'normal',
-                    size: 'sm',
+                    type: 'success',
                     onclick() {
                         showTaskAdd()
                     }
                 }
             ],
             columns: [
+                // {
+                //     checkbox: true,
+                //     visible: true                  //是否显示复选框
+                // },
                 {
                     field: 'id',
                     title: '任务ID',
@@ -525,23 +533,17 @@
                     searchable: true
                 }, {
                     field: 'job.key.group',
-                    title: 'Job分组',
-                    searchable: {
-                        key: 'jobGroup'
-                    }
+                    title: 'Job分组'
                 }, {
                     field: 'job.key.name',
-                    title: 'Job名称',
-                    searchable: {
-                        key: 'jobName'
-                    }
+                    title: 'Job名称'
                 }, {
                     field: 'trigger.cron',
                     title: 'cron'
                 }, {
                     field: 'trigger.period',
                     title: '执行周期',
-                    render(v, row, index) {
+                    formatter(v, row, index) {
                         const trigger = row.trigger
                         if (!trigger || trigger.cron) {
                             return '-'
@@ -560,44 +562,25 @@
                 }, {
                     field: 'trigger.fixedRate',
                     title: '执行方式',
-                    searchable: {
-                        type: 'select',
-                        key: 'fixedRate',
-                        remote: {
-                            url: '/apis/searchJobs',
-                            nameKey: 'key.name',
-                            valueKey: 'id'
-                        },
-                        options: [
-                            {
-                                value: 'true',
-                                text: '固定间隔'
-                            },
-                            {
-                                value: 'false',
-                                text: '固定延迟'
-                            }
-                        ]
-                    },
-                    render(v, row, index) {
+                    formatter(v, row, index) {
                         return v === false ? '固定延迟' : '固定间隔'
                     }
                 }, {
                     field: 'paused',
                     title: '运行状态',
-                    render(value, row, index) {
+                    formatter(value, row, index) {
                         return value === true ? `<span class="error-text">已暂停</span>` : `<span class="success-text">运行中</span>`
                     }
                 }, {
                     field: 'valid',
                     title: '有效状态',
-                    render(value, row, index) {
+                    formatter(value, row, index) {
                         return value === true ? `<span class="success-text">正常</span>` : `<span class="error-text">已过期</span>`
                     }
                 }, {
                     field: 'available',
                     title: '是否可用',
-                    render(value, row, index) {
+                    formatter(value, row, index) {
                         return value === true ? `<span class="success-text">是</span>` : `<span class="error-text">否</span>`
                     }
                 }, {
@@ -606,72 +589,87 @@
                 }, {
                     field: 'handle',
                     title: '操作',
-                    fixed: 'right',
+                    fullShow: true,
                     width: 200,
-                    render: operateFormatter
+                    formatter: operateFormatter,
+                    events: {
+                        'click .trigger': function (e, value, row, index) {
+                            showTriggerParamEdit(row)
+                        },
+                        'click .edit': function (e, value, row, index) {
+                            showTaskEdit(row)
+                        },
+                        'click .pause': function (e, value, row, index) {
+                            pauseTask(row)
+                        },
+                        'click .resume': function (e, value, row, index) {
+                            resumeTask(row)
+                        },
+                        'click .console': function (e, value, row, index) {
+                            window.open(`task-console?taskId=${row.id}&taskName=${row.name}`, '_blank')
+                        },
+                        'click .remove': function (e, value, row, index) {
+                            showRemoveConfirm(row)
+                        },
+                        'click .record': function (e, value, row, index) {
+                            showRecords(row)
+                        }
+                    }
                 }],
-            rowEvents: {
-                'trigger': function (e, row, index) {
-                    showTriggerParamEdit(row)
-                },
-                'edit': function (e, row, index) {
-                    showTaskEdit(row)
-                },
-                'pause': function (e, row, index) {
-                    pauseTask(row)
-                },
-                'resume': function (e, row, index) {
-                    resumeTask(row)
-                },
-                'console': function (e, row, index) {
-                    window.open(`task-console?taskId=${row.id}&taskName=${row.name}`, '_blank')
-                },
-                'remove': function (e, row, index) {
-                    showRemoveConfirm(row)
-                },
-                'record': function (e, row, index) {
-                    showRecords(row)
+            responseHandler: function (res) {
+                supportQuery = res.supportQuery
+                if (res.success === true) {
+                    return res.data
                 }
-            }
+                return {
+                    rows: [],
+                    total: 0
+                }
+            },
         })
     }
 
     function showTaskAdd() {
-        layui.use(['layer','form'], function () {
-            const layer = layui.layer
-            const $ = layui.$
-            const form = layui.form
-            layer.open({
-                type: 1,
-                title: '添加任务',
-                resize: false,
-                area: ['60%', '680px'],
-                content: $('#add-task-form'),
-                btn: ['保存', '取消'],
-                yes: function (index, layero) {
-                    let formData = form.val('addTask')
-                    console.log('save', formData)
-                    let jobId = formData.jobId
-                    let taskName = formData.taskName
-                    let taskCron =formData.taskCron
-                    let taskPeriod = formData.taskPeriod
-                }
-            })
-        })
-        // $('#addTaskModal').modal('show')
+        $('#addTaskModal').modal('show')
     }
 
-    layui.use(function() {
+    $(function () {
         $table = new Table()
         initTable()
-        let select = layui.selectInput
-        select.render({
-            elem: '#jobId',
-            name: 'jobId',
-            url: '/apis/searchJobs',
-            nameKey: 'key.name',
-            valueKey: 'id'
+        $('#jobId').select2({
+            language: "zh-CN",
+            placeholder: '请选择',
+            allowClear: true,
+            ajax: {
+                type: 'GET',
+                url: '/apis/searchJobs',
+                data: function (params) {
+                    return {
+                        searchKey: params.term
+                    }
+                },
+                processResults: function (data) {
+                    let jobs = data.data
+                    let results = jobs.map(job => {
+                        let description = job.description
+                        if (!description) {
+                            let kd = job.key
+                            description = `${kd.group}-${kd.name}`
+                        }
+                        return {
+                            id: job.id,
+                            text: description
+                        }
+                    })
+                    return {results}
+                }
+            }
         })
+        $('#alert a').click(function () {
+            $(this).closest('div').hide()
+        })
+        $.fn.modal.Constructor.prototype.enforceFocus = function () {
+        }
     })
 </script>
 </html>

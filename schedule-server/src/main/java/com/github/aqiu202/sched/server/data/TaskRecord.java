@@ -6,9 +6,32 @@ import java.time.LocalDateTime;
 
 public class TaskRecord {
 
+    public TaskRecord() {
+    }
+
+    public TaskRecord(TaskDescriptor task, int type, String result) {
+        this.task = task;
+        this.type = type;
+        this.result = result;
+        this.createdTime = LocalDateTime.now();
+    }
+
+    public TaskRecord(TaskDescriptor task, int type) {
+        this(task, type, null);
+    }
+
+    public TaskRecord(TaskDescriptor task, RecordType type) {
+        this(task, type, null);
+    }
+
+    public TaskRecord(TaskDescriptor task, RecordType type, String result) {
+        this(task, type.getCode(), result);
+    }
+
     private Long id;
     private TaskDescriptor task;
     private int type;
+    private String clientId;
     private String clientName;
     private String clientAddr;
     private String result;
@@ -29,6 +52,14 @@ public class TaskRecord {
 
     public void setType(int type) {
         this.type = type;
+    }
+
+    public String getClientId() {
+        return clientId;
+    }
+
+    public void setClientId(String clientId) {
+        this.clientId = clientId;
     }
 
     public String getClientName() {

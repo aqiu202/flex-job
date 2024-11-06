@@ -7,17 +7,17 @@ public class ClientNotifyOperation implements MessageContent {
     public ClientNotifyOperation() {
     }
 
-    private String clientName;
+    private String clientId;
     private String taskName;
     private String taskId;
     private String message;
 
-    public String getClientName() {
-        return clientName;
+    public String getClientId() {
+        return clientId;
     }
 
-    public void setClientName(String clientName) {
-        this.clientName = clientName;
+    public void setClientId(String clientId) {
+        this.clientId = clientId;
     }
 
     public String getTaskName() {

@@ -2,27 +2,18 @@ package com.github.aqiu202.sched.server.lb;
 
 import com.github.aqiu202.sched.core.task.TaskContext;
 import com.github.aqiu202.sched.server.client.ClientSelector;
-import com.github.aqiu202.sched.server.client.RegisteredScheduleJobClient;
-import com.github.aqiu202.sched.trans.client.ClientDescriptor;
+import com.github.aqiu202.sched.trans.msg.RegisteredClientDescriptor;
 
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 public class FairClientSelector implements ClientSelector {
 
     @Override
-    public ClientDescriptor select(List<ClientDescriptor> clients, TaskContext taskContext) {
-        List<RegisteredScheduleJobClient> registeredClients = clients.stream().map(client -> {
-            if (client instanceof RegisteredScheduleJobClient) {
-                return (RegisteredScheduleJobClient) client;
-            }
-            return null;
-        }).filter(Objects::nonNull).collect(Collectors.toList());
-        return this.selectFair(registeredClients);
+    public RegisteredClientDescriptor selectOne(List<RegisteredClientDescriptor> clients, TaskContext taskContext) {
+        return this.selectFair(clients);
     }
 
-    protected ClientDescriptor selectFair(List<RegisteredScheduleJobClient> clients) {
+    protected RegisteredClientDescriptor selectFair(List<RegisteredClientDescriptor> clients) {
         if (clients.isEmpty()) {
             return null;
         }

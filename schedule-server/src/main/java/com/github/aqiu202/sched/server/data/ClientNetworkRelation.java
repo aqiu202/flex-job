@@ -7,19 +7,19 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ClientNetworkRelation {
     private final Map<SocketAddress, String> resource = new ConcurrentHashMap<>();
 
-    public void addClient(SocketAddress address, String clientName) {
-        this.resource.put(address, clientName);
+    public void addClient(SocketAddress address, String clientId) {
+        this.resource.put(address, clientId);
     }
 
-    public void addClientIfAbsent(SocketAddress address, String clientName) {
-        this.resource.putIfAbsent(address, clientName);
+    public void addClientIfAbsent(SocketAddress address, String clientId) {
+        this.resource.putIfAbsent(address, clientId);
     }
 
     public boolean hasClient(SocketAddress address) {
         return this.resource.containsKey(address);
     }
 
-    public String getClientName(SocketAddress address) {
+    public String getClientId(SocketAddress address) {
         return this.resource.get(address);
     }
 

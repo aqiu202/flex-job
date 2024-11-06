@@ -8,6 +8,7 @@ import java.time.ZonedDateTime;
 public class TriggerReplyOperation implements MessageContent {
 
     private Boolean success;
+    private RegisteredClientDescriptor client;
     private String jobId;
     private String taskId;
     private Object result;
@@ -17,15 +18,23 @@ public class TriggerReplyOperation implements MessageContent {
     private String errMsg;
 
     public TriggerReplyOperation(boolean success, @Nullable Object result,
-                                 TriggerOperationResult triggerOperationResult) {
+                                 TriggerOperation triggerOperation) {
         this.success = success;
         this.result = result;
-        this.executeTime = triggerOperationResult.getExecuteTime();
-        this.jobId = triggerOperationResult.getJobId();
-        this.taskId = triggerOperationResult.getTaskId();
+        this.executeTime = triggerOperation.getExecuteTime();
+        this.jobId = triggerOperation.getJobId();
+        this.taskId = triggerOperation.getTaskId();
     }
 
     public TriggerReplyOperation() {
+    }
+
+    public RegisteredClientDescriptor getClient() {
+        return client;
+    }
+
+    public void setClient(RegisteredClientDescriptor client) {
+        this.client = client;
     }
 
     public Boolean getSuccess() {

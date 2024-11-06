@@ -2,7 +2,7 @@ package com.github.aqiu202.sched.client.job;
 
 import com.github.aqiu202.flex.core.msg.FlexMessage;
 import com.github.aqiu202.flex.core.msg.MessageHandlerContext;
-import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
+import com.github.aqiu202.sched.trans.msg.TriggerOperation;
 import com.github.aqiu202.sched.trans.msg.TriggerReplyOperation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,7 +31,7 @@ public class ServerReplayRunnable implements Runnable {
     @Override
     public void run() {
         FlexMessage responseMessage = this.ctx.getMessage();
-        TriggerOperationResult tor = (TriggerOperationResult) responseMessage.getBody().resolvedContent();
+        TriggerOperation tor = (TriggerOperation) responseMessage.getBody().resolvedContent();
         Future<?> future = this.futureSupplier.get();
         boolean success = false;
         Object result = null;

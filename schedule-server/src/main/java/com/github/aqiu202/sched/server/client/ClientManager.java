@@ -1,9 +1,12 @@
 package com.github.aqiu202.sched.server.client;
 
 import com.github.aqiu202.flex.core.msg.MessageHandlerContext;
+import com.github.aqiu202.flex.util.StringUtils;
 import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 import com.github.aqiu202.sched.server.data.ClientNetworkRelation;
 import com.github.aqiu202.sched.server.data.ClientSessionRelation;
+import com.github.aqiu202.sched.trans.msg.RegisterOperationResult;
+import com.github.aqiu202.sched.trans.msg.RegisteredClientDescriptor;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
 
@@ -37,23 +40,24 @@ public class ClientManager {
         this.clientJobStore = clientJobStore;
     }
 
-    public void registerClient(MessageHandlerContext ctx, ClientDescriptor client) {
+    public RegisteredClientDescriptor registerClient(MessageHandlerContext ctx, ClientDescriptor client) {
         Channel channel = ctx.getCtx().channel();
-        String clientName = client.getName();
-        this.clientNetworkRelation.addClient(channel.remoteAddress(), clientName);
-        this.clientSessionRelation.addSession(clientName, channel);
-        RegisteredScheduleJobClient registeredClient = new RegisteredScheduleJobClient(client, channel.remoteAddress());
-        this.getClientStore().addClient(registeredClient);
+        SocketAddress remoteAddress = channel.remoteAddress();
+        RegisteredClientDescriptor registeredClient = this.getClientStore().addClient(client, remoteAddress);
+        String clientId = registeredClient.getId();
+        this.clientNetworkRelation.addClient(remoteAddress, clientId);
+        this.clientSessionRelation.addSession(clientId, channel);
+        return registeredClient;
     }
 
     /**
      * 当客户端反馈Job可用后执行的逻辑
-     * @param clientName 客户端名称
+     * @param clientId 客户端ID
      */
-    public void confirmClient(String clientName) {
-        ClientDescriptor client = this.getClientStore().getClient(clientName);
+    public void confirmClient(String clientId) {
+        RegisteredClientDescriptor client = this.getClientStore().findById(clientId);
         this.getClientJobStore().addClient(client);
-        this.getClientStore().activeClient(clientName);
+        this.getClientStore().activeClient(clientId);
     }
 
     public boolean hasClient(ChannelHandlerContext ctx) {
@@ -65,27 +69,35 @@ public class ClientManager {
     public void removeClient(ChannelHandlerContext ctx) {
         Channel channel = ctx.channel();
         SocketAddress socketAddress = channel.remoteAddress();
-        String clientName = this.clientNetworkRelation.getClientName(socketAddress);
+        String clientId = this.clientNetworkRelation.getClientId(socketAddress);
         this.clientNetworkRelation.removeClient(socketAddress);
-        this.clientSessionRelation.remove(clientName);
-        this.getClientStore().removeClient(clientName);
-        this.getClientJobStore().removeClient(clientName);
+        this.clientSessionRelation.remove(clientId);
+        this.getClientStore().removeClient(clientId);
+        this.getClientJobStore().removeClient(clientId);
     }
 
-    public String getClientName(ChannelHandlerContext ctx) {
-        return this.clientNetworkRelation.getClientName(ctx.channel().remoteAddress());
+    public String getClientId(ChannelHandlerContext ctx) {
+        return this.clientNetworkRelation.getClientId(ctx.channel().remoteAddress());
     }
 
-    public List<ClientDescriptor> findClientsByJobId(String jobId) {
-        return this.getClientJobStore().findClientNamesByJobId(jobId)
+    public RegisteredClientDescriptor getRegisteredClient(ChannelHandlerContext ctx) {
+        String clientId = this.getClientId(ctx);
+        if (StringUtils.isNotBlank(clientId)) {
+            return this.getClientStore().findById(clientId);
+        }
+        return null;
+    }
+
+    public List<RegisteredClientDescriptor> findClientsByJobId(String jobId) {
+        return this.getClientJobStore().findClientIdsByJobId(jobId)
                 .stream()
-                .map(name -> this.getClientStore().getClient(name))
+                .map(id -> this.getClientStore().findById(id))
                 .filter(ClientDescriptor::isAvailable)
                 .collect(Collectors.toList());
     }
 
-    public Channel getClientChannel(String clientName) {
-        return this.clientSessionRelation.getSession(clientName);
+    public Channel getClientChannel(String clientId) {
+        return this.clientSessionRelation.getSession(clientId);
     }
 
 }

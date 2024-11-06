@@ -14,6 +14,7 @@ public class ScheduleTaskRecordEntity extends BaseEntity {
     public ScheduleTaskRecordEntity(TaskRecord tr) {
         this.id = tr.getId();
         this.type = tr.getType();
+        this.clientId = tr.getClientId();
         this.clientAddr = tr.getClientAddr();
         this.clientName = tr.getClientName();
         this.description = tr.getDescription();
@@ -25,6 +26,7 @@ public class ScheduleTaskRecordEntity extends BaseEntity {
     @ManyToOne
     @JoinColumn(name = "TASK_ID")
     private ScheduleTaskEntity task;
+    private String clientId;
     private String clientName;
     private String clientAddr;
     private Integer type;
@@ -39,6 +41,14 @@ public class ScheduleTaskRecordEntity extends BaseEntity {
 
     public void setTask(ScheduleTaskEntity task) {
         this.task = task;
+    }
+
+    public String getClientId() {
+        return clientId;
+    }
+
+    public void setClientId(String clientId) {
+        this.clientId = clientId;
     }
 
     public String getClientName() {
@@ -61,7 +71,7 @@ public class ScheduleTaskRecordEntity extends BaseEntity {
         return type;
     }
 
-    public void setType(int type) {
+    public void setType(Integer type) {
         this.type = type;
     }
 

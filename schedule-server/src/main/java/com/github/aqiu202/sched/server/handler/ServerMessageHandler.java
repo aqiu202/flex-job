@@ -3,14 +3,14 @@ package com.github.aqiu202.sched.server.handler;
 import com.github.aqiu202.flex.core.handler.AnnotationFlexMessageHandler;
 import com.github.aqiu202.flex.core.handler.RpcHandler;
 import com.github.aqiu202.flex.core.msg.MessageHandlerContext;
+import com.github.aqiu202.flex.core.msg.ClientKeepaliveMessage;
 import com.github.aqiu202.flex.util.CollectionUtils;
 import com.github.aqiu202.flex.util.JacksonUtils;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.core.task.TaskDescriptor;
 import com.github.aqiu202.sched.server.ScheduleJobServer;
 import com.github.aqiu202.sched.server.client.ClientManager;
-import com.github.aqiu202.sched.server.client.ClientStore;
-import com.github.aqiu202.sched.server.client.RegisteredScheduleJobClient;
+import com.github.aqiu202.sched.trans.msg.RegisteredClientDescriptor;
 import com.github.aqiu202.sched.server.data.RecordType;
 import com.github.aqiu202.sched.server.data.TaskRecord;
 import com.github.aqiu202.sched.server.data.TaskRecordStore;
@@ -40,7 +40,7 @@ public class ServerMessageHandler extends AnnotationFlexMessageHandler {
     }
 
     @RpcHandler(RegisterOperation.class)
-    public void onRegister(MessageHandlerContext ctx, RegisterOperation regOp) {
+    public synchronized void onRegister(MessageHandlerContext ctx, RegisterOperation regOp) {
         log.debug("客户端正在注册：{}", regOp);
         // 先添加job，赋予job唯一标识，再进行后续注册逻辑
         List<JobDescriptor> jobs = regOp.getJobs();
@@ -49,17 +49,18 @@ public class ServerMessageHandler extends AnnotationFlexMessageHandler {
                 this.serverTaskManager.addJob(job);
             }
         }
-        this.clientManager.registerClient(ctx, regOp);
-        ctx.setResult(new RegisterOperationResult(jobs));
+        RegisteredClientDescriptor registeredClient = this.clientManager.registerClient(ctx, regOp);
+        ctx.setResult(new RegisterOperationResult(registeredClient));
     }
 
     @RpcHandler(ConfirmOperation.class)
-    public void onConfirm(ChannelHandlerContext ctx) {
+    public void onConfirm(ChannelHandlerContext ctx, ConfirmOperation confirmOperation) {
         ClientManager cm = this.clientManager;
-        String clientName = cm.getClientName(ctx);
-        log.debug("接收到客户端[{}]的确认", clientName);
-        cm.confirmClient(clientName);
-        ClientDescriptor client = cm.getClientStore().getClient(clientName);
+        RegisteredClientDescriptor registeredClient = confirmOperation.getRegisteredClient();
+        String clientId = cm.getClientId(ctx);
+        log.debug("接收到客户端[{}-{}]的确认", registeredClient.getId(), registeredClient.getName());
+        cm.confirmClient(clientId);
+        ClientDescriptor client = cm.getClientStore().findById(clientId);
         ServerTaskManager gtm = this.serverTaskManager;
         JobManager jm = gtm.getJobManager();
         List<JobDescriptor> jobs = client.getJobs();
@@ -76,9 +77,9 @@ public class ServerMessageHandler extends AnnotationFlexMessageHandler {
     public void onUnRegister(ChannelHandlerContext ctx, UnregisterOperation unregisterOperation) {
         log.debug("客户端[{}]正在注销", unregisterOperation.getClientName());
         this.server.processRemove(ctx);
-        List<TriggerOperationResult> unExecutedTasks = unregisterOperation.getUnExecutedTasks();
+        List<TriggerOperation> unExecutedTasks = unregisterOperation.getUnExecutedTasks();
         if (CollectionUtils.isNotEmpty(unExecutedTasks)) {
-            for (TriggerOperationResult unExecutedTask : unExecutedTasks) {
+            for (TriggerOperation unExecutedTask : unExecutedTasks) {
                 this.serverTaskManager.reScheduleUnExecutedTask(unExecutedTask);
             }
         }
@@ -90,11 +91,18 @@ public class ServerMessageHandler extends AnnotationFlexMessageHandler {
         TaskRecordStore taskRecordStore = this.serverTaskManager.getTaskRecordStore();
         if (taskRecordStore != null) {
             TaskDescriptor td = this.serverTaskManager.getTaskManager().findById(taskId);
+            if (td == null) {
+                return;
+            }
+            String clientId = this.clientManager.getClientId(ctx);
+            RegisteredClientDescriptor client = this.clientManager.getClientStore().findById(clientId);
+            if (client == null) {
+                return;
+            }
             TaskRecord tr = new TaskRecord();
             tr.setType(RecordType.TASK_RESULT.getCode());
-            String clientName = this.clientManager.getClientName(ctx);
-            RegisteredScheduleJobClient client = (RegisteredScheduleJobClient) this.clientManager.getClientStore().getClient(clientName);
-            tr.setClientName(clientName);
+            tr.setClientName(client.getName());
+            tr.setClientId(clientId);
             tr.setClientAddr(client.getAddress());
             tr.setCreatedTime(LocalDateTime.now());
             tr.setTask(td);
@@ -115,15 +123,22 @@ public class ServerMessageHandler extends AnnotationFlexMessageHandler {
 
     @RpcHandler(ClientNotifyOperation.class)
     public void onClientNotify(ClientNotifyOperation notifyOperation) {
-        String clientName = notifyOperation.getClientName();
+        String clientId = notifyOperation.getClientId();
         TaskRecordStore taskRecordStore = this.serverTaskManager.getTaskRecordStore();
         if (taskRecordStore != null) {
             String taskId = notifyOperation.getTaskId();
             TaskDescriptor td = this.serverTaskManager.getTaskManager().findById(taskId);
+            if (td == null) {
+                return;
+            }
+            RegisteredClientDescriptor client = this.clientManager.getClientStore().findById(clientId);
+            if (client == null) {
+                return;
+            }
             TaskRecord tr = new TaskRecord();
             tr.setType(RecordType.CLIENT_LOG.getCode());
-            RegisteredScheduleJobClient client = (RegisteredScheduleJobClient) this.clientManager.getClientStore().getClient(clientName);
-            tr.setClientName(clientName);
+            tr.setClientName(client.getName());
+            tr.setClientId(clientId);
             tr.setClientAddr(client.getAddress());
             tr.setCreatedTime(LocalDateTime.now());
             tr.setTask(td);
@@ -143,18 +158,15 @@ public class ServerMessageHandler extends AnnotationFlexMessageHandler {
         }
     }
 
-    @RpcHandler(KeepaliveOperation.class)
-    public void onKeepalive(KeepaliveOperation keepaliveOperation) {
-        String clientName = keepaliveOperation.getClientName();
-        log.debug("接收到客户端[{}]的心跳", clientName);
-        ClientStore clientStore = this.clientManager.getClientStore();
-        ClientDescriptor client = clientStore.getClient(clientName);
-        if (client instanceof RegisteredScheduleJobClient) {
+    @RpcHandler(value = ClientKeepaliveMessage.class, order = Integer.MIN_VALUE)
+    public void onKeepalive(MessageHandlerContext ctx, ClientKeepaliveMessage keepaliveOperation) {
+        RegisteredClientDescriptor client = this.clientManager.getRegisteredClient(ctx.getCtx());
+        if (client != null) {
             long latency = System.currentTimeMillis() - keepaliveOperation.getTime();
             if (latency < 0) {
                 latency = 0;
             }
-            ((RegisteredScheduleJobClient) client).setLatency(latency);
+            client.setLatency(latency);
         }
     }
 

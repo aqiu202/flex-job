@@ -37,4 +37,9 @@ public abstract class ClientSelectors {
      */
     @Deprecated
     public static final ClientSelector TEST = new TestClientSelector();
+
+    /**
+     * 广播
+     */
+    public static final BroadcastClientSelector BROADCAST = new BroadcastClientSelector();
 }

@@ -9,7 +9,8 @@ import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.trans.msg.ConfirmOperation;
 import com.github.aqiu202.sched.trans.msg.RegisterOperationResult;
-import com.github.aqiu202.sched.trans.msg.TriggerOperationResult;
+import com.github.aqiu202.sched.trans.msg.RegisteredClientDescriptor;
+import com.github.aqiu202.sched.trans.msg.TriggerOperation;
 import com.github.aqiu202.flex.util.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,16 +30,17 @@ public class ClientMessageHandler extends AnnotationFlexMessageHandler {
     @RpcHandler(RegisterOperationResult.class)
     public void onRegister(MessageHandlerContext ctx, RegisterOperationResult msg) {
         log.debug("接收到注册结果：{}", msg);
-        List<JobDescriptor> serverTaskDescriptors = msg.getServerJobDescriptors();
+        RegisteredClientDescriptor registeredClient = msg.getRegisteredClient();
+        List<JobDescriptor> serverTaskDescriptors = registeredClient.getJobs();
         JobStorage jobStorage = this.client.getJobStorage();
         for (JobDescriptor sjd : serverTaskDescriptors) {
             jobStorage.confirmJob(sjd);
         }
-        ctx.setResult(new ConfirmOperation());
+        ctx.setResult(new ConfirmOperation(registeredClient));
     }
 
-    @RpcHandler(TriggerOperationResult.class)
-    public void onTriggerResult(MessageHandlerContext ctx, TriggerOperationResult msg) {
+    @RpcHandler(TriggerOperation.class)
+    public void onTrigger(MessageHandlerContext ctx, TriggerOperation msg) {
         String jobId = msg.getJobId();
         JobStorage jobStorage = this.client.getJobStorage();
         JobTriggerHandler jobTriggerHandler = this.client.getJobTriggerHandler();

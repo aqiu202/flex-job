@@ -1,21 +1,28 @@
 package com.github.aqiu202.sched.server.client;
 
 import com.github.aqiu202.sched.trans.client.ClientDescriptor;
+import com.github.aqiu202.sched.trans.msg.RegisteredClientDescriptor;
 
+import java.net.SocketAddress;
 import java.util.List;
 
 public interface ClientStore {
 
-    void addClient(ClientDescriptor client);
+    RegisteredClientDescriptor addClient(ClientDescriptor client, SocketAddress remoteAddress);
 
-    default void activeClient(String name) {
-        this.getClient(name).setAvailable(true);
+    default void activeClient(String clientId) {
+        RegisteredClientDescriptor client = this.findById(clientId);
+        if (client != null) {
+            client.setAvailable(true);
+        }
     }
 
-    ClientDescriptor getClient(String name);
+    List<RegisteredClientDescriptor> findByName(String name);
 
-    List<ClientDescriptor> getAll();
+    RegisteredClientDescriptor findById(String clientId);
 
-    void removeClient(String clientName);
+    List<RegisteredClientDescriptor> getAll();
+
+    void removeClient(String clientId);
 
 }

@@ -41,19 +41,19 @@ public class TaskController {
 
     @GET
     @Path("tasks")
-    public TableResult<TaskDescriptor> tasks(
-            @QueryParam("offset") @DefaultValue("1") int page,
-            @QueryParam("size") @DefaultValue("10") int size, Map<String, String> params) {
-        return TableResult.of(
-                this.taskManager.paging(page, size, params));
+    public JsonResult tasks(
+            @QueryParam("offset") @DefaultValue("0") int offset,
+            @QueryParam("limit") @DefaultValue("10") int limit, Map<String, String> params) {
+        return JsonResult.ok(
+                        this.taskManager.paging(offset / limit + 1, limit, params))
+                .put("supportQuery", taskRecordStore.supportQuery());
     }
 
     @POST
     @Path("tasks/trigger/{taskId}")
     public JsonResult triggerTask(@PathParam("taskId") String taskId, @BeanParam Map<String, Object> parameters) {
         triggerExecutor.submit(() -> this.serverTaskManager.triggerById(taskId, new TaskParameters(parameters)));
-        TaskRecord taskRecord = this.buildTaskRecord(taskId, RecordType.TASK_TRIGGER.getCode(), null);
-        this.taskRecordStore.add(taskRecord);
+        this.taskRecordStore.add(this.buildTaskRecord(taskId, RecordType.TASK_TRIGGER, null));
         this.sseSessionContext.sendMessage(taskId, String.format("%s: 任务[%s]被手动触发", DateTimeUtils.nowString(), taskId));
         return JsonResult.ok();
     }
@@ -77,7 +77,7 @@ public class TaskController {
     @Path("tasks/pause/{taskId}")
     public JsonResult pauseTask(@PathParam("taskId") String taskId) {
         boolean result = this.serverTaskManager.pauseById(taskId);
-        TaskRecord taskRecord = this.buildTaskRecord(taskId, RecordType.TASK_PAUSE.getCode(), String.valueOf(result));
+        TaskRecord taskRecord = this.buildTaskRecord(taskId, RecordType.TASK_PAUSE, String.valueOf(result));
         this.taskRecordStore.add(taskRecord);
         this.sseSessionContext.sendMessage(taskId, String.format("%s: 任务[%s]暂停", DateTimeUtils.nowString(), taskId));
         return JsonResult.judge(result);
@@ -87,7 +87,7 @@ public class TaskController {
     @Path("tasks/resume/{taskId}")
     public JsonResult resumeTask(@PathParam("taskId") String taskId) {
         boolean result = this.serverTaskManager.resumeById(taskId);
-        TaskRecord taskRecord = this.buildTaskRecord(taskId, RecordType.TASK_RESUME.getCode(), String.valueOf(result));
+        TaskRecord taskRecord = this.buildTaskRecord(taskId, RecordType.TASK_RESUME, String.valueOf(result));
         this.taskRecordStore.add(taskRecord);
         this.sseSessionContext.sendMessage(taskId, String.format("%s: 任务[%s]恢复", DateTimeUtils.nowString(), taskId));
         return JsonResult.judge(result);
@@ -119,7 +119,7 @@ public class TaskController {
             taskParam = JacksonUtils.toObject(param, Map.class);
         }
         this.serverTaskManager.modifyTask(td, modifyTask.getTrigger(), taskParam);
-        TaskRecord taskRecord = this.buildTaskRecord(taskId, RecordType.TASK_MODIFY.getCode(), null);
+        TaskRecord taskRecord = new TaskRecord(td, RecordType.TASK_MODIFY);
         this.taskRecordStore.add(taskRecord);
         this.sseSessionContext.sendMessage(taskId, String.format("%s: 任务[%s]更新", DateTimeUtils.nowString(), taskId));
         return JsonResult.ok();
@@ -149,14 +149,12 @@ public class TaskController {
         return JsonResult.ok(paging);
     }
 
-    protected TaskRecord buildTaskRecord(String taskId, int type, String result) {
-        TaskDescriptor task = this.serverTaskManager.findTaskById(taskId);
-        TaskRecord tr = new TaskRecord();
-        tr.setType(type);
-        tr.setTask(task);
-        tr.setCreatedTime(LocalDateTime.now());
-        tr.setResult(result);
-        return tr;
+    protected TaskDescriptor findTaskById(String taskId) {
+        return this.serverTaskManager.findTaskById(taskId);
+    }
+    protected TaskRecord buildTaskRecord(String taskId, RecordType type, String result) {
+        TaskDescriptor task = this.findTaskById(taskId);
+        return new TaskRecord(task, type, result);
     }
 
 }

@@ -8,7 +8,7 @@ import java.util.List;
 public class UnregisterOperation implements MessageContent {
 
     private String clientName;
-    private List<TriggerOperationResult> unExecutedTasks;
+    private List<TriggerOperation> unExecutedTasks;
 
     public String getClientName() {
         return clientName;
@@ -19,11 +19,11 @@ public class UnregisterOperation implements MessageContent {
         return this;
     }
 
-    public List<TriggerOperationResult> getUnExecutedTasks() {
+    public List<TriggerOperation> getUnExecutedTasks() {
         return unExecutedTasks;
     }
 
-    public void setUnExecutedTasks(List<TriggerOperationResult> unExecutedTasks) {
+    public void setUnExecutedTasks(List<TriggerOperation> unExecutedTasks) {
         this.unExecutedTasks = unExecutedTasks;
     }
 

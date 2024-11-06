@@ -1,6 +1,8 @@
 package com.github.aqiu202.sched.server;
 
+import com.github.aqiu202.flex.core.handler.FlexMessageHandler;
 import com.github.aqiu202.flex.server.SimpleFlexServer;
+import com.github.aqiu202.flex.server.ioc.BeanWrapper;
 import com.github.aqiu202.flex.server.ioc.InjectContext;
 import com.github.aqiu202.flex.server.prop.FlexServerConfiguration;
 import com.github.aqiu202.flex.server.rest.FlexWebApplication;
@@ -16,6 +18,7 @@ import com.github.aqiu202.sched.server.manage.ServerTaskManager;
 import com.github.aqiu202.sched.server.schedule.ServerSchedulerFactory;
 import com.github.aqiu202.sched.server.task.TaskManager;
 import com.github.aqiu202.sched.trans.client.ClientDescriptor;
+import com.github.aqiu202.sched.trans.msg.RegisteredClientDescriptor;
 import io.netty.channel.ChannelHandlerContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +36,7 @@ public class ScheduleJobServer extends SimpleFlexServer {
     private final ScheduleServerConfiguration serverConfiguration;
 
     private final ServerTaskManager serverTaskManager = new ServerTaskManager();
+    private InjectContext injectContext;
 
     public ScheduleJobServer(ScheduleServerConfiguration configuration) {
         super(configuration);
@@ -67,6 +71,9 @@ public class ScheduleJobServer extends SimpleFlexServer {
     }
 
     protected InjectContext buildInjectContext() {
+        if (this.injectContext != null) {
+            return this.injectContext;
+        }
         InjectContext context = super.buildInjectContext();
         context.registerSingle(this.serverTaskManager);
         TaskRecordStore taskRecordStore = this.serverTaskManager.getTaskRecordStore();
@@ -83,6 +90,7 @@ public class ScheduleJobServer extends SimpleFlexServer {
         TaskManager taskManager = this.serverTaskManager.getTaskManager();
         context.registerSingle(taskManager);
         context.registerSingle(taskManager.getTaskStore());
+        this.injectContext = context;
         return context;
     }
 
@@ -99,16 +107,19 @@ public class ScheduleJobServer extends SimpleFlexServer {
 
     @Override
     public void initializeAfterStarted() {
-        this.addMessageHandler(new ServerMessageHandler(this));
-        this.addMessageHandler(new SseSessionMessageHandler(this.findSseSessionContext()));
+        InjectContext context = this.buildInjectContext();
+        BeanWrapper<ServerMessageHandler> serverMessageHandler = context.initialize(ServerMessageHandler.class);
+        this.addMessageHandler(serverMessageHandler.getBean());
+        BeanWrapper<SseSessionMessageHandler> sseMessageHandler = context.initialize(SseSessionMessageHandler.class);
+        this.addMessageHandler(sseMessageHandler.getBean());
     }
 
     @Override
     public void processRemove(ChannelHandlerContext ctx) {
         ClientManager clientManager = this.serverTaskManager.getClientManager();
         if (clientManager.hasClient(ctx)) {
-            String clientName = clientManager.getClientName(ctx);
-            ClientDescriptor client = clientManager.getClientStore().getClient(clientName);
+            String clientId = clientManager.getClientId(ctx);
+            RegisteredClientDescriptor client = clientManager.getClientStore().findById(clientId);
             for (JobDescriptor jobDescriptor : client.getJobs()) {
                 this.serverTaskManager.subtractJob(jobDescriptor);
             }

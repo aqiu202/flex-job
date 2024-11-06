@@ -21,50 +21,29 @@ function Table(option = {}) {
         return result
     }
 
-    let id
-    if (typeof option === "string") {
-        id = option
-    } else {
-        const options = Object.assign({}, DEFAULT_OPTIONS, option)
-        id = options.id
-    }
-    const idSelector = '#' + id
-    let container = document.getElementById(id)
-    if (container == null) {
-        container = document.createElement('div')
-        container.setAttribute('id', id)
-        document.body.appendChild(container)
-    }
-    container.style.overflowX = 'hidden'
-    const tableSuffix = '_table'
-    const tableSelector = idSelector + tableSuffix
-    const tableId = id + tableSuffix
-    const searchFormId = id + '_s_form'
-    let tableElement = document.querySelector(tableSelector)
-    if (tableElement == null) {
-        tableElement = document.createElement('table')
-        tableElement.id = tableId
-        tableElement.className = 'layui-hide'
-        container.appendChild(tableElement)
-    }
-    let $table, table, form, select
-    let queryObject = {}
-    const http = NoahAjax.create()
-    http.addResponseInterceptor((res) => {
-        return res.data
-    })
-
     const plugins = [
         {
             name: 'text-align',
             decorate: function (options) {
                 const {
                     columns,
-                    align = 'center'
+                    align = 'center',
+                    valign = 'middle',
+                    halign = 'center',
+                    falign = 'center'
                 } = options
                 for (let column of columns) {
                     if (!column.align) {
                         column.align = align
+                    }
+                    if (!column.valign) {
+                        column.valign = valign
+                    }
+                    if (!column.halign) {
+                        column.halign = halign
+                    }
+                    if (!column.falign) {
+                        column.falign = falign
                     }
                 }
             }
@@ -74,39 +53,106 @@ function Table(option = {}) {
             decorate: function (options) {
                 const {columns} = options
                 for (let column of columns) {
-                    if (column.checkbox === true || (['radio', 'checkbox'].indexOf(column.type) > -1)) {
+                    if (column.checkbox === true) {
                         continue
                     }
-                    const {field, render} = column
-                    let templet
-                    if (typeof render === 'function') {
-                        templet = function (row) {
-                            return render(handleValue(row, field), row, row.LAY_INDEX)
+                    const {field, formatter} = column
+                    if (typeof formatter === 'function') {
+                        column.formatter = function (val, row, index) {
+                            return formatter(handleValue(row, field), row, index)
                         }
-                    } else if (typeof render === 'string') {
-                        templet = render
                     } else {
-                        templet = function (row) {
-                            const handledValue = field ? handleValue(row, field) : undefined
+                        column.formatter = function (val, row, index) {
+                            const handledValue = handleValue(row, field);
                             return handledValue == null ? '-' : handledValue
                         }
                     }
-                    column.templet = templet
+                }
+            }
+        },
+        {
+            name: 'context-path-handle',
+            decorate: function (options) {
+                const {url} = options
+                let pathname = location.pathname;
+                let i = pathname.lastIndexOf('/')
+                if (i > 0) {
+                    options.url = pathname.substring(0, i) + url
+                }
+            }
+        },
+        {
+            name: "cell-title",
+            decorate: function (options) {
+                const {columns} = options
+                for (let column of columns) {
+                    if (column.checkbox === true) {
+                        continue
+                    }
+                    if (!column.titleTooltip) {
+                        column.titleTooltip = column.title
+                    }
+                    const {formatter, field, fullShow} = column
+                    if (formatter && typeof formatter === 'function') {
+                        if (fullShow === true) {
+                            column.formatter = function (val, row, index) {
+                                let render = formatter(val, row, index)
+                                return `<div style="white-space: normal">${render}</div>`
+                            }
+                        }
+                        // 操作列不做处理
+                        if ('handle' === field) {
+                            continue;
+                        }
+                        column.formatter = function (val, row, index) {
+                            let render = formatter(val, row, index)
+                            if (typeof render === 'string') {
+                                let title
+                                if (render.charAt(0) === "<") {
+                                    title = $(render).text()
+                                    if (!title) {
+                                        return render
+                                    }
+                                } else {
+                                    title = render
+                                }
+                                return `<span class="tooltip-item" data-toggle="tooltip" data-placement="bottom" title='${title}'>${render}</span>`
+                            }
+                            return render
+                        }
+                    } else {
+                        column.formatter = function (val, row, index) {
+                            if (val != null) {
+                                return `<span class="tooltip-item" data-toggle="tooltip" data-placement="bottom" title="${val}">${val}</span>`
+                            } else {
+                                return '-'
+                            }
+                        }
+                    }
                 }
             }
         },
         {
             name: "search",
             decorate: function (options) {
-                let that = this
                 const {searchable = true, showSearchBtn = true, columns = []} = options
                 if (searchable === true) {
                     Object.assign(this, {
                         getSearchParam: function () {
-                            return form.val(searchFormId)
+                            let inputs = $(this.container).find('.form-input')
+                            const result = {}
+                            for (let input of inputs) {
+                                const key = input.getAttribute('name')
+                                let value = input.value
+                                if ($(input).data('fuzzy') === true && value) {
+                                    value = '%' + value + '%'
+                                }
+                                result[key] = value
+                            }
+                            return result
                         },
                         resetSearchParam: function () {
-                            form.val(searchFormId, {})
+                            $(this.container).find('.form-input').val('').trigger('change')
                         },
                         search() {
                             this.query(this.getSearchParam())
@@ -119,305 +165,367 @@ function Table(option = {}) {
                         }
                         destroy.call(this)
                     }
+                    let that = this
+                    const selectConfigs = []
                     this.searchContainer = document.createElement('div')
                     this.searchContainer.className = 'search-block'
                     const formElement = document.createElement('form')
-                    formElement.className = 'layui-form layui-row layui-col-space16'
-                    formElement.setAttribute('lay-filter', searchFormId)
+                    formElement.className = 'form-inline'
+                    formElement.setAttribute('role', 'form')
                     const searchColumns = columns.filter(item => item.field && item.searchable)
                     if (searchColumns.length > 0) {
-                        const selectConfigs = []
+                        let row
                         for (let i = 0; i < searchColumns.length; i++) {
+                            if (i % 3 === 0) {
+                                row = document.createElement('div')
+                                row.className = 'row'
+                                formElement.appendChild(row)
+                            }
                             let searchColumn = searchColumns[i]
-                            const itemContainer = document.createElement('div')
-                            itemContainer.className = 'layui-col-md4'
                             const rowItem = document.createElement('div')
-                            rowItem.className = 'layui-form-item layui-input-wrap'
-                            rowItem.style.marginBottom = '0px'
-                            const searchable = searchColumn.searchable
+                            rowItem.className = 'form-group form-item col-md-4'
                             const field = searchColumn.field
-                            const searchKey = searchable.key || field
-                            const identify = "__" + searchKey
+                            const identify = "__" + field
                             const labelElement = document.createElement('label')
-                            labelElement.className = 'layui-form-label'
-                            labelElement.style.width = '100px'
+                            labelElement.className = 'form-label'
+                            labelElement.setAttribute("for", identify)
                             labelElement.innerText = searchColumn.title
-                            let inputContainer = document.createElement('div')
-                            inputContainer.className = 'layui-input-block'
+                            const searchable = searchColumn.searchable
                             let inputElement
                             if (searchable === true || searchable.type === 'input' || searchable.type == null) {
                                 inputElement = document.createElement('input')
-                                inputElement.className = 'layui-input'
-                            } else if (searchable.type === 'select') {
-                                if (typeof searchable.remote === 'object') {
-                                    inputElement = document.createElement('div')
-                                    inputElement.id = identify
-                                    selectConfigs.push({
-                                        elem: '#' + identify,
-                                        name: searchKey,
-                                        ...searchable.remote
-                                    })
-                                } else {
-                                    inputElement = document.createElement('select')
-                                    inputElement.setAttribute('lay-filter', identify)
-                                    inputElement.setAttribute('lay-search', '')
-                                    inputElement.setAttribute('name', searchKey)
-                                    let data = searchable.options || []
-                                    data.unshift({value: '', text: '请选择' + searchColumn.title})
-                                    for (let d of data) {
-                                        let op = document.createElement('option')
-                                        op.value = d.value
-                                        op.innerText = d.text
-                                        inputElement.appendChild(op)
-                                    }
+                                if (searchable.fuzzy === true) {
+                                    $(inputElement).data('fuzzy', true)
                                 }
-                            } else if (searchable.type === 'date') {
+                            } else if (searchable.type === 'select') {
+                                inputElement = document.createElement('select')
+                                let placeholder = '请选择' + searchColumn.title
+                                const config = {placeholder, allowClear: true}
+                                if (searchable.ajax) {
+                                    const {
+                                        url,
+                                        type = 'GET',
+                                        searchKey = 'searchKey',
+                                        processResults
+                                    } = searchable.ajax
+                                    Object.assign(config, {
+                                        language: "zh-CN",
+                                        ajax: {
+                                            type,
+                                            url,
+                                            data: function (params) {
+                                                return {
+                                                    [searchKey]: params.term
+                                                }
+                                            },
+                                            processResults: function (data) {
+                                                if (typeof processResults === 'function') {
+                                                    let results = processResults(data)
+                                                    if (results) {
+                                                        return {results}
+                                                    }
+                                                }
+                                                return {results: data}
+                                            }
+                                        }
+                                    })
+                                } else if (searchable.options) {
+                                    let data = searchable.options || []
+                                    data.unshift({id: '', text: ''})
+                                    Object.assign(config, {
+                                        data: searchable.options || []
+                                    })
+                                    // let optionElement = document.createElement("option")
+                                    // optionElement.style.display = 'none'
+                                    // inputElement.appendChild(optionElement)
+                                }
+                                selectConfigs.push({selector: identify, config})
+                            } else if(searchable.type === 'date') {
                                 inputElement = document.createElement('input')
                                 inputElement.type = 'date'
                                 inputElement.placeholder = '请选择' + searchColumn.title
                             }
+                            inputElement.className = 'form-control form-input'
                             inputElement.setAttribute('id', identify)
-                            inputContainer.appendChild(inputElement)
+                            inputElement.setAttribute('name', searchColumn.field)
                             rowItem.appendChild(labelElement)
-                            rowItem.appendChild(inputContainer)
-                            itemContainer.appendChild(rowItem)
-                            formElement.appendChild(itemContainer)
+                            rowItem.appendChild(inputElement)
+                            row.appendChild(rowItem)
                         }
 
                         if (showSearchBtn) {
-                            const queryContainer = document.createElement('div')
                             const queryItem = document.createElement('div')
-                            let className = 'layui-col-md4'
+                            let className = 'form-group form-item col-md-4'
                             let offset = 0
                             const length = searchColumns.length
                             const mode = length % 3
                             if (mode === 1) {
                                 offset = 4
                             } else if (mode === 0) {
+                                row = document.createElement('div')
+                                row.className = 'row'
+                                formElement.appendChild(row)
                                 offset = 8
                             }
                             if (offset > 0) {
-                                className += ' layui-col-md-offset' + offset
+                                className += ' col-md-offset-' + offset
                             }
-                            queryContainer.className = className
-                            queryItem.className = 'layui-form-item'
+                            queryItem.className = className
                             queryItem.style.textAlign = 'center'
-                            queryItem.style.marginBottom = '0px'
                             const queryBtn = document.createElement('button')
-                            queryBtn.className = 'layui-btn layui-btn-normal layui-btn-sm'
-                            queryBtn.setAttribute('lay-filter', tableId)
-                            queryBtn.setAttribute('lay-submit', '')
-                            queryBtn.setAttribute('type', 'submit')
-                            form.on(`submit(${tableId})`, function (data) {
+                            queryBtn.className = 'btn-primary btn'
+                            queryBtn.onclick = function (e) {
                                 that.search()
-                                return false
-                            })
+                                e.preventDefault()
+                            }
                             queryBtn.innerText = '查询'
                             const resetBtn = document.createElement('button')
-                            resetBtn.className = 'layui-btn layui-btn-normal layui-bg-red layui-btn-sm'
+                            resetBtn.className = 'btn-danger btn'
+                            resetBtn.onclick = function (e) {
+                                that.resetSearchParam()
+                                e.preventDefault()
+                            }
                             resetBtn.innerText = '重置'
                             resetBtn.style.marginLeft = '8px'
-                            resetBtn.setAttribute('type', 'reset')
                             queryItem.appendChild(queryBtn)
                             queryItem.appendChild(resetBtn)
-                            queryContainer.appendChild(queryItem)
-                            formElement.appendChild(queryContainer)
+                            row.appendChild(queryItem)
                         }
+
                         this.searchContainer.appendChild(formElement)
-                        container.insertBefore(this.searchContainer, this.element)
-                        if (selectConfigs.length > 0) {
-                            for (let selectConfig of selectConfigs) {
-                                const {
-                                    elem,
-                                    method = 'GET',
-                                    url,
-                                    intValue = '',
-                                    name,
-                                    searchKey = 'searchKey',
-                                    remote = true,
-                                    parseData = function (res) {
-                                        return res.data
-                                    },
-                                    valueKey = 'value',
-                                    nameKey = 'name',
-                                    where = {},
-                                } = selectConfig
-                                select.render({
-                                    elem,
-                                    url,
-                                    where,
-                                    name,
-                                    intValue,
-                                    searchKey,
-                                    valueKey,
-                                    nameKey,
-                                    remote,
-                                    parseData
-                                })
-                            }
+                        container.insertBefore(this.searchContainer, this.toolbar)
+
+                        for (let {selector, config} of selectConfigs) {
+                            $('#' + selector).select2(config)
                         }
                     }
                 }
             }
         },
         {
-            name: 'toolbar-buttons',
-            decorate: function (config) {
-                // 已设置toolbar的不处理
-                if (!config.toolbar) {
-                    let that = this
-                    const toolbarSuffix = '_toolbar'
-                    const toolbarSelector = idSelector + toolbarSuffix
-                    let toolbarElem = document.createElement('script')
-                    toolbarElem.type = 'text/html'
-                    toolbarElem.id = id + toolbarSuffix
-                    document.body.appendChild(toolbarElem)
-                    const buttons = config.buttons
-                    if (buttons && buttons.length > 0) {
-                        const btnContainer = document.createElement('div')
-                        btnContainer.className = 'layui-btn-container'
-                        let index = 0
-                        const eventStore = {}
-                        for (let button of buttons) {
-                            const btn = document.createElement('button');
-                            btn.classList.add('layui-btn')
-                            const type = button.type
-                            if (type != null) {
-                                btn.classList.add('layui-btn-' + type)
-                            }
-                            const size = button.size
-                            if (size != null) {
-                                btn.classList.add('layui-btn-' + size)
-                            }
-                            btn.innerText = button.text
-                            const eventName = 'toolbar_e_' + index++
-                            btn.setAttribute('lay-event', eventName)
-                            if (typeof button.onclick === 'function') {
-                                eventStore[eventName] = button.onclick
-                            }
-                            btnContainer.appendChild(btn)
+            name: 'default-column-width',
+            decorate: function (options) {
+                const {columns, defaultColumnWidth} = options
+                if (defaultColumnWidth != null) {
+                    for (let column of columns) {
+                        if (!column.width) {
+                            column.width = defaultColumnWidth
                         }
-                        table.on(`toolbar(${tableId})`, function (target) {
-                            const event = target.event
-                            const eventFunction = eventStore[event]
-                            if (typeof eventFunction === 'function') {
-                                eventFunction.call(that)
-                            }
-                        })
-                        toolbarElem.appendChild(btnContainer)
                     }
-                    config.toolbar = toolbarSelector
                 }
             }
         }
     ]
 
+    const tableClass = 'sched-table'
+    const _table = '.table'
+    let id
+    if (typeof option === "string") {
+        id = option
+    } else {
+        const options = Object.assign({}, DEFAULT_OPTIONS, option)
+        id = options.id
+    }
+    if (typeof $ === 'undefined') {
+        throw new Error("Table组件需要依赖JQuery")
+    }
+    const idSelector = '#' + id
+    let container = document.getElementById(id)
+    if (container == null) {
+        container = document.createElement('div')
+        container.setAttribute('id', id)
+        document.body.appendChild(container)
+    }
+    container.classList.add(tableClass)
+    const tableSelector = idSelector + '>' + _table
+    let table = document.querySelector(tableSelector)
+    if (table == null) {
+        table = document.createElement('table')
+        table.className = _table
+        table.style.tableLayout = 'fixed'
+        container.appendChild(table)
+    }
+    let $table = $(table)
+    let that = this
+    let pageSize = 10
+    let queryObject = {}
     Object.assign(this, {
         container,
-        element: tableElement,
+        element: table,
+        $table,
         registerPlugin(plugin) {
             plugins.push(plugin)
         },
-        render: function (config) {
-            if (!layui) {
-                console.error('layui未加载')
-                return
+        initialize: function (config) {
+            const _toolbar = '.toolbar'
+            const toolbarSelector = idSelector + ' > ' + _toolbar
+            let toolbar = document.querySelector(toolbarSelector)
+            if (toolbar == null) {
+                toolbar = document.createElement('div')
+                toolbar.className = 'toolbar'
+                container.insertBefore(toolbar, this.element)
             }
-            let that = this
-            // 检查是否已经扩展过模块，避免重复扩展
-            if (!layui.selectInput) {
-                // 扩展模块
-                layui.extend({
-                    selectInput: '/components/layui/exts/selectInput/selectInput'
+            this.toolbar = toolbar
+            for (let plugin of plugins) {
+                if (plugin && typeof plugin.decorate === 'function') {
+                    plugin.decorate.call(this, config)
+                }
+            }
+            const {
+                data,
+                columns = [],
+                buttons,
+                url,
+                method = 'GET',
+                contentType = 'application/json',
+                showRefresh = true,
+                showToggle = true,
+                showFullscreen = true,
+                onQueryParams,
+                onRefresh,
+                responseHandler,
+                onLoadSuccess,
+                onPostBody,
+                resizable = true,
+                uniqueId = 'id',
+                pagination = true,
+                pageList = [5, 10, 20, 50, 100],
+                formatNoMatches
+            } = config
+
+            if (buttons && buttons.length > 0) {
+                for (let button of buttons) {
+                    const btn = document.createElement('button');
+                    btn.classList.add('btn', 'btn-' + button.type)
+                    btn.style.marginRight = '5px'
+                    btn.innerText = button.text
+                    btn.onclick = function () {
+                        if (typeof button.onclick === 'function') {
+                            button.onclick(that)
+                        }
+                    }
+                    toolbar.appendChild(btn)
+                }
+            }
+            let queryParam = {limit: pageSize, offset: 0}
+            let baseConfig = {
+                uniqueId,
+                // resizable,
+                toolbar: toolbarSelector,              //工具按钮用哪个容器
+                striped: true,
+                smartDisplay: false,
+                showRefresh,
+                showToggle,
+                showFullscreen,
+                pagination: true,
+                columns,
+                queryParams: function (params) {
+                    let result;
+                    if (typeof onQueryParams === 'function') {
+                        result = onQueryParams(params)
+                    } else {
+                        result = params
+                    }
+                    Object.assign(result, queryObject, params)
+                    return result
+                },
+                responseHandler: function (res) {
+                    if (typeof responseHandler === 'function') {
+                        return responseHandler(res)
+                    } else {
+                        console.log('response', res)
+                        if (res.success === true) {
+                            return res.data
+                        }
+                        return {
+                            rows: [],
+                            total: 0
+                        }
+                    }
+                },
+                onRefresh(params) {
+                    if (typeof onRefresh === 'function') {
+                        onRefresh(params)
+                    } else {
+                        console.log('refresh-params', params)
+                    }
+                },
+                onLoadSuccess(data) {
+                    if (typeof onLoadSuccess === 'function') {
+                        return onLoadSuccess(data)
+                    }
+                },
+                onPostBody() {
+                    $("[data-toggle='tooltip']").tooltip()
+                    if (typeof onPostBody === 'function') {
+                        return onPostBody()
+                    }
+                }
+            }
+            if (typeof formatNoMatches === 'function') {
+                baseConfig.formatNoMatches = formatNoMatches
+            }
+            if (data != null) {
+                Object.assign(baseConfig, {
+                    data,
+                    pagination,
+                    sidePagination: "client"
+                })
+            } else {
+                Object.assign(baseConfig, {
+                    url,                      //请求后台的URL（*）
+                    method,                      //请求方式（*）
+                    pagination,
+                    contentType,
+                    sidePagination: "server",           //分页方式：client客户端分页，server服务端分页（*）
+                    pageNumber: 1,                      //初始化加载第一页，默认第一页,并记录
+                    pageSize,                     //每页的记录行数（*）
+                    pageList,
+                    clickToSelect: true,
+                    // showColumns: true,
                 })
             }
-            layui.use(function () {
-                table = layui.table
-                form = layui.form
-                select = layui.selectInput
-                for (let plugin of plugins) {
-                    if (plugin && typeof plugin.decorate === 'function') {
-                        plugin.decorate.call(that, config)
-                    }
-                }
-                const {
-                    height = 'full-0',
-                    toolbar,
-                    defaultToolbar = ['filter', 'exports'],
-                    data,
-                    columns = [],
-                    url,
-                    method = 'GET',
-                    contentType = 'application/x-www-form-urlencoded',
-                    pageSize = 10,
-                    pagination = true,
-                    pageSizeList = [5, 10, 20, 50, 100],
-                    rowEvents = {},
-                    checkbox = false
-                } = config
-                if (checkbox === true) {
-                    if (!columns.some(item => item.checkbox === true)) {
-                        columns.unshift({
-                            checkbox: true
-                        })
-                    }
-                }
-                let baseConfig = {
-                    height,
-                    toolbar,
-                    elem: tableSelector,
-                    defaultToolbar,
-                    method,
-                    url,
-                    contentType,
-                    page: pagination,
-                    limit: pageSize,
-                    limits: pageSizeList,
-                    data,
-                    text: {
-                        none: '暂无数据'
-                    },
-                    cols: [columns],//工具按钮用哪个容器
-                    even: false
-                }
-                if (rowEvents) {
-                    table.on(`tool(${tableId})`, function (target) {
-                        const event = target.event
-                        const eventFunction = rowEvents[event]
-                        if (typeof eventFunction === 'function') {
-                            const data = target.data
-                            eventFunction.call(that, target, data, target.index)
-                        }
-                    })
-                }
-                $table = table.render(Object.assign(baseConfig, {
-                    where: queryObject,
-                    request: {
-                        pageName: 'page',
-                        limitName: 'size'
-                    },
-                    response: {
-                        statusName: 'code',
-                        statusCode: 0,
-                        msgName: 'msg',
-                        countName: 'total',
-                        dataName: 'data'
-                    }
-                }))
-                form.render()
-            })
+            $table.bootstrapTable(baseConfig)
+            if (resizable === true) {
+                $table.colResizable({
+                    liveDrag: true,//拖动列时更新表布局
+                    gripInnerhtml: "<div class='grip'></div>",
+                    draggingClass: "dragging",
+                    resizeMode: 'fit'
+                    // resizeMode:'overflow'//允许溢出父容器
+                })
+            }
         },
         query(param) {
             queryObject = param
-            $table.reload({
-                where: queryObject
-            })
+            this.refresh()
         },
         getSelections() {
-            return table.checkStatus(tableId)
+            return $table.bootstrapTable('getSelections')
+        },
+        refresh() {
+            $table.bootstrapTable('refresh', {pageNumber: 1, pageSize})
         },
         reload() {
-            $table.reload()
+            $table.bootstrapTable('refresh')
+        },
+        remove(param) {
+            $table.bootstrapTable('remove', param)
+        },
+        append(data) {
+            $table.bootstrapTable('append', data)
+        },
+        prepend(data) {
+            $table.bootstrapTable('prepend', data)
+        },
+        loadData(data) {
+            $table.bootstrapTable('load', data)
+        },
+        destroy() {
+            if (this.element != null) {
+                this.element.removeAttribute("id")
+            }
+            $table.bootstrapTable('destroy')
         }
     })
 }
