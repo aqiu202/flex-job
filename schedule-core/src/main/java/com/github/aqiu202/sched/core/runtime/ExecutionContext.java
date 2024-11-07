@@ -8,6 +8,8 @@ import java.util.Map;
 
 public interface ExecutionContext {
 
+    Partition getPartition();
+
     String getExecutionId();
 
     TaskContext getTaskContext();
@@ -30,4 +32,6 @@ public interface ExecutionContext {
     default boolean hasParameters() {
         return !this.getParameters().isEmpty();
     }
+
+    ExecutionContext withPartition(Partition partition);
 }

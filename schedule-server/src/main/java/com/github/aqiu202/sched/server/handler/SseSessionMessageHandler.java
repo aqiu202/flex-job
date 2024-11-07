@@ -44,16 +44,13 @@ public class SseSessionMessageHandler extends AnnotationFlexMessageHandler {
             ZonedDateTime actualExecuteTime = msg.getActualExecuteTime();
             RegisteredClientDescriptor registeredClient = this.clientManager.getRegisteredClient(ctx.getCtx());
             this.context.sendMessage(taskId,
-                    String.format("任务[%s]被客户端[%s-%s]调度执行了，计划执行时间：[%s]，实际执行时间：[%s]", taskId,
+                    String.format("任务[%s]被客户端[%s-%s][%s]调度执行了，计划执行时间：[%s]，实际执行时间：[%s]", taskId,
                             registeredClient.getName(),
                             registeredClient.getId(),
+                            msg.getPartition(),
                             executeTime.withZoneSameInstant(ZoneId.systemDefault()).format(TIME_FORMATTER),
                             actualExecuteTime.withZoneSameInstant(ZoneId.systemDefault()).format(TIME_FORMATTER)));
         }
     }
 
-    @Override
-    public int getOrder() {
-        return 100;
-    }
 }

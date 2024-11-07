@@ -17,6 +17,7 @@ public class SimpleExecutionContext implements ExecutionContext {
     private final String executionId;
     private final ZonedDateTime executionTime;
     private TaskParameters mergedParameters;
+    private final Partition partition;
 
     public SimpleExecutionContext(TaskContext taskContext, ZonedDateTime executionTime) {
         this(taskContext, new TaskParameters(), executionTime);
@@ -27,10 +28,20 @@ public class SimpleExecutionContext implements ExecutionContext {
     }
 
     public SimpleExecutionContext(String executionId, TaskContext taskContext, TaskParameters parameters, ZonedDateTime executionTime) {
+        this(executionId, taskContext, parameters, executionTime, Partition.ALL);
+    }
+
+    public SimpleExecutionContext(String executionId, TaskContext taskContext, TaskParameters parameters, ZonedDateTime executionTime, Partition partition) {
         this.executionId = executionId;
         this.taskContext = new ImmutableTaskContext(taskContext);
         this.parameters = parameters;
         this.executionTime = executionTime;
+        this.partition = partition;
+    }
+
+    @Override
+    public Partition getPartition() {
+        return partition;
     }
 
     public String getExecutionId() {
@@ -69,5 +80,11 @@ public class SimpleExecutionContext implements ExecutionContext {
             this.mergedParameters = taskParameters;
         }
         return this.mergedParameters;
+    }
+
+    @Override
+    public ExecutionContext withPartition(Partition partition) {
+        return new SimpleExecutionContext(this.executionId,
+                this.taskContext, this.parameters, this.executionTime, partition);
     }
 }

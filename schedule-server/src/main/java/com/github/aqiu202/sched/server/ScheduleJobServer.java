@@ -11,18 +11,19 @@ import com.github.aqiu202.sched.server.client.ClientManager;
 import com.github.aqiu202.sched.server.config.ScheduleJobServerBuilder;
 import com.github.aqiu202.sched.server.config.ScheduleServerConfiguration;
 import com.github.aqiu202.sched.server.data.TaskRecordStore;
-import com.github.aqiu202.sched.server.handler.ServerMessageHandler;
+import com.github.aqiu202.sched.server.handler.ScheduleServerMessageHandler;
 import com.github.aqiu202.sched.server.handler.SseSessionMessageHandler;
 import com.github.aqiu202.sched.server.job.JobManager;
 import com.github.aqiu202.sched.server.manage.ServerTaskManager;
 import com.github.aqiu202.sched.server.schedule.ServerSchedulerFactory;
 import com.github.aqiu202.sched.server.task.TaskManager;
-import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 import com.github.aqiu202.sched.trans.msg.RegisteredClientDescriptor;
 import io.netty.channel.ChannelHandlerContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class ScheduleJobServer extends SimpleFlexServer {
@@ -108,10 +109,10 @@ public class ScheduleJobServer extends SimpleFlexServer {
     @Override
     public void initializeAfterStarted() {
         InjectContext context = this.buildInjectContext();
-        BeanWrapper<ServerMessageHandler> serverMessageHandler = context.initialize(ServerMessageHandler.class);
-        this.addMessageHandler(serverMessageHandler.getBean());
+        BeanWrapper<ScheduleServerMessageHandler> serverMessageHandler = context.initialize(ScheduleServerMessageHandler.class);
         BeanWrapper<SseSessionMessageHandler> sseMessageHandler = context.initialize(SseSessionMessageHandler.class);
-        this.addMessageHandler(sseMessageHandler.getBean());
+        List<FlexMessageHandler> messages = Arrays.asList(serverMessageHandler.getBean(), sseMessageHandler.getBean());
+        this.addMessageHandler(messages);
     }
 
     @Override

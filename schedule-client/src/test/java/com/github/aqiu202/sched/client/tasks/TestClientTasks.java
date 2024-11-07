@@ -24,7 +24,7 @@ public class TestClientTasks {
      */
     @ScheduledJob(name = "测试任务001", cron = "1 * * * * ?", parameters = "{\"p1\": 135}")
     LocalDateTime test001(ExecutionContext context) {
-        System.out.println(ExecutionContextHolder.get() == context);
+        System.out.printf("partition:[%s]%n", context.getPartition());
         log.info("I am Test001");
         return LocalDateTime.now();
     }

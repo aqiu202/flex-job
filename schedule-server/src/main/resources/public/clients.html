@@ -85,7 +85,7 @@
 <script>
     let $table
     let rows = 10
-    let currentClientAddress = ''
+    let currentClientId = ''
     const http = NoahAjax.create();
     http.addResponseInterceptor((res) => {
         return res.data;
@@ -100,7 +100,7 @@
     }
 
     function showEdit(client = {name: '', clientAddress: '', weight: 0}) {
-        currentClientAddress = client.clientAddress
+        currentClientId = client.id
         $('#clientName').val(client.name)
         $('#clientAddress').val(client.clientAddress)
         $('#weight').val(client.weight)
@@ -108,12 +108,12 @@
     }
 
     function saveClient() {
-        let name = $('#clientName').val()
+        let id = currentClientId
         let clientAddress = $('#clientAddress').val()
         let weight = $('#weight').val()
         let client = {
             clientAddress,
-            name,
+            id,
             weight
         }
         http.post('/apis/clients', client).then(res => {

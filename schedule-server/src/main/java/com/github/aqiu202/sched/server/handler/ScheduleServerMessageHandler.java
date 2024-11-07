@@ -25,15 +25,15 @@ import org.slf4j.LoggerFactory;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class ServerMessageHandler extends AnnotationFlexMessageHandler {
+public class ScheduleServerMessageHandler extends AnnotationFlexMessageHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(ServerMessageHandler.class);
+    private static final Logger log = LoggerFactory.getLogger(ScheduleServerMessageHandler.class);
 
     private final ScheduleJobServer server;
     private final ServerTaskManager serverTaskManager;
     private final ClientManager clientManager;
 
-    public ServerMessageHandler(ScheduleJobServer server) {
+    public ScheduleServerMessageHandler(ScheduleJobServer server) {
         this.server = server;
         this.serverTaskManager = server.getServerTaskManager();
         this.clientManager = this.serverTaskManager.getClientManager();

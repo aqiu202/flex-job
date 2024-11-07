@@ -1,5 +1,6 @@
 package com.github.aqiu202.sched.server.manage;
 
+import com.github.aqiu202.sched.core.runtime.Partition;
 import com.github.aqiu202.sched.core.task.TaskContext;
 import com.github.aqiu202.sched.server.client.ClientChannelSelector;
 import com.github.aqiu202.sched.server.client.ClientChannelWrapper;
@@ -11,7 +12,6 @@ import com.github.aqiu202.sched.server.data.RecordType;
 import com.github.aqiu202.sched.server.data.TaskRecord;
 import com.github.aqiu202.sched.server.data.TaskRecordStore;
 import com.github.aqiu202.sched.trans.msg.TriggerOperation;
-import io.netty.channel.Channel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -57,32 +57,45 @@ public class SimpleTaskCallable implements ServerTaskFunction {
     public Object apply(ExecutionContext executionContext) {
         TaskContext taskContext = this.getTaskContext();
         log.info("开始派发事件：{}", taskContext);
-        TriggerOperation triggerMessage = this.getMessageFactory().createMessage(executionContext,
-                executionContext.getParameters());
+
         List<ClientChannelWrapper> channelWrappers = this.getClientChannelSelector().select(taskContext);
-        for (ClientChannelWrapper channelWrapper : channelWrappers) {
-            if (this.taskRecordStore != null) {
-                RegisteredClientDescriptor client = channelWrapper.getClient();
-                TaskRecord tr = new TaskRecord();
-                // 任务执行记录时间设置为任务的计划执行时间，防止记录时间有误差导致误解
-                LocalDateTime dateTime = triggerMessage.getExecuteTime().toLocalDateTime();
-                tr.setCreatedTime(dateTime);
-                if (client != null) {
-                    tr.setClientName(client.getName());
-                    tr.setClientId(client.getId());
-                    tr.setClientAddr(client.getAddress());
-                }
-                String taskId = taskContext.getTaskId();
-                TaskDescriptor td = new TaskDescriptor();
-                td.setId(taskId);
-                tr.setTask(td);
-                tr.setType(RecordType.TASK_EXECUTION.getCode());
-                this.taskRecordStore.add(tr);
+        int total = channelWrappers.size();
+        if (total == 1) {
+            TriggerOperation triggerMessage = this.getMessageFactory().createMessage(executionContext,
+                    executionContext.getParameters());
+            this.dispatchTriggerMessage(channelWrappers.get(0), triggerMessage);
+        } else if (total > 1) {
+            for (int i = 0; i < total; i++) {
+                ExecutionContext ectx = executionContext.withPartition(new Partition(i + 1, total));
+                TriggerOperation triggerMessage = this.getMessageFactory().createMessage(ectx,
+                        ectx.getParameters());
+                ClientChannelWrapper channelWrapper = channelWrappers.get(i);
+                this.dispatchTriggerMessage(channelWrapper, triggerMessage);
             }
-            Channel channel = channelWrapper.getChannel();
-            channel.writeAndFlush(triggerMessage);
         }
         return null;
+    }
+
+    protected void dispatchTriggerMessage(ClientChannelWrapper channelWrapper, TriggerOperation triggerMessage) {
+        if (this.taskRecordStore != null) {
+            RegisteredClientDescriptor client = channelWrapper.getClient();
+            TaskRecord tr = new TaskRecord();
+            // 任务执行记录时间设置为任务的计划执行时间，防止记录时间有误差导致误解
+            LocalDateTime dateTime = triggerMessage.getExecuteTime().toLocalDateTime();
+            tr.setCreatedTime(dateTime);
+            if (client != null) {
+                tr.setClientName(client.getName());
+                tr.setClientId(client.getId());
+                tr.setClientAddr(client.getAddress());
+            }
+            String taskId = taskContext.getTaskId();
+            TaskDescriptor td = new TaskDescriptor();
+            td.setId(taskId);
+            tr.setTask(td);
+            tr.setType(RecordType.TASK_EXECUTION.getCode());
+            this.taskRecordStore.add(tr);
+        }
+        channelWrapper.getChannel().writeAndFlush(triggerMessage);
     }
 
 }

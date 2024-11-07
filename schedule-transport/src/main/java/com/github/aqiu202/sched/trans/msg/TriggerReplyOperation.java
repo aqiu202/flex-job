@@ -1,12 +1,14 @@
 package com.github.aqiu202.sched.trans.msg;
 
 import com.github.aqiu202.flex.core.msg.MessageContent;
+import com.github.aqiu202.sched.core.runtime.Partition;
 
 import javax.annotation.Nullable;
 import java.time.ZonedDateTime;
 
 public class TriggerReplyOperation implements MessageContent {
 
+    private Partition partition;
     private Boolean success;
     private RegisteredClientDescriptor client;
     private String jobId;
@@ -24,6 +26,7 @@ public class TriggerReplyOperation implements MessageContent {
         this.executeTime = triggerOperation.getExecuteTime();
         this.jobId = triggerOperation.getJobId();
         this.taskId = triggerOperation.getTaskId();
+        this.partition = triggerOperation.getPartition();
     }
 
     public TriggerReplyOperation() {
@@ -35,6 +38,14 @@ public class TriggerReplyOperation implements MessageContent {
 
     public void setClient(RegisteredClientDescriptor client) {
         this.client = client;
+    }
+
+    public Partition getPartition() {
+        return partition;
+    }
+
+    public void setPartition(Partition partition) {
+        this.partition = partition;
     }
 
     public Boolean getSuccess() {
