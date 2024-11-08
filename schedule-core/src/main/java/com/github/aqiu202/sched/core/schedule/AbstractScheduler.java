@@ -21,7 +21,7 @@ public abstract class AbstractScheduler implements ScheduleTaskManager {
 
     private static final Logger log = LoggerFactory.getLogger(AbstractScheduler.class);
 
-    protected final Map<String, ScheduleTask<?>> taskMap = new ConcurrentHashMap<>();
+    protected final Map<String, ScheduleTask<?,?>> taskMap = new ConcurrentHashMap<>();
 
     private final ScheduleTaskFactory scheduleTaskFactory;
 
@@ -48,26 +48,26 @@ public abstract class AbstractScheduler implements ScheduleTaskManager {
     }
 
     @Override
-    public Map<String, ScheduleTask<?>> findAllTask() {
+    public Map<String, ScheduleTask<?,?>> findAllTask() {
         return this.taskMap;
     }
 
     @Nullable
     @Override
-    public ScheduleTask<?> findById(String taskId) {
+    public ScheduleTask<?,?> findById(String taskId) {
         return this.taskMap.get(taskId);
     }
 
     @Override
-    public ScheduleTask<?> schedule(Task<?> task) {
+    public ScheduleTask<?,?> schedule(Task<?,?> task) {
         log.debug("正在安排执行定时任务：{}", task);
         JobKey jobKey = task.getJob().getKey();
         if (jobKey == null) {
             throw new NoKeyException("Job Key不能为空");
         }
-        ScheduleTask<?> scheduleTask;
-        if (task instanceof ScheduleTask<?>) {
-            scheduleTask = ((ScheduleTask<?>) task);
+        ScheduleTask<?,?> scheduleTask;
+        if (task instanceof ScheduleTask<?,?>) {
+            scheduleTask = ((ScheduleTask<?,?>) task);
         } else {
             scheduleTask = this.getScheduleTaskFactory().create(task);
         }
@@ -79,13 +79,13 @@ public abstract class AbstractScheduler implements ScheduleTaskManager {
     }
 
     @Override
-    public ScheduleTask<?> schedule(Job<?> job, Trigger trigger, TaskParameters parameters) {
+    public ScheduleTask<?,?> schedule(Job<?> job, Trigger trigger, TaskParameters parameters) {
         return this.schedule(this.getScheduleTaskFactory().create(job, trigger, parameters));
     }
 
     @Override
     public void shutdown() {
-        for (ScheduleTask<?> task : this.taskMap.values()) {
+        for (ScheduleTask<?,?> task : this.taskMap.values()) {
             task.cancel(true);
         }
         this.taskMap.clear();
@@ -98,7 +98,7 @@ public abstract class AbstractScheduler implements ScheduleTaskManager {
 
     @Override
     public void trigger(String taskId, TaskParameters params) {
-        ScheduleTask<?> task = this.findById(taskId);
+        ScheduleTask<?,?> task = this.findById(taskId);
         if (task != null) {
             task.runOnce(task.buildContext(params));
         }
@@ -106,7 +106,7 @@ public abstract class AbstractScheduler implements ScheduleTaskManager {
 
     @Override
     public void pause(String taskId) {
-        ScheduleTask<?> task = this.findById(taskId);
+        ScheduleTask<?,?> task = this.findById(taskId);
         if (task != null) {
             task.pause();
         }
@@ -114,7 +114,7 @@ public abstract class AbstractScheduler implements ScheduleTaskManager {
 
     @Override
     public void resume(String taskId) {
-        ScheduleTask<?> task = this.findById(taskId);
+        ScheduleTask<?,?> task = this.findById(taskId);
         if (task != null) {
             task.resume();
         }
@@ -127,7 +127,7 @@ public abstract class AbstractScheduler implements ScheduleTaskManager {
 
     @Override
     public void remove(String taskId, boolean force) {
-        ScheduleTask<?> task = this.findById(taskId);
+        ScheduleTask<?,?> task = this.findById(taskId);
         if (task != null) {
             task.cancel(force);
             this.taskMap.remove(taskId);
@@ -136,7 +136,7 @@ public abstract class AbstractScheduler implements ScheduleTaskManager {
 
     @Override
     public void modify(TaskDescriptor td, TriggerDescriptor tgd, Map<String, Object> param) {
-        ScheduleTask<?> task = this.findById(td.getId());
+        ScheduleTask<?,?> task = this.findById(td.getId());
         if (task != null) {
             if (task.isPaused()) {
                 this.modifyTask(task, tgd, param);
@@ -148,7 +148,7 @@ public abstract class AbstractScheduler implements ScheduleTaskManager {
         }
     }
 
-    private void modifyTask(ScheduleTask<?> task, TriggerDescriptor tgd, Map<String, Object> param) {
+    private void modifyTask(ScheduleTask<?,?> task, TriggerDescriptor tgd, Map<String, Object> param) {
         if (tgd != null) {
             Trigger newTrigger = tgd.toTrigger();
             task.resetTrigger(newTrigger);

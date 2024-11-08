@@ -50,16 +50,16 @@ public class TaskScanner {
     private final ClassScanner classScanner;
 
     public void scanAndStart(String packageName, Scheduler scheduler) {
-        List<Task<?>> tasks = this.scan(packageName);
+        List<Task<?,?>> tasks = this.scan(packageName);
         tasks.forEach(scheduler::schedule);
     }
 
-    public List<Task<?>> scan(String packageName) {
+    public List<Task<?,?>> scan(String packageName) {
         Set<Class<?>> classes = this.classScanner.scanClasses(packageName, true);
         return this.annotationScheduledTaskParser.parse(classes);
     }
 
-    public List<ScheduleTask<?>> scanForScheduled(String packageName) {
+    public List<ScheduleTask<?,?>> scanForScheduled(String packageName) {
         Set<Class<?>> classes = this.classScanner.scanClasses(packageName, true);
         return this.annotationScheduledTaskParser.parse(classes).stream().map(this.scheduleTaskFactory::create)
                 .collect(Collectors.toList());

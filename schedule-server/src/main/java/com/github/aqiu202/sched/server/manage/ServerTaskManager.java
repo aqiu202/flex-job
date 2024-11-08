@@ -227,7 +227,7 @@ public class ServerTaskManager {
         ServerScheduler scheduler = this.buildScheduler(jd);
         log.debug("调度引擎添加任务：{}-{}", taskId, td.getTrigger());
         ServerTaskFunction serverTaskCallable = this.createServerTaskCallable(new SimpleTaskContext(td));
-        ScheduleTask<?> task = scheduler.schedule(new ServerJob(jd, serverTaskCallable), tgd.toTrigger(), false);
+        ScheduleTask<?,?> task = scheduler.schedule(new ServerJob(jd, serverTaskCallable), tgd.toTrigger(), false);
         boolean paused = td.isPaused();
         if (paused) {
             log.debug("任务[{}]处于暂停状态，可以在管理页面进行恢复", td);
@@ -277,7 +277,7 @@ public class ServerTaskManager {
         if (jd != null) {
             ServerScheduler scheduler = this.findScheduler(jd);
             if (scheduler != null) {
-                ScheduleTask<?> task = scheduler.findById(tor.getTaskId());
+                ScheduleTask<?,?> task = scheduler.findById(tor.getTaskId());
                 if (task != null) {
                     log.debug("任务[{}]正在重新排程", tor);
                     task.runOnce(tor.toExecutionContext());

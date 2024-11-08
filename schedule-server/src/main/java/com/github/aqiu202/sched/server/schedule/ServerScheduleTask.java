@@ -4,13 +4,13 @@ import com.github.aqiu202.sched.core.task.TaskContext;
 import com.github.aqiu202.sched.core.runtime.ExecutionContext;
 import com.github.aqiu202.sched.core.runtime.SimpleExecutionContext;
 import com.github.aqiu202.sched.core.runtime.TaskParameters;
-import com.github.aqiu202.sched.core.task.ScheduledExecutorScheduleTask;
+import com.github.aqiu202.sched.core.task.PooledScheduleTask;
 import com.github.aqiu202.sched.server.job.ServerJob;
 
 import java.time.ZonedDateTime;
 import java.util.concurrent.ExecutorService;
 
-public class ServerScheduleTask extends ScheduledExecutorScheduleTask<Object> {
+public class ServerScheduleTask extends PooledScheduleTask<Object, ServerJob> {
 
     public ServerScheduleTask(ServerJob job, TaskParameters parameters, ExecutorService executor) {
         super(job, parameters, executor);
@@ -18,11 +18,6 @@ public class ServerScheduleTask extends ScheduledExecutorScheduleTask<Object> {
 
     public ServerScheduleTask(String taskId, ServerJob job, TaskParameters parameters, ExecutorService executor) {
         super(taskId, job, parameters, executor);
-    }
-
-    @Override
-    public ServerJob getJob() {
-        return (ServerJob) super.getJob();
     }
 
     @Override

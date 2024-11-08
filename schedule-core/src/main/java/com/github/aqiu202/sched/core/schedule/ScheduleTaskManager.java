@@ -10,19 +10,19 @@ import java.util.Map;
 
 public interface ScheduleTaskManager {
 
-    Map<String, ScheduleTask<?>> findAllTask();
+    Map<String, ScheduleTask<?,?>> findAllTask();
 
-    ScheduleTask<?> findById(String taskId);
+    ScheduleTask<?,?> findById(String taskId);
 
     ScheduleTaskFactory getScheduleTaskFactory();
 
-    ScheduleTask<?> schedule(Task<?> task);
+    ScheduleTask<?,?> schedule(Task<?,?> task);
 
-    default ScheduleTask<?> schedule(Job<?> job, Trigger trigger) {
+    default ScheduleTask<?,?> schedule(Job<?> job, Trigger trigger) {
         return this.schedule(job, trigger, null);
     }
 
-    ScheduleTask<?> schedule(Job<?> job, Trigger trigger, TaskParameters parameters);
+    ScheduleTask<?,?> schedule(Job<?> job, Trigger trigger, TaskParameters parameters);
 
     void trigger(String taskId);
 

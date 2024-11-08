@@ -1,5 +1,6 @@
 package com.github.aqiu202.sched.server.config;
 
+import com.github.aqiu202.flex.core.prop.LogLevel;
 import com.github.aqiu202.flex.core.prop.LoggerProperty;
 import com.github.aqiu202.flex.core.serialize.MessageSerializerMode;
 import com.github.aqiu202.flex.server.http.path.PathUtils;
@@ -16,9 +17,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 
 public class ScheduleJobServerBuilder {
+    private static final String DEFAULT_LOGGER_NAME = "SCHEDULE_SERVER";
+    private static final LoggerProperty DEFAULT_LOGGER = new LoggerProperty(DEFAULT_LOGGER_NAME, LogLevel.DEBUG);
     private ClientSelector clientSelector;
     private Duration advanceDuration;
     private MessageSerializerMode serializerMode;
@@ -30,7 +34,7 @@ public class ScheduleJobServerBuilder {
     private ClientStore clientStore;
     private String contextPath;
     private Integer port = 9099;
-    private LoggerProperty logger;
+    private LoggerProperty logger = DEFAULT_LOGGER;
 
     private List<String> scanPackages = new ArrayList<>(Collections.singletonList("com.github.aqiu202.sched.server.controller"));
 
@@ -101,6 +105,14 @@ public class ScheduleJobServerBuilder {
 
     public ScheduleJobServerBuilder logger(LoggerProperty logger) {
         this.logger = logger;
+        return this;
+    }
+
+    public ScheduleJobServerBuilder logger(Consumer<LoggerProperty> logger) {
+        if (this.logger == null) {
+            this.logger = DEFAULT_LOGGER;
+        }
+        logger.accept(this.logger);
         return this;
     }
 

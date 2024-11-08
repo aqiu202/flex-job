@@ -92,7 +92,7 @@ public class AppTest {
                 .function(jobFunction)
                 .description("测试Job")
                 .build();
-        ScheduleTask<?> scheduleTask = scheduler.schedule(job, trigger);
+        ScheduleTask<?,?> scheduleTask = scheduler.schedule(job, trigger);
         String taskId = scheduleTask.getId();
         System.out.printf("定时任务安排成功，任务ID：%s%n", taskId);
         // 20秒后暂停改该任务

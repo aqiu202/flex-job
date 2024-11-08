@@ -65,8 +65,8 @@ public class ScheduledJobMethodProcessor implements BeanPostProcessor, BeanFacto
             if (!this.methodAnnotationFilter.matches(type)) {
                 this.nonAnnotatedClasses.add(type);
             } else {
-                List<Task<?>> parsedTasks = this.annotationScheduledTaskParser.parse(type);
-                for (Task<?> parsedTask : parsedTasks) {
+                List<Task<?,?>> parsedTasks = this.annotationScheduledTaskParser.parse(type);
+                for (Task<?,?> parsedTask : parsedTasks) {
                     JobKey jobKey = parsedTask.getJob().getKey();
                     String jobName = jobKey.getName();
                     String jobGroup = jobKey.getGroup();

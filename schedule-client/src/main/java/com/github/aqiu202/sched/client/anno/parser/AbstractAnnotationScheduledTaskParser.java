@@ -4,6 +4,7 @@ import com.github.aqiu202.sched.client.job.AnnotationJob;
 import com.github.aqiu202.sched.client.anno.ScheduledAnnotationEntry;
 import com.github.aqiu202.sched.client.anno.ScheduledJob;
 import com.github.aqiu202.sched.core.clock.SimpleClockWrapper;
+import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.runtime.TaskParameters;
 import com.github.aqiu202.sched.core.schedule.SimpleTask;
 import com.github.aqiu202.sched.core.schedule.Task;
@@ -27,8 +28,8 @@ public abstract class AbstractAnnotationScheduledTaskParser extends SimpleClockW
     }
 
     @Override
-    public List<Task<?>> parse(Class<?> type) {
-        List<Task<?>> annotationScheduledTasks = new ArrayList<>();
+    public List<Task<?,?>> parse(Class<?> type) {
+        List<Task<?,?>> annotationScheduledTasks = new ArrayList<>();
         for (Map.Entry<Method, List<ScheduledJob>> entry : this.findJobs(type).entrySet()) {
             Method method = entry.getKey();
             Class<?> returnType = method.getReturnType();
@@ -36,14 +37,14 @@ public abstract class AbstractAnnotationScheduledTaskParser extends SimpleClockW
             annotationScheduledTasks.addAll(
                     this.arrangeAnnotations(jobs)
                             .stream()
-                            .map(ae -> this.convertToTask(method, returnType, ae))
+                            .map(ae -> (Task<?, ?>) this.convertToTask(method, returnType, ae))
                             .collect(Collectors.toCollection(LinkedHashSet::new)));
         }
         return annotationScheduledTasks;
     }
 
-    public <T> Task<T> convertToTask(Method method, Class<T> returnType,
-                                     ScheduledAnnotationEntry annotationEntry) {
+    public <T> Task<T, ?> convertToTask(Method method, Class<T> returnType,
+                                                      ScheduledAnnotationEntry annotationEntry) {
         return new SimpleTask<>(this.createTrigger(method, annotationEntry),
                 this.createAnnotationJob(method, returnType, annotationEntry),
                 this.buildParameters(annotationEntry));

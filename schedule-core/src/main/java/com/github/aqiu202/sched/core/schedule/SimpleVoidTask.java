@@ -7,7 +7,7 @@ import com.github.aqiu202.sched.core.trigger.Trigger;
 
 import java.util.function.Consumer;
 
-public class SimpleVoidTask extends SimpleTask<Object> {
+public class SimpleVoidTask extends SimpleTask<Object, Job<Object>> {
 
     public SimpleVoidTask() {
     }

@@ -31,7 +31,7 @@ public class ClientTest {
         List<Job<?>> jobs = taskScanner.scanForJobs("com.github.aqiu202.sched.client.tasks");
         client.getJobStorage().addJobs(jobs);
         // 扫描任务
-//        List<Task<?>> tasks = taskScanner.scan("com.github.aqiu202.sched.client.tasks");
+//        List<Task<?,?>> tasks = taskScanner.scan("com.github.aqiu202.sched.client.tasks");
 //        client.addInitializedTasks(tasks);
         // 测试对ipv6的支持
 //        serverAddress.setHost("fe80::5a53:ced8:2155:9113");

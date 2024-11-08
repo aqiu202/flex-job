@@ -3,6 +3,7 @@ package com.github.aqiu202.sched.core.schedule;
 
 import com.github.aqiu202.sched.core.clock.ClockWrapper;
 import com.github.aqiu202.sched.core.job.InputCallable;
+import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.task.DefaultCallableExecutor;
 import com.github.aqiu202.sched.core.trigger.Trigger;
 import com.github.aqiu202.sched.core.runtime.ExecutionContext;
@@ -12,7 +13,7 @@ import java.time.ZonedDateTime;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Future;
 
-public interface ScheduleTask<T> extends Task<T>, ClockWrapper {
+public interface ScheduleTask<T,J extends Job<T>> extends Task<T,J>, ClockWrapper {
 
     String getId();
 

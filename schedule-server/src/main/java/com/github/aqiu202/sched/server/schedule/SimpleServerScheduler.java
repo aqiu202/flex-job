@@ -21,11 +21,11 @@ public class SimpleServerScheduler extends AbstractScheduler implements ServerSc
     }
 
     @Override
-    public ScheduleTask<?> schedule(ServerJob serverJob, Trigger trigger, boolean autoStart) {
+    public ScheduleTask<?,?> schedule(ServerJob serverJob, Trigger trigger, boolean autoStart) {
         ServerTaskFunction stf = serverJob.getFunction();
         TaskContext taskContext = stf.getTaskContext();
         String taskId = taskContext.getTaskId();
-        ScheduleTask<?> scheduleTask = this.getScheduleTaskFactory().create(taskId, serverJob, trigger, taskContext.getTaskParameters());
+        ScheduleTask<?,?> scheduleTask = this.getScheduleTaskFactory().create(taskId, serverJob, trigger, taskContext.getTaskParameters());
         log.debug("正在添加定时任务：{}", scheduleTask);
         this.taskMap.put(taskId, scheduleTask);
         if (autoStart) {
@@ -37,7 +37,7 @@ public class SimpleServerScheduler extends AbstractScheduler implements ServerSc
 
     @Override
     public void start(String taskId) {
-        ScheduleTask<?> task = this.findById(taskId);
+        ScheduleTask<?,?> task = this.findById(taskId);
         if (task != null) {
             log.debug("定时任务开始执行调度：{}", task);
             task.start();

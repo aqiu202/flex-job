@@ -28,12 +28,12 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 
-public abstract class AbstractScheduleTask<T>
-        extends SimpleClockWrapper implements ScheduleTask<T> {
+public abstract class AbstractScheduleTask<T, J extends Job<T>>
+        extends SimpleClockWrapper implements ScheduleTask<T,J> {
 
     protected final Logger log = LoggerFactory.getLogger(getClass());
 
-    protected final Job<T> job;
+    protected final J job;
     protected Trigger trigger;
     protected TaskParameters parameters;
     private volatile boolean first = true;
@@ -51,14 +51,14 @@ public abstract class AbstractScheduleTask<T>
 
     private static final IdGenerator<String> ID_GENERATOR = new StringSnowFlakeIdGenerator();
 
-    protected AbstractScheduleTask(Job<T> job, TaskParameters parameters, ExecutorService executor) {
+    protected AbstractScheduleTask(J job, TaskParameters parameters, ExecutorService executor) {
         this.job = job;
         this.parameters = parameters;
         this.executor = executor;
         this.id = ID_GENERATOR.nextId();
     }
 
-    protected AbstractScheduleTask(String taskId, Job<T> job, TaskParameters parameters, ExecutorService executor) {
+    protected AbstractScheduleTask(String taskId, J job, TaskParameters parameters, ExecutorService executor) {
         this.id = StringUtils.isNotBlank(taskId) ? taskId : ID_GENERATOR.nextId();
         this.job = job;
         this.parameters = parameters;
@@ -71,7 +71,7 @@ public abstract class AbstractScheduleTask<T>
     }
 
     @Override
-    public Job<T> getJob() {
+    public J getJob() {
         return job;
     }
 

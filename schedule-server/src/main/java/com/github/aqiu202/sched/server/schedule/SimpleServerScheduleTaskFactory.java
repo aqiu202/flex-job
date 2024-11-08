@@ -19,12 +19,12 @@ public class SimpleServerScheduleTaskFactory extends SimpleScheduleTaskFactory {
     }
 
     @Override
-    protected <T> ScheduleTask<T> createScheduleTask(String taskId, Job<T> job, Trigger trigger, TaskParameters parameters, ExecutorService executor) {
+    protected <T, J extends Job<T>> ScheduleTask<T, J> createScheduleTask(String taskId, J job, Trigger trigger, TaskParameters parameters, ExecutorService executor) {
         if (job instanceof ServerJob) {
             ServerJob serverJob = (ServerJob) job;
             ServerScheduleTask task = new ServerScheduleTask(taskId, serverJob, parameters, executor);
             task.setTrigger(trigger);
-            return (ScheduleTask<T>) task;
+            return (ScheduleTask<T, J>) task;
         }
         return super.createScheduleTask(taskId, job, trigger, parameters, executor);
     }

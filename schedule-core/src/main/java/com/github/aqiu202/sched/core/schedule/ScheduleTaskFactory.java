@@ -9,15 +9,15 @@ public interface ScheduleTaskFactory extends ClockWrapper {
 
     int DEFAULT_WORKER_POOL_SIZE = Runtime.getRuntime().availableProcessors() * 2;
 
-    default <T> ScheduleTask<T> create(Task<T> task) {
+    default <T,J extends Job<T>> ScheduleTask<T,J> create(Task<T,J> task) {
         return this.create(task.getJob(), task.getTrigger(), task.getParameters());
     }
 
-    default <T> ScheduleTask<T> create(Job<T> job, Trigger trigger, TaskParameters parameters) {
+    default <T,J extends Job<T>> ScheduleTask<T,J> create(J job, Trigger trigger, TaskParameters parameters) {
         return this.create(null, job, trigger, parameters);
     }
 
-    <T> ScheduleTask<T> create(String taskId, Job<T> job, Trigger trigger, TaskParameters parameters);
+    <T,J extends Job<T>> ScheduleTask<T,J> create(String taskId, J job, Trigger trigger, TaskParameters parameters);
 
     int getSchedulerThreads();
 

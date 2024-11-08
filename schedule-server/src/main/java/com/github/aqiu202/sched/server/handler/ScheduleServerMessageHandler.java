@@ -54,7 +54,7 @@ public class ScheduleServerMessageHandler extends AnnotationFlexMessageHandler {
     }
 
     @RpcHandler(ConfirmOperation.class)
-    public void onConfirm(ChannelHandlerContext ctx, ConfirmOperation confirmOperation) {
+    public synchronized void onConfirm(ChannelHandlerContext ctx, ConfirmOperation confirmOperation) {
         ClientManager cm = this.clientManager;
         RegisteredClientDescriptor registeredClient = confirmOperation.getRegisteredClient();
         String clientId = cm.getClientId(ctx);
@@ -74,7 +74,7 @@ public class ScheduleServerMessageHandler extends AnnotationFlexMessageHandler {
     }
 
     @RpcHandler(UnregisterOperation.class)
-    public void onUnRegister(ChannelHandlerContext ctx, UnregisterOperation unregisterOperation) {
+    public synchronized void onUnRegister(ChannelHandlerContext ctx, UnregisterOperation unregisterOperation) {
         log.debug("客户端[{}]正在注销", unregisterOperation.getClientName());
         this.server.processRemove(ctx);
         List<TriggerOperation> unExecutedTasks = unregisterOperation.getUnExecutedTasks();
@@ -168,6 +168,9 @@ public class ScheduleServerMessageHandler extends AnnotationFlexMessageHandler {
             }
             client.setLatency(latency);
         }
+        RegisteredClientDescriptor registeredClient = this.clientManager.getRegisteredClient(ctx.getCtx());
+        log.debug("接收到客户端[{}-{}]的心跳", registeredClient.getName(), registeredClient.getId());
+        ctx.markProcessed();
     }
 
 

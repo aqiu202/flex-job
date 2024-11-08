@@ -20,8 +20,8 @@ public class SimpleScheduleTaskFactory extends AbstractScheduleTaskFactory {
     }
 
     @Override
-    protected <T> ScheduleTask<T> createScheduleTask(String taskId, Job<T> job, Trigger trigger, TaskParameters parameters, ExecutorService executor) {
-        ScheduledExecutorScheduleTask<T> task = new ScheduledExecutorScheduleTask<>(taskId, job, parameters, executor);
+    protected <T,J extends Job<T>> ScheduleTask<T,J> createScheduleTask(String taskId, J job, Trigger trigger, TaskParameters parameters, ExecutorService executor) {
+        PooledScheduleTask<T,J> task = new PooledScheduleTask<>(taskId, job, parameters, executor);
         task.setTrigger(trigger);
         return task;
     }

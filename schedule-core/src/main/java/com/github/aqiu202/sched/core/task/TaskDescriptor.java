@@ -17,7 +17,7 @@ public final class TaskDescriptor implements SafeResource, Cloneable {
         this.param = param;
     }
 
-    public TaskDescriptor(Task<?> task) {
+    public TaskDescriptor(Task<?,?> task) {
         this.job = task.getJob().toDescriptor();
         this.trigger = task.getTrigger().toTriggerDescriptor();
         TaskParameters parameters = task.getParameters();

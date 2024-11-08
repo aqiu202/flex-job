@@ -1,5 +1,7 @@
 package com.github.aqiu202.sched.server;
 
+import com.github.aqiu202.flex.core.prop.LogLevel;
+import com.github.aqiu202.flex.core.prop.LoggerProperty;
 import com.github.aqiu202.sched.server.lb.ClientSelectors;
 import org.junit.Test;
 
@@ -32,6 +34,7 @@ public class ServerTest {
                 .advanceDuration(Duration.parse("PT1S"))
                 // 设置服务端HTTP服务的根路径，默认为"/"
 //                .contextPath("/schedule")
+                .logger(logger -> logger.setLevel(LogLevel.OFF))
                 .build();
         // 启动服务端
         server.start();

@@ -9,10 +9,10 @@ import java.util.List;
 
 public interface AnnotationScheduledTaskParser extends ClockWrapper {
 
-    List<Task<?>> parse(Class<?> type);
+    List<Task<?,?>> parse(Class<?> type);
 
-    default List<Task<?>> parse(Collection<Class<?>> types) {
-        List<Task<?>> annotationTasks = new ArrayList<>();
+    default List<Task<?,?>> parse(Collection<Class<?>> types) {
+        List<Task<?,?>> annotationTasks = new ArrayList<>();
         for (Class<?> type : types) {
             annotationTasks.addAll(this.parse(type));
         }

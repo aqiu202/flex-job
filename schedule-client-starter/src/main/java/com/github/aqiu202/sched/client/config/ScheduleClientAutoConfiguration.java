@@ -37,7 +37,7 @@ public class ScheduleClientAutoConfiguration {
     static class OnlineClientAutoConfiguration {
 
         @Bean
-        public ScheduleJobClient scheduleClient(List<Task<?>> tasks,
+        public ScheduleJobClient scheduleClient(List<Task<?,?>> tasks,
                                                 ConfigurableEnvironment environment,
                                                 ServerProperties serverProperties,
                                                 ScheduleClientProperty clientProperty) {
@@ -99,7 +99,7 @@ public class ScheduleClientAutoConfiguration {
         }
 
         @Bean
-        public Scheduler scheduler(List<Task<?>> tasks,
+        public Scheduler scheduler(List<Task<?,?>> tasks,
                                    ScheduleTaskFactory scheduleTaskFactory) {
             LocaleScheduler scheduler = new LocaleScheduler(scheduleTaskFactory);
             tasks.forEach(scheduler::schedule);

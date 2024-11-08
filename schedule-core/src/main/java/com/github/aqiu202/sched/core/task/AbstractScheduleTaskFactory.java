@@ -49,14 +49,14 @@ public abstract class AbstractScheduleTaskFactory
     }
 
     @Override
-    public <T> ScheduleTask<T> create(String taskId, Job<T> job, Trigger trigger, TaskParameters parameters) {
-        ScheduleTask<T> task = this.createScheduleTask(taskId, job, trigger, parameters, this.getExecutor());
+    public <T, J extends Job<T>> ScheduleTask<T, J> create(String taskId, J job, Trigger trigger, TaskParameters parameters) {
+        ScheduleTask<T,J> task = this.createScheduleTask(taskId, job, trigger, parameters, this.getExecutor());
         task.setOnceScheduler(this.createOnceScheduler());
         this.fullClockProvider(task);
         return task;
     }
 
-    protected abstract <T> ScheduleTask<T> createScheduleTask(String taskId, Job<T> job, Trigger trigger, TaskParameters parameters,
+    protected abstract <T, J extends Job<T>> ScheduleTask<T, J> createScheduleTask(String taskId, J job, Trigger trigger, TaskParameters parameters,
                                                               ExecutorService executor);
 
     protected OnceScheduler createOnceScheduler() {

@@ -9,9 +9,9 @@ import com.github.aqiu202.sched.core.trigger.TriggerDescriptor;
 
 import javax.annotation.Nonnull;
 
-public interface Task<T> {
+public interface Task<T, J extends Job<T>> {
 
-    Job<T> getJob();
+    J getJob();
 
     Trigger getTrigger();
 
