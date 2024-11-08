@@ -4,7 +4,6 @@ package com.github.aqiu202.sched.core.schedule;
 import com.github.aqiu202.sched.core.clock.ClockWrapper;
 import com.github.aqiu202.sched.core.job.InputCallable;
 import com.github.aqiu202.sched.core.job.Job;
-import com.github.aqiu202.sched.core.task.DefaultCallableExecutor;
 import com.github.aqiu202.sched.core.trigger.Trigger;
 import com.github.aqiu202.sched.core.runtime.ExecutionContext;
 import com.github.aqiu202.sched.core.runtime.TaskParameters;
@@ -27,9 +26,7 @@ public interface ScheduleTask<T,J extends Job<T>> extends Task<T,J>, ClockWrappe
 
     void start();
 
-    default CallableExecutor getCallableExecutor() {
-        return DefaultCallableExecutor.INSTANCE;
-    }
+    CallableExecutor getCallableExecutor();
 
     default Future<T> runOnce(ExecutionContext param) {
         return this.getCallableExecutor().execute(this.buildJobCallable(param));

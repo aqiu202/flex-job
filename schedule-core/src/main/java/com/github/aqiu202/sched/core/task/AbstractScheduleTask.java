@@ -140,7 +140,7 @@ public abstract class AbstractScheduleTask<T, J extends Job<T>>
 
     @Override
     public CallableExecutor getCallableExecutor() {
-        return this.getExecutor()::submit;
+        return this.executor::submit;
     }
 
     @Override
