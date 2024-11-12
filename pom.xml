@@ -3,20 +3,19 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.github.aqiu202</groupId>
-    <artifactId>schedule-jobs</artifactId>
+    <artifactId>flex-job</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>schedule-jobs</name>
+    <name>flex-job</name>
     <url>http://maven.apache.org</url>
     <modules>
-        <module>schedule-core</module>
-        <module>schedule-transport</module>
-        <module>schedule-server</module>
-        <module>schedule-client</module>
-        <module>schedule-client-starter</module>
-        <module>schedule-server-starter</module>
-        <!--        <module>schedule-server-springboot</module>-->
+        <module>flex-job-core</module>
+        <module>flex-job-transport</module>
+        <module>flex-job-server</module>
+        <module>flex-job-client</module>
+        <module>flex-job-client-starter</module>
+        <module>flex-job-server-starter</module>
     </modules>
 
     <properties>
@@ -64,32 +63,32 @@
             </dependency>
             <dependency>
                 <groupId>com.github.aqiu202</groupId>
-                <artifactId>schedule-core</artifactId>
+                <artifactId>flex-job-core</artifactId>
                 <version>${scheduler.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.aqiu202</groupId>
-                <artifactId>schedule-transport</artifactId>
+                <artifactId>flex-job-transport</artifactId>
                 <version>${scheduler.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.aqiu202</groupId>
-                <artifactId>schedule-client</artifactId>
+                <artifactId>flex-job-client</artifactId>
                 <version>${scheduler.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.aqiu202</groupId>
-                <artifactId>schedule-server</artifactId>
+                <artifactId>flex-job-server</artifactId>
                 <version>${scheduler.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.aqiu202</groupId>
-                <artifactId>schedule-server-starter</artifactId>
+                <artifactId>flex-job-server-starter</artifactId>
                 <version>${scheduler.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.aqiu202</groupId>
-                <artifactId>schedule-client-starter</artifactId>
+                <artifactId>flex-job-client-starter</artifactId>
                 <version>${scheduler.version}</version>
             </dependency>
         </dependencies>

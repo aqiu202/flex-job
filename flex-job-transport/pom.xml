@@ -5,12 +5,11 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.github.aqiu202</groupId>
-        <artifactId>schedule-jobs</artifactId>
+        <artifactId>flex-job</artifactId>
         <version>1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>schedule-client</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <artifactId>flex-job-transport</artifactId>
 
     <properties>
         <maven.compiler.source>8</maven.compiler.source>
@@ -21,13 +20,12 @@
     <dependencies>
         <dependency>
             <groupId>com.github.aqiu202</groupId>
-            <artifactId>flex-client</artifactId>
+            <artifactId>flex-core</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.github.aqiu202</groupId>
-            <artifactId>schedule-transport</artifactId>
+            <artifactId>flex-job-core</artifactId>
         </dependency>
     </dependencies>
-
 </project>

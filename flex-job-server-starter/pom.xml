@@ -5,11 +5,11 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.github.aqiu202</groupId>
-        <artifactId>schedule-jobs</artifactId>
+        <artifactId>flex-job</artifactId>
         <version>1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>schedule-client-starter</artifactId>
+    <artifactId>flex-job-server-starter</artifactId>
 
     <properties>
         <maven.compiler.source>8</maven.compiler.source>
@@ -20,11 +20,11 @@
     <dependencies>
         <dependency>
             <groupId>com.github.aqiu202</groupId>
-            <artifactId>schedule-client</artifactId>
+            <artifactId>flex-job-server</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-autoconfigure</artifactId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

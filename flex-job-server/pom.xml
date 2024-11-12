@@ -5,11 +5,11 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.github.aqiu202</groupId>
-        <artifactId>schedule-jobs</artifactId>
+        <artifactId>flex-job</artifactId>
         <version>1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>schedule-server</artifactId>
+    <artifactId>flex-job-server</artifactId>
 
     <properties>
         <maven.compiler.source>8</maven.compiler.source>
@@ -25,7 +25,7 @@
         </dependency>
         <dependency>
             <groupId>com.github.aqiu202</groupId>
-            <artifactId>schedule-transport</artifactId>
+            <artifactId>flex-job-transport</artifactId>
         </dependency>
         <!-- https://mvnrepository.com/artifact/jakarta.ws.rs/jakarta.ws.rs-api -->
         <dependency>

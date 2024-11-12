@@ -1,9 +1,0 @@
-spring:
-  datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://115.239.210.234:3306/sched?useUnicode=true&characterEncoding=utf8&useOldAliasMetadataBehavior=true&serverTimezone=GMT%2B8
-    username: root
-    password: Aqiu123@.
-  jpa:
-    properties:
-      'hibernate.dialect': org.hibernate.dialect.MySQL8Dialect
