@@ -45,7 +45,7 @@ public class CronTrigger extends AbstractScopeTrigger {
         private CronExpression<Clock, ZonedDateTime> cronExpression;
 
         public Builder cron(String cron) {
-            this.cronExpression = defaultExpressionParser.parser(cron);
+            this.cronExpression = defaultExpressionParser.parse(cron);
             return this;
         }
 
