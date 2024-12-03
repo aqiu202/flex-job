@@ -6,13 +6,13 @@ import com.github.aqiu202.sched.server.client.ClientStore;
 import com.github.aqiu202.sched.server.data.JsonResult;
 
 import javax.inject.Inject;
-import javax.inject.Named;
+import javax.inject.Singleton;
 import javax.ws.rs.BeanParam;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 
-@Named
+@Singleton
 @Path("apis")
 public class ClientController {
 

@@ -5,11 +5,11 @@ import com.github.aqiu202.flex.server.http.SseSessionContext;
 import com.github.aqiu202.flex.util.StringUtils;
 
 import javax.inject.Inject;
-import javax.inject.Named;
+import javax.inject.Singleton;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 
-@Named
+@Singleton
 @Path("/sse-apis")
 public class SseController {
 

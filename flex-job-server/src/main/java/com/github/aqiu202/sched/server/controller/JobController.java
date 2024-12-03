@@ -13,13 +13,13 @@ import org.slf4j.LoggerFactory;
 
 import javax.annotation.Resource;
 import javax.inject.Inject;
-import javax.inject.Named;
+import javax.inject.Singleton;
 import javax.ws.rs.*;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedSet;
 
-@Named
+@Singleton
 @Path("apis")
 public class JobController {
 

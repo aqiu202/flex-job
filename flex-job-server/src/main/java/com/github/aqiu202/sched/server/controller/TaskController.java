@@ -11,14 +11,13 @@ import com.github.aqiu202.flex.util.JacksonUtils;
 import com.github.aqiu202.flex.util.StringUtils;
 import com.github.aqiu202.sched.server.manage.ServerTaskManager;
 
-import javax.inject.Named;
+import javax.inject.Singleton;
 import javax.ws.rs.*;
-import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-@Named
+@Singleton
 @Path("apis")
 public class TaskController {
 
