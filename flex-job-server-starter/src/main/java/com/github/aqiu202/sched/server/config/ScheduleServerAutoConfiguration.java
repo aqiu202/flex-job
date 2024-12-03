@@ -32,11 +32,11 @@ public class ScheduleServerAutoConfiguration {
                 .clientSelector(serverProperty.getLoadBalanceStrategy().getClientSelector())
                 .logger(serverProperty.getLogger())
                 .build();
-        this.startDaemonAwaitThread(server);
+        this.startAwaitThread(server);
         return server;
     }
 
-    private void startDaemonAwaitThread(ScheduleJobServer scheduleJobServer) {
+    private void startAwaitThread(ScheduleJobServer scheduleJobServer) {
         Thread awaitThread = new Thread(scheduleJobServer::start);
         awaitThread.setName("ScheduleServer-Thread");
         awaitThread.setContextClassLoader(this.getClass().getClassLoader());
