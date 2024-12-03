@@ -22,7 +22,6 @@ import io.netty.channel.ChannelHandlerContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -37,7 +36,6 @@ public class ScheduleJobServer extends SimpleFlexServer {
     private final ScheduleServerConfiguration serverConfiguration;
 
     private final ServerTaskManager serverTaskManager = new ServerTaskManager();
-    private InjectContext injectContext;
 
     public ScheduleJobServer(ScheduleServerConfiguration configuration) {
         super(configuration);
@@ -72,9 +70,6 @@ public class ScheduleJobServer extends SimpleFlexServer {
     }
 
     protected InjectContext buildInjectContext() {
-        if (this.injectContext != null) {
-            return this.injectContext;
-        }
         InjectContext context = super.buildInjectContext();
         context.registerSingle(this.serverTaskManager);
         TaskRecordStore taskRecordStore = this.serverTaskManager.getTaskRecordStore();
@@ -91,7 +86,6 @@ public class ScheduleJobServer extends SimpleFlexServer {
         TaskManager taskManager = this.serverTaskManager.getTaskManager();
         context.registerSingle(taskManager);
         context.registerSingle(taskManager.getTaskStore());
-        this.injectContext = context;
         return context;
     }
 
