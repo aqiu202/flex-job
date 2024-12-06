@@ -5,7 +5,6 @@ import com.github.aqiu202.flex.server.SimpleFlexServer;
 import com.github.aqiu202.flex.server.ioc.BeanWrapper;
 import com.github.aqiu202.flex.server.ioc.InjectContext;
 import com.github.aqiu202.flex.server.prop.FlexServerConfiguration;
-import com.github.aqiu202.flex.server.rest.FlexWebApplication;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.server.client.ClientManager;
 import com.github.aqiu202.sched.server.config.ScheduleJobServerBuilder;
@@ -33,13 +32,10 @@ public class ScheduleJobServer extends SimpleFlexServer {
 
     public static final String DEFAULT_SERVER_LOGGER_NAME = "SCHEDULE-SERVER";
 
-    private final ScheduleServerConfiguration serverConfiguration;
-
     private final ServerTaskManager serverTaskManager = new ServerTaskManager();
 
     public ScheduleJobServer(ScheduleServerConfiguration configuration) {
         super(configuration);
-        this.serverConfiguration = configuration;
         ServerSchedulerFactory schedulerFactory = new ServerSchedulerFactory(configuration.getWorkThreads());
         schedulerFactory.setSchedulerThreads(configuration.getSchedulerThreads());
         schedulerFactory.setAdvanceDuration(configuration.getAdvanceDuration());
@@ -55,18 +51,6 @@ public class ScheduleJobServer extends SimpleFlexServer {
 
     public ServerTaskManager getServerTaskManager() {
         return serverTaskManager;
-    }
-
-    @Override
-    protected FlexWebApplication buildWebApplication() {
-        List<String> scanPackages = serverConfiguration.getScanPackages();
-        String[] packages;
-        if (scanPackages == null) {
-            packages = new String[0];
-        } else {
-            packages = scanPackages.toArray(new String[0]);
-        }
-        return new FlexWebApplication(this.buildInjectContext(), packages);
     }
 
     protected InjectContext buildInjectContext() {

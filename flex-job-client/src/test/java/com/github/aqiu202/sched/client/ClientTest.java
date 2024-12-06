@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.client;
 
-import com.github.aqiu202.flex.core.server.IPAddress;
+import com.github.aqiu202.flex.core.addr.IPAddress;
 import com.github.aqiu202.sched.client.config.ScheduleClientConfiguration;
 import com.github.aqiu202.sched.client.scan.TaskScanner;
 import com.github.aqiu202.sched.core.job.Job;

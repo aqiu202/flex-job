@@ -13,7 +13,6 @@ import com.github.aqiu202.sched.server.task.RAMTaskStore;
 import com.github.aqiu202.sched.server.task.TaskStore;
 
 import java.time.Duration;
-import java.util.List;
 
 public class ScheduleServerConfiguration extends FlexServerConfiguration {
 
@@ -27,7 +26,6 @@ public class ScheduleServerConfiguration extends FlexServerConfiguration {
     private TaskStore taskStore = new RAMTaskStore();
     private ClientStore clientStore = new RAMClientStore();
     private ClientJobStore clientJobStore = new RAMClientJobStore();
-    private List<String> scanPackages;
 
     public ClientSelector getClientSelector() {
         return clientSelector;
@@ -109,11 +107,4 @@ public class ScheduleServerConfiguration extends FlexServerConfiguration {
         return clientJobStore;
     }
 
-    public List<String> getScanPackages() {
-        return scanPackages;
-    }
-
-    public void setScanPackages(List<String> scanPackages) {
-        this.scanPackages = scanPackages;
-    }
 }

@@ -8,6 +8,7 @@ import com.github.aqiu202.flex.util.StringUtils;
 import com.github.aqiu202.sched.server.ScheduleJobServer;
 import com.github.aqiu202.sched.server.client.ClientSelector;
 import com.github.aqiu202.sched.server.client.ClientStore;
+import com.github.aqiu202.sched.server.controller.TaskController;
 import com.github.aqiu202.sched.server.data.TaskRecordStore;
 import com.github.aqiu202.sched.server.job.JobStore;
 import com.github.aqiu202.sched.server.task.TaskStore;
@@ -36,7 +37,7 @@ public class ScheduleJobServerBuilder {
     private Integer port = 9099;
     private LoggerProperty logger = DEFAULT_LOGGER;
 
-    private List<String> scanPackages = new ArrayList<>(Collections.singletonList("com.github.aqiu202.sched.server.controller"));
+    private List<String> basePackages = new ArrayList<>(Collections.singletonList(TaskController.class.getPackage().getName()));
 
     public ScheduleJobServerBuilder clientSelector(ClientSelector clientSelector) {
         if (clientSelector != null) {
@@ -116,9 +117,9 @@ public class ScheduleJobServerBuilder {
         return this;
     }
 
-    public ScheduleJobServerBuilder addScanPackages(String... scanPackages) {
-        if (scanPackages != null && scanPackages.length > 0) {
-            this.scanPackages.addAll(Arrays.asList(scanPackages));
+    public ScheduleJobServerBuilder addBasePackages(String... basePackages) {
+        if (basePackages != null && basePackages.length > 0) {
+            this.basePackages.addAll(Arrays.asList(basePackages));
         }
         return this;
     }
@@ -161,7 +162,7 @@ public class ScheduleJobServerBuilder {
         if (this.logger != null) {
             configuration.setLogger(this.logger);
         }
-        configuration.setScanPackages(this.scanPackages);
+        configuration.setBasePackages(this.basePackages);
         return new ScheduleJobServer(configuration);
     }
 

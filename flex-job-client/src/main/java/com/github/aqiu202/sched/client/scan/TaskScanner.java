@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.client.scan;
 
-import com.github.aqiu202.flex.core.scan.ClassScanner;
+import com.github.aqiu202.flex.core.scan.FileScanner;
 import com.github.aqiu202.flex.core.scan.filter.Filters;
 import com.github.aqiu202.sched.client.anno.parser.AnnotationScheduledTaskParser;
 import com.github.aqiu202.sched.client.anno.parser.SimpleAnnotationScheduledTaskParser;
@@ -24,8 +24,10 @@ public class TaskScanner {
 
     private ScheduleTaskFactory scheduleTaskFactory = new SimpleScheduleTaskFactory();
 
+    private final FileScanner classScanner;
+
     public TaskScanner() {
-        this.classScanner = new ClassScanner();
+        this.classScanner = new FileScanner();
         Filters<Class<?>> classMatchers = this.classScanner.getClassFilters();
         classMatchers.addFilters(Arrays.asList(ScheduledClassAnnotationFilter.instance,
                 ScheduledMethodAnnotationsFilter.instance));
@@ -46,8 +48,6 @@ public class TaskScanner {
     public AnnotationScheduledTaskParser getAnnotationScheduledTaskParser() {
         return annotationScheduledTaskParser;
     }
-
-    private final ClassScanner classScanner;
 
     public void scanAndStart(String packageName, Scheduler scheduler) {
         List<Task<?,?>> tasks = this.scan(packageName);

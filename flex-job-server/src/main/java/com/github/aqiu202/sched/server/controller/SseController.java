@@ -18,7 +18,7 @@ public class SseController {
 
     @GET
     @Path("/console")
-    @Consumes(MediaType.SERVER_SENT_EVENTS)
+    @Produces(MediaType.SERVER_SENT_EVENTS)
     public void console(ReadableHttpRequest request, @QueryParam("taskId") String taskId) {
         if (StringUtils.isBlank(taskId)) {
             throw new RuntimeException("taskId不能为空");
@@ -28,7 +28,7 @@ public class SseController {
 
     @GET
     @Path("/console/{taskId:\\d+}")
-    @Consumes(MediaType.SERVER_SENT_EVENTS)
+    @Produces(MediaType.SERVER_SENT_EVENTS)
     public void consoleNew(ReadableHttpRequest request, @PathParam("taskId") String taskId) {
         if (StringUtils.isBlank(taskId)) {
             throw new RuntimeException("taskId不能为空");
