@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.client.config;
 
-import com.github.aqiu202.flex.core.server.IPAddress;
-import com.github.aqiu202.flex.core.server.ServerAddress;
+import com.github.aqiu202.flex.core.addr.IPAddress;
+import com.github.aqiu202.flex.core.addr.ServerAddress;
 import com.github.aqiu202.sched.client.ScheduleJobClient;
 import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.schedule.LocaleScheduler;

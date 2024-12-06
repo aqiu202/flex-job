@@ -1,9 +1,9 @@
 package com.github.aqiu202.sched.client.config;
 
+import com.github.aqiu202.flex.core.addr.IPAddress;
 import com.github.aqiu202.flex.core.prop.LogLevel;
 import com.github.aqiu202.flex.core.prop.LoggerProperty;
 import com.github.aqiu202.flex.core.serialize.MessageSerializerMode;
-import com.github.aqiu202.flex.core.server.IPAddress;
 import com.github.aqiu202.sched.client.ScheduleJobClient;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.NestedConfigurationProperty;
