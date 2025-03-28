@@ -37,19 +37,16 @@ public abstract class PredicatesWrapper<T> {
     }
 
     protected Predicate buildPredicate(Root<?> root, PredicateInfo predicateInfo) {
-        if (predicateInfo instanceof OrPredicateInfo) {
-            OrPredicateInfo orPredicateInfo = (OrPredicateInfo) predicateInfo;
-            return this.getCriteriaBuilder().or(
-                    Arrays.stream(orPredicateInfo.getPredicates())
-                            .map(pi -> this.buildPredicate(root, pi))
-                            .toArray(Predicate[]::new));
-        }
-        if (predicateInfo instanceof AndPredicateInfo) {
-            AndPredicateInfo andPredicateInfo = (AndPredicateInfo) predicateInfo;
-            return this.getCriteriaBuilder().and(
-                    Arrays.stream(andPredicateInfo.getPredicates())
-                            .map(pi -> this.buildPredicate(root, pi))
-                            .toArray(Predicate[]::new));
+        if (predicateInfo instanceof PredicateInfos) {
+            PredicateInfos predicateInfos = (PredicateInfos) predicateInfo;
+            Predicate[] predicates = Arrays.stream(predicateInfos.getPredicates())
+                    .map(pi -> this.buildPredicate(root, pi))
+                    .toArray(Predicate[]::new);
+            if (predicateInfos.getConnector() == Connector.or) {
+                return this.getCriteriaBuilder().or(predicates);
+            } else {
+                return this.getCriteriaBuilder().and(predicates);
+            }
         }
         String pathString = predicateInfo.getPathString();
         Path<?> path = this.buildPath(root, pathString);
@@ -270,5 +267,10 @@ public abstract class PredicatesWrapper<T> {
         notIn,
         isNull,
         notNull
+    }
+
+    public enum Connector {
+        and,
+        or
     }
 }

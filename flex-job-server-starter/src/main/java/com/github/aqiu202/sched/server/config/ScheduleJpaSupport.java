@@ -13,9 +13,7 @@ import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import javax.persistence.EntityManager;
 import javax.persistence.EntityManagerFactory;
-import javax.persistence.PersistenceContext;
 import javax.persistence.PersistenceUnit;
 
 @Configuration(proxyBeanMethods = false)
@@ -26,7 +24,7 @@ public class ScheduleJpaSupport {
     private EntityManagerFactory entityManagerFactory;
 
     @PersistenceUnit
-    public void setEntityManager(EntityManagerFactory entityManagerFactory) {
+    public void setEntityManagerFactory(EntityManagerFactory entityManagerFactory) {
         this.entityManagerFactory = entityManagerFactory;
     }
 

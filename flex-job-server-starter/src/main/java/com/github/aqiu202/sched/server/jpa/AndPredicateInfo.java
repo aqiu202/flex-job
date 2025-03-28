@@ -2,20 +2,18 @@ package com.github.aqiu202.sched.server.jpa;
 
 import java.util.Collection;
 
-public class AndPredicateInfo extends PredicateInfo{
-
-    private final PredicateInfo[] predicates;
+public class AndPredicateInfo extends PredicateInfos {
 
     public AndPredicateInfo(PredicateInfo... predicates) {
-        super(null, null, null);
-        this.predicates = predicates;
+        super(predicates);
     }
 
     public AndPredicateInfo(Collection<PredicateInfo> predicates) {
-        this(predicates.toArray(new PredicateInfo[0]));
+        super(predicates);
     }
 
-    public PredicateInfo[] getPredicates() {
-        return predicates;
+    @Override
+    protected PredicatesWrapper.Connector getConnector() {
+        return PredicatesWrapper.Connector.and;
     }
 }

@@ -2,20 +2,18 @@ package com.github.aqiu202.sched.server.jpa;
 
 import java.util.Collection;
 
-public class OrPredicateInfo extends PredicateInfo{
-
-    private final PredicateInfo[] predicates;
+public class OrPredicateInfo extends PredicateInfos {
 
     public OrPredicateInfo(PredicateInfo... predicates) {
-        super(null, null, null);
-        this.predicates = predicates;
+        super(predicates);
     }
 
     public OrPredicateInfo(Collection<PredicateInfo> predicates) {
-        this(predicates.toArray(new PredicateInfo[0]));
+        super(predicates);
     }
 
-    public PredicateInfo[] getPredicates() {
-        return predicates;
+    @Override
+    protected PredicatesWrapper.Connector getConnector() {
+        return PredicatesWrapper.Connector.or;
     }
 }
