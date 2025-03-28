@@ -11,6 +11,7 @@ import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -61,6 +62,10 @@ public class JpaQuery<T> extends PredicatesWrapper<JpaQuery<T>> {
 
     private void appendPredicates(Root<?> root, CriteriaQuery<?> query) {
         query.where(this.buildPredicates(root).toArray(new Predicate[0]));
+    }
+
+    public T queryOne(Object key) {
+        return this.entityManager.find(this.entityClass, key);
     }
 
     public T queryOne() {

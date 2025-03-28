@@ -7,6 +7,8 @@ import javax.persistence.criteria.CriteriaDelete;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
 
+import java.util.Collection;
+
 public class JpaDelete<T> extends PredicatesWrapper<JpaDelete<T>> {
 
     private final EntityManager entityManager;
@@ -62,6 +64,14 @@ public class JpaDelete<T> extends PredicatesWrapper<JpaDelete<T>> {
     public int doExecute() {
         this.appendPredicates();
         return this.entityManager.createQuery(this.criteriaDelete).executeUpdate();
+    }
+
+    public int execute(Object key) {
+        return this.andEqual("id", key).execute();
+    }
+
+    public int execute(Collection<?> keys) {
+        return this.andIn("id", keys).execute();
     }
 
     public int execute() {
