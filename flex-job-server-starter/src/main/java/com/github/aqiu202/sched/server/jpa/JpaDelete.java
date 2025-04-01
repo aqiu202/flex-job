@@ -9,7 +9,7 @@ import javax.persistence.criteria.Root;
 
 import java.util.Collection;
 
-public class JpaDelete<T> extends PredicatesWrapper<JpaDelete<T>> {
+public class JpaDelete<T> extends PredicatesWrapper<JpaDelete<T>, T> {
 
     private final EntityManager entityManager;
     private final CriteriaBuilder criteriaBuilder;

@@ -15,7 +15,7 @@ import javax.persistence.criteria.Root;
 import java.util.ArrayList;
 import java.util.List;
 
-public class JpaQuery<T> extends PredicatesWrapper<JpaQuery<T>> {
+public class JpaQuery<T> extends PredicatesWrapper<JpaQuery<T>, T> {
 
     private final EntityManager entityManager;
     private final Class<T> entityClass;

@@ -6,7 +6,7 @@ import javax.persistence.criteria.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class JpaUpdate<T> extends PredicatesWrapper<JpaUpdate<T>> {
+public class JpaUpdate<T> extends PredicatesWrapper<JpaUpdate<T>, T> {
 
     private final EntityManager entityManager;
     private final CriteriaBuilder criteriaBuilder;
