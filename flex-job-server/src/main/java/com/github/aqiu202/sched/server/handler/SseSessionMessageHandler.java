@@ -3,7 +3,7 @@ package com.github.aqiu202.sched.server.handler;
 import com.github.aqiu202.flex.core.handler.AnnotationFlexMessageHandler;
 import com.github.aqiu202.flex.core.handler.RpcHandler;
 import com.github.aqiu202.flex.core.msg.MessageHandlerContext;
-import com.github.aqiu202.flex.server.http.SseSessionContext;
+import com.github.aqiu202.flex.server.http.sse.SseSessionContext;
 import com.github.aqiu202.sched.server.client.ClientManager;
 import com.github.aqiu202.sched.trans.msg.ClientNotifyOperation;
 import com.github.aqiu202.sched.trans.msg.RegisteredClientDescriptor;

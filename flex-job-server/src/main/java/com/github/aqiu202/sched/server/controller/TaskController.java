@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.server.controller;
 
-import com.github.aqiu202.flex.server.http.SseSessionContext;
+import com.github.aqiu202.flex.server.http.sse.SseSessionContext;
 import com.github.aqiu202.sched.server.data.*;
 import com.github.aqiu202.sched.server.task.TaskManager;
 import com.github.aqiu202.sched.core.runtime.TaskParameters;

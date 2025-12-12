@@ -94,7 +94,7 @@ public class ScheduleJobServerBuilder {
 
     public ScheduleJobServerBuilder contextPath(String contextPath) {
         if (StringUtils.isNotBlank(contextPath)) {
-            this.contextPath = PathUtils.handlerPath(contextPath);
+            this.contextPath = PathUtils.resolveRootPath(contextPath);
         }
         return this;
     }

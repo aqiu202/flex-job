@@ -1,7 +1,7 @@
 package com.github.aqiu202.sched.server.controller;
 
-import com.github.aqiu202.flex.server.http.ReadableHttpRequest;
-import com.github.aqiu202.flex.server.http.SseSessionContext;
+import com.github.aqiu202.flex.server.http.req.ReadableHttpRequest;
+import com.github.aqiu202.flex.server.http.sse.SseSessionContext;
 import com.github.aqiu202.flex.util.StringUtils;
 
 import javax.inject.Inject;

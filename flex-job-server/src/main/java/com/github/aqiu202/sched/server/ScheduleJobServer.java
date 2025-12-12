@@ -2,8 +2,9 @@ package com.github.aqiu202.sched.server;
 
 import com.github.aqiu202.flex.core.handler.FlexMessageHandler;
 import com.github.aqiu202.flex.server.SimpleFlexServer;
-import com.github.aqiu202.flex.server.ioc.BeanWrapper;
-import com.github.aqiu202.flex.server.ioc.InjectContext;
+import com.github.aqiu202.flex.server.ioc.bean.ClassBeanDefinition;
+import com.github.aqiu202.flex.server.ioc.ctx.BeanWrapper;
+import com.github.aqiu202.flex.server.ioc.ctx.InjectContext;
 import com.github.aqiu202.flex.server.prop.FlexServerConfiguration;
 import com.github.aqiu202.sched.core.job.JobDescriptor;
 import com.github.aqiu202.sched.server.client.ClientManager;
@@ -34,6 +35,8 @@ public class ScheduleJobServer extends SimpleFlexServer {
 
     private final ServerTaskManager serverTaskManager = new ServerTaskManager();
 
+    private InjectContext injectContext;
+
     public ScheduleJobServer(ScheduleServerConfiguration configuration) {
         super(configuration);
         ServerSchedulerFactory schedulerFactory = new ServerSchedulerFactory(configuration.getWorkThreads());
@@ -54,23 +57,26 @@ public class ScheduleJobServer extends SimpleFlexServer {
     }
 
     protected InjectContext buildInjectContext() {
-        InjectContext context = super.buildInjectContext();
-        context.registerSingle(this.serverTaskManager);
-        TaskRecordStore taskRecordStore = this.serverTaskManager.getTaskRecordStore();
-        if (taskRecordStore != null) {
-            context.registerSingle(taskRecordStore);
+        if (this.injectContext == null) {
+            InjectContext context = super.buildInjectContext();
+            context.registerSingle(this.serverTaskManager);
+            TaskRecordStore taskRecordStore = this.serverTaskManager.getTaskRecordStore();
+            if (taskRecordStore != null) {
+                context.registerSingle(taskRecordStore);
+            }
+            ClientManager clientManager = this.serverTaskManager.getClientManager();
+            context.registerSingle(clientManager);
+            context.registerSingle(clientManager.getClientStore());
+            context.registerSingle(clientManager.getClientJobStore());
+            JobManager jobManager = this.serverTaskManager.getJobManager();
+            context.registerSingle(jobManager);
+            context.registerSingle(jobManager.getJobStore());
+            TaskManager taskManager = this.serverTaskManager.getTaskManager();
+            context.registerSingle(taskManager);
+            context.registerSingle(taskManager.getTaskStore());
+            this.injectContext = context;
         }
-        ClientManager clientManager = this.serverTaskManager.getClientManager();
-        context.registerSingle(clientManager);
-        context.registerSingle(clientManager.getClientStore());
-        context.registerSingle(clientManager.getClientJobStore());
-        JobManager jobManager = this.serverTaskManager.getJobManager();
-        context.registerSingle(jobManager);
-        context.registerSingle(jobManager.getJobStore());
-        TaskManager taskManager = this.serverTaskManager.getTaskManager();
-        context.registerSingle(taskManager);
-        context.registerSingle(taskManager.getTaskStore());
-        return context;
+        return this.injectContext;
     }
 
     @Override
@@ -87,9 +93,9 @@ public class ScheduleJobServer extends SimpleFlexServer {
     @Override
     public void initializeAfterStarted() {
         InjectContext context = this.buildInjectContext();
-        BeanWrapper<ScheduleServerMessageHandler> serverMessageHandler = context.initialize(ScheduleServerMessageHandler.class);
-        BeanWrapper<SseSessionMessageHandler> sseMessageHandler = context.initialize(SseSessionMessageHandler.class);
-        List<FlexMessageHandler> messages = Arrays.asList(serverMessageHandler.getBean(), sseMessageHandler.getBean());
+        BeanWrapper<?> serverMessageHandler = context.initialize(new ClassBeanDefinition(ScheduleServerMessageHandler.class));
+        BeanWrapper<?> sseMessageHandler = context.initialize(new ClassBeanDefinition(SseSessionMessageHandler.class));
+        List<FlexMessageHandler> messages = Arrays.asList((ScheduleServerMessageHandler)serverMessageHandler.getBean(), (SseSessionMessageHandler) sseMessageHandler.getBean());
         this.addMessageHandler(messages);
     }
 
