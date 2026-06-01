@@ -2,6 +2,7 @@ package com.github.aqiu202.sched.client.config;
 
 import com.github.aqiu202.flex.core.addr.IPAddress;
 import com.github.aqiu202.flex.core.addr.ServerAddress;
+import com.github.aqiu202.flex.util.CollectionUtils;
 import com.github.aqiu202.sched.client.ScheduleJobClient;
 import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.schedule.LocaleScheduler;
@@ -57,7 +58,9 @@ public class ScheduleClientAutoConfiguration {
             List<Job<?>> jobs = tasks.stream()
                     .map(Task::getJob)
                     .distinct().collect(Collectors.toList());
-//            client.addJobs(jobs);
+            if (CollectionUtils.isNotEmpty(jobs)) {
+                client.getJobStorage().addJobs(jobs);
+            }
             this.connectWithDaemonThread(client);
             return client;
         }
