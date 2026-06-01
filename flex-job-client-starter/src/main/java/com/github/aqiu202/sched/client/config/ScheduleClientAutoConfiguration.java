@@ -4,6 +4,10 @@ import com.github.aqiu202.flex.core.addr.IPAddress;
 import com.github.aqiu202.flex.core.addr.ServerAddress;
 import com.github.aqiu202.flex.util.CollectionUtils;
 import com.github.aqiu202.sched.client.ScheduleJobClient;
+import com.github.aqiu202.sched.client.anno.parser.AnnotationScheduledTaskParser;
+import com.github.aqiu202.sched.client.anno.parser.SimpleAnnotationScheduledTaskParser;
+import com.github.aqiu202.sched.client.job.MethodInvokerFactory;
+import com.github.aqiu202.sched.client.parser.SpringMethodInvokerFactory;
 import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.schedule.LocaleScheduler;
 import com.github.aqiu202.sched.core.schedule.ScheduleTaskFactory;
@@ -27,10 +31,20 @@ import java.util.stream.Collectors;
 @ConditionalOnProperty(name = "schedule-client.enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(ScheduleClientProperty.class)
 public class ScheduleClientAutoConfiguration {
+    
+    @Bean
+    public MethodInvokerFactory methodInvokerFactory() {
+        return new SpringMethodInvokerFactory();
+    }
 
     @Bean
-    public ScheduledJobMethodProcessor scheduledJobMethodProcessor() {
-        return new ScheduledJobMethodProcessor();
+    public AnnotationScheduledTaskParser annotationScheduledTaskParser(MethodInvokerFactory methodInvokerFactory) {
+        return new SimpleAnnotationScheduledTaskParser(methodInvokerFactory);
+    }
+
+    @Bean
+    public ScheduledJobMethodProcessor scheduledJobMethodProcessor(AnnotationScheduledTaskParser parser) {
+        return new ScheduledJobMethodProcessor(parser);
     }
 
     @Configuration

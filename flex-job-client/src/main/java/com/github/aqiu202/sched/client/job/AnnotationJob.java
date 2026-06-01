@@ -24,12 +24,12 @@ public class AnnotationJob<T> implements Job<T> {
     private final ScheduledJob scheduledJob;
     private final MethodInvoker methodInvoker;
 
-    public AnnotationJob(Method method, Class<T> returnType, ScheduledJob scheduledJob, JobKey jobKey) {
+    public AnnotationJob(Method method, Class<T> returnType, ScheduledJob scheduledJob, JobKey jobKey, MethodInvokerFactory mif) {
         this.method = method;
         this.returnType = returnType;
         this.scheduledJob = scheduledJob;
         this.key = jobKey;
-        this.methodInvoker = new NativeMethodInvoker(method);
+        this.methodInvoker = mif.createMethodInvoker(method);
     }
 
     @Override

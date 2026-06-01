@@ -26,8 +26,11 @@ public class ScheduledJobMethodProcessor implements BeanPostProcessor, BeanFacto
     private final Set<Class<?>> nonAnnotatedClasses = Collections.newSetFromMap(new ConcurrentHashMap<>(64));
     private ConfigurableListableBeanFactory beanFactory;
     private final MethodAnnotationFilter methodAnnotationFilter = ScheduledMethodAnnotationsFilter.instance;
-    private final AnnotationScheduledTaskParser annotationScheduledTaskParser =
-            new SimpleAnnotationScheduledTaskParser();
+    private final AnnotationScheduledTaskParser annotationScheduledTaskParser;
+
+    public ScheduledJobMethodProcessor(AnnotationScheduledTaskParser annotationScheduledTaskParser) {
+        this.annotationScheduledTaskParser = annotationScheduledTaskParser;
+    }
 
     @Override
     public Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {
