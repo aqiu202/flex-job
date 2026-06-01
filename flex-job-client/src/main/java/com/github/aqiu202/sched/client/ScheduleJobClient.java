@@ -2,6 +2,8 @@ package com.github.aqiu202.sched.client;
 
 import com.github.aqiu202.flex.client.SimpleFlexClient;
 import com.github.aqiu202.flex.client.prop.FlexClientConfiguration;
+import com.github.aqiu202.flex.core.future.FutureResult;
+import com.github.aqiu202.flex.core.msg.FlexMessage;
 import com.github.aqiu202.flex.util.CollectionUtils;
 import com.github.aqiu202.sched.client.config.ScheduleClientConfiguration;
 import com.github.aqiu202.sched.client.handler.ClientMessageHandler;
@@ -91,9 +93,12 @@ public class ScheduleJobClient extends SimpleFlexClient {
         }
         this.registered = true;
         RegisterOperation registerMessage = new RegisterOperation(this.toDescriptor());
-        this.sendMessage(registerMessage).onSuccess(
-                msg -> log.debug("客户端注册--调用服务端返回结果：{}", msg.getBody().resolvedContent())
-        );
+        FutureResult<FlexMessage> result = this.sendMessage(registerMessage);
+        if (result != null) {
+            result.onSuccess(
+                    msg -> log.debug("客户端注册--调用服务端返回结果：{}", msg.getBody().resolvedContent())
+            );
+        }
     }
 
     protected ClientDescriptor toDescriptor() {
@@ -114,13 +119,16 @@ public class ScheduleJobClient extends SimpleFlexClient {
                 .setClientName(this.getName());
         JobTriggerHandler jobTriggerHandler = this.getJobTriggerHandler();
         // 客户端关闭时将未执行的任务通知服务端
-        Map<String, TriggerOperation> unExecutedTasks = this.jobTriggerHandler.getExecutingTasks().getExistingTasks();
+        Map<String, TriggerOperation> unExecutedTasks = jobTriggerHandler.getExecutingTasks().getExistingTasks();
         if (CollectionUtils.isNotEmpty(unExecutedTasks)) {
             unregisterOperation.setUnExecutedTasks(new ArrayList<>(unExecutedTasks.values()));
         }
-        this.sendMessage(unregisterOperation).onSuccess(
-                msg -> log.debug("客户端注销--调用服务端返回结果：{}", msg.getBody().resolvedContent())
-        );
+        FutureResult<FlexMessage> result = this.sendMessage(unregisterOperation);
+        if (result != null) {
+            result.onSuccess(
+                    msg -> log.debug("客户端注销--调用服务端返回结果：{}", msg.getBody().resolvedContent())
+            );
+        }
 
     }
 

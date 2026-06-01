@@ -9,11 +9,7 @@ import java.util.List;
 public class BroadcastClientSelector implements ClientSelector {
     @Override
     public RegisteredClientDescriptor selectOne(List<RegisteredClientDescriptor> clients, TaskContext taskContext) {
-        List<RegisteredClientDescriptor> clientDescriptors = this.select(clients, taskContext);
-        if (clientDescriptors.isEmpty()) {
-            return null;
-        }
-        return clientDescriptors.get(0);
+        throw new UnsupportedOperationException();
     }
 
     @Override
