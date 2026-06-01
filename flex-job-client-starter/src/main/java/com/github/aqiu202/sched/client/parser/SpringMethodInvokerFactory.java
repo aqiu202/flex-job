@@ -4,6 +4,7 @@ import com.github.aqiu202.flex.util.reflect.invoke.MethodInvoker;
 import com.github.aqiu202.flex.util.reflect.invoke.NativeMethodInvoker;
 import com.github.aqiu202.sched.client.job.MethodInvokerFactory;
 import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 
@@ -16,8 +17,8 @@ public class SpringMethodInvokerFactory implements MethodInvokerFactory, Applica
     @Override
     public MethodInvoker createMethodInvoker(Method method) {
         Class<?> declaringClass = method.getDeclaringClass();
-        Object bean = this.applicationContext.getBean(declaringClass);
-        return new NativeMethodInvoker(method, bean);
+        ObjectProvider<?> bean = this.applicationContext.getBeanProvider(declaringClass);
+        return new SpringMethodInvoker(method, bean);
     }
 
     @Override
