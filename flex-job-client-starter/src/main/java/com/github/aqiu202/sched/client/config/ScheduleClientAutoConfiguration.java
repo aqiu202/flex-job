@@ -5,8 +5,9 @@ import com.github.aqiu202.flex.core.addr.ServerAddress;
 import com.github.aqiu202.flex.util.CollectionUtils;
 import com.github.aqiu202.sched.client.ScheduleJobClient;
 import com.github.aqiu202.sched.client.anno.parser.AnnotationScheduledTaskParser;
-import com.github.aqiu202.sched.client.anno.parser.SimpleAnnotationScheduledTaskParser;
-import com.github.aqiu202.sched.client.job.MethodInvokerFactory;
+import com.github.aqiu202.sched.client.log.ClientJobLoggerFactory;
+import com.github.aqiu202.sched.client.log.SimpleClientJobLoggerFactory;
+import com.github.aqiu202.sched.client.parser.SpringAnnotationScheduledTaskParser;
 import com.github.aqiu202.sched.client.parser.SpringMethodInvokerFactory;
 import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.schedule.LocaleScheduler;
@@ -33,13 +34,13 @@ import java.util.stream.Collectors;
 public class ScheduleClientAutoConfiguration {
     
     @Bean
-    public MethodInvokerFactory methodInvokerFactory() {
+    public SpringMethodInvokerFactory methodInvokerFactory() {
         return new SpringMethodInvokerFactory();
     }
 
     @Bean
-    public AnnotationScheduledTaskParser annotationScheduledTaskParser(MethodInvokerFactory methodInvokerFactory) {
-        return new SimpleAnnotationScheduledTaskParser(methodInvokerFactory);
+    public AnnotationScheduledTaskParser annotationScheduledTaskParser(SpringMethodInvokerFactory methodInvokerFactory) {
+        return new SpringAnnotationScheduledTaskParser(methodInvokerFactory);
     }
 
     @Bean
@@ -99,6 +100,11 @@ public class ScheduleClientAutoConfiguration {
             }
             String applicationName = StringUtils.isNotBlank(name) ? name : "application";
             return String.format("%s(%s)", applicationName, this.generateClientAddress(address));
+        }
+
+        @Bean
+        public ClientJobLoggerFactory clientJobLoggerFactory(ScheduleJobClient client) {
+            return new SimpleClientJobLoggerFactory(client);
         }
 
     }

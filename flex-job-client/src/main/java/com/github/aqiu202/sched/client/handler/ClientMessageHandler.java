@@ -31,6 +31,7 @@ public class ClientMessageHandler extends AnnotationFlexMessageHandler {
     public void onRegister(MessageHandlerContext ctx, RegisterOperationResult msg) {
         log.debug("接收到注册结果：{}", msg);
         RegisteredClientDescriptor registeredClient = msg.getRegisteredClient();
+        this.client.setId(registeredClient.getId());
         List<JobDescriptor> serverTaskDescriptors = registeredClient.getJobs();
         JobStorage jobStorage = this.client.getJobStorage();
         for (JobDescriptor sjd : serverTaskDescriptors) {

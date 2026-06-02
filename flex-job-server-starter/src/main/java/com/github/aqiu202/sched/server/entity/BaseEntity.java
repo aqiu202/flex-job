@@ -1,5 +1,7 @@
 package com.github.aqiu202.sched.server.entity;
 
+import org.hibernate.annotations.GenericGenerator;
+
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
 import javax.persistence.MappedSuperclass;
@@ -9,7 +11,8 @@ import java.time.LocalDateTime;
 public class BaseEntity {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(generator = "snowflakeId")
+    @GenericGenerator(name = "snowflakeId", strategy = "com.github.aqiu202.sched.server.config.SnowflakeEntityIdGenerator")
     protected Long id;
 
     protected LocalDateTime createdTime;

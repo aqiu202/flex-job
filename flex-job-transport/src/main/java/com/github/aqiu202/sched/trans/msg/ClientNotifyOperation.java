@@ -8,7 +8,6 @@ public class ClientNotifyOperation implements MessageContent {
     }
 
     private String clientId;
-    private String taskName;
     private String taskId;
     private String message;
 
@@ -18,14 +17,6 @@ public class ClientNotifyOperation implements MessageContent {
 
     public void setClientId(String clientId) {
         this.clientId = clientId;
-    }
-
-    public String getTaskName() {
-        return taskName;
-    }
-
-    public void setTaskName(String taskName) {
-        this.taskName = taskName;
     }
 
     public String getTaskId() {

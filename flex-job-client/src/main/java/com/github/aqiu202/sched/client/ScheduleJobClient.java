@@ -33,10 +33,12 @@ public class ScheduleJobClient extends SimpleFlexClient {
 
     public static final String DEFAULT_CLIENT_LOGGER_NAME = "SCHEDULE-CLIENT";
 
+    private String id;
     private JobTriggerHandler jobTriggerHandler;
     private JobStorage jobStorage = new JobStorage();
     private volatile boolean registered = false;
     private final ScheduleClientConfiguration clientConfiguration;
+
     private void initializeProcessors() {
         this.addMessageHandler(new ClientMessageHandler(this));
     }
@@ -58,6 +60,14 @@ public class ScheduleJobClient extends SimpleFlexClient {
 
     public void setJobStorage(JobStorage jobStorage) {
         this.jobStorage = jobStorage;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     @Override

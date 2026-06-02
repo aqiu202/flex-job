@@ -26,4 +26,8 @@ public class SpringMethodInvokerFactory implements MethodInvokerFactory, Applica
         this.applicationContext = applicationContext;
     }
 
+    public ApplicationContext getApplicationContext() {
+        return applicationContext;
+    }
+
 }

@@ -1,7 +1,6 @@
 package com.github.aqiu202.sched.client.job;
 
 import com.github.aqiu202.flex.util.reflect.invoke.MethodInvoker;
-import com.github.aqiu202.flex.util.reflect.invoke.NativeMethodInvoker;
 import com.github.aqiu202.sched.client.anno.Retry;
 import com.github.aqiu202.sched.client.anno.ScheduledJob;
 import com.github.aqiu202.sched.client.retry.RetryAnnotationJobFunction;
@@ -43,14 +42,8 @@ public class AnnotationJob<T> implements Job<T> {
 
     @Override
     public JobFunction<T> getFunction() {
-        Object[] args = new Object[this.method.getParameterCount()];
         JobFunction<T> function = (param) -> {
-            Class<?>[] parameterTypes = this.method.getParameterTypes();
-            for (int i = 0; i < parameterTypes.length; i++) {
-                if (ExecutionContext.class.isAssignableFrom(parameterTypes[i])) {
-                    args[i] = param;
-                }
-            }
+            Object[] args = this.resolveMethodArgs(this.method, param);
             return (T) this.methodInvoker.invoke(null, args);
         };
         Retry retry = this.method.getAnnotation(Retry.class);
@@ -67,6 +60,22 @@ public class AnnotationJob<T> implements Job<T> {
             result = function;
         }
         return result;
+    }
+
+    protected Object[] resolveMethodArgs(Method method, ExecutionContext context) {
+        Object[] args = new Object[this.method.getParameterCount()];
+        Class<?>[] parameterTypes = this.method.getParameterTypes();
+        for (int i = 0; i < parameterTypes.length; i++) {
+            args[i] = this.resolveMethodArg(args[i], parameterTypes[i], context);
+        }
+        return args;
+    }
+
+    protected Object resolveMethodArg(Object arg, Class<?> parameterType, ExecutionContext context) {
+        if (ExecutionContext.class.isAssignableFrom(parameterType)) {
+            return context;
+        }
+        return null;
     }
 
     @Override

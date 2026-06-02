@@ -13,6 +13,11 @@ public class ScheduleClientProperty {
 
     private static final int DEFAULT_WORK_THREADS = Runtime.getRuntime().availableProcessors() * 2;
     private static final int DEFAULT_SCHEDULE_THREADS = 2;
+
+    /**
+     * 端口 默认9099
+     */
+    private int DEFAULT_SERVER_PORT = 9099;
     /**
      * 定时任务执行线程数量 默认CPU核数的2倍
      */
@@ -54,7 +59,7 @@ public class ScheduleClientProperty {
      * 服务端配置
      */
     @NestedConfigurationProperty
-    private IPAddress serverAddress = new IPAddress();
+    private IPAddress serverAddress = new IPAddress(DEFAULT_SERVER_PORT);
 
     /**
      * 客户端日志配置

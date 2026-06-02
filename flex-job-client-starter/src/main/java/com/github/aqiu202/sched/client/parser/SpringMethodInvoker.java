@@ -9,7 +9,8 @@ import java.lang.reflect.Method;
 
 public class SpringMethodInvoker extends NativeMethodInvoker {
 
-    private ObjectProvider<?> provider;
+    private final ObjectProvider<?> provider;
+
     public SpringMethodInvoker(Method method, ObjectProvider<?> provider) {
         super(method);
         this.provider = provider;
