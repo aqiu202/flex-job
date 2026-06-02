@@ -11,8 +11,8 @@ import java.time.LocalDateTime;
 public class BaseEntity {
 
     @Id
-    @GeneratedValue(generator = "snowflakeId")
-    @GenericGenerator(name = "snowflakeId", strategy = "com.github.aqiu202.sched.server.config.SnowflakeEntityIdGenerator")
+    @GeneratedValue(generator = "flexSnowflakeId")
+    @GenericGenerator(name = "flexSnowflakeId", strategy = "com.github.aqiu202.sched.server.config.SnowflakeEntityIdGenerator")
     protected Long id;
 
     protected LocalDateTime createdTime;
