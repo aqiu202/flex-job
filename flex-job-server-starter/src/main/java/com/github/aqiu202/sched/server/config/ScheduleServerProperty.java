@@ -17,6 +17,10 @@ public class ScheduleServerProperty {
     private static final int DEFAULT_WORK_THREADS = Runtime.getRuntime().availableProcessors() * 2;
     private static final int DEFAULT_SCHEDULE_THREADS = Runtime.getRuntime().availableProcessors() * 2;
     /**
+     * 是否启用Schedule Server
+     */
+    private boolean enabled = true;
+    /**
      * 端口 默认9099
      */
     private int port = ScheduleJobServer.DEFAULT_PORT;
@@ -142,5 +146,11 @@ public class ScheduleServerProperty {
         this.advanceDuration = advanceDuration;
     }
 
+    public boolean isEnabled() {
+        return enabled;
+    }
 
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
 }
