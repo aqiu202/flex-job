@@ -1,8 +1,9 @@
 package com.github.aqiu202.sched.core.trigger;
 
-import com.github.aqiu202.sched.core.cron.CronExpression;
-import com.github.aqiu202.sched.core.cron.CronExpressionParser;
-import com.github.aqiu202.sched.core.cron.NewQuartzCronExpression;
+
+import com.github.aqiu202.cron.core.CronExpression;
+import com.github.aqiu202.cron.core.CronExpressionParser;
+import com.github.aqiu202.cron.core.NewCronExpression;
 
 import java.time.Clock;
 import java.time.ZonedDateTime;
@@ -33,7 +34,7 @@ public class CronTrigger extends AbstractScopeTrigger {
 
     public static class Builder {
         private static CronExpressionParser<Clock, ZonedDateTime> defaultExpressionParser =
-                NewQuartzCronExpression::new;
+                NewCronExpression::new;
 
         public static void setDefaultExpressionParser(CronExpressionParser<Clock, ZonedDateTime> expressionParser) {
             defaultExpressionParser = expressionParser;
