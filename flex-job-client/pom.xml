@@ -6,11 +6,11 @@
     <parent>
         <groupId>com.github.aqiu202</groupId>
         <artifactId>flex-job</artifactId>
-        <version>1.0-SNAPSHOT</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>flex-job-client</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>${revision}</version>
 
     <properties>
         <maven.compiler.source>8</maven.compiler.source>
@@ -22,7 +22,7 @@
         <dependency>
             <groupId>com.github.aqiu202</groupId>
             <artifactId>flex-client</artifactId>
-            <version>1.0-SNAPSHOT</version>
+            <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.github.aqiu202</groupId>

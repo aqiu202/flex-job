@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.github.aqiu202</groupId>
         <artifactId>flex-job</artifactId>
-        <version>1.0-SNAPSHOT</version>
+        <version>${revision}</version>
     </parent>
 
     <artifactId>flex-job-server</artifactId>
@@ -21,7 +21,7 @@
         <dependency>
             <groupId>com.github.aqiu202</groupId>
             <artifactId>flex-server</artifactId>
-            <version>1.0-SNAPSHOT</version>
+            <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.github.aqiu202</groupId>
@@ -34,9 +34,9 @@
             <version>2.1.6</version>
         </dependency>
         <dependency>
-            <groupId>javax.inject</groupId>
-            <artifactId>javax.inject</artifactId>
-            <version>1</version>
+            <groupId>jakarta.inject</groupId>
+            <artifactId>jakarta.inject-api</artifactId>
+            <version>${jakarta-inject.version}</version>
         </dependency>
         <dependency>
             <groupId>jakarta.annotation</groupId>

@@ -4,7 +4,7 @@
 
     <groupId>com.github.aqiu202</groupId>
     <artifactId>flex-job</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>${revision}</version>
     <packaging>pom</packaging>
 
     <name>flex-job</name>
@@ -19,26 +19,28 @@
     </modules>
 
     <properties>
+        <base.version>2.0.0</base.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jackson.version>2.15.0</jackson.version>
         <junit.version>4.13.2</junit.version>
         <logback.version>1.2.12</logback.version>
         <scheduler.version>1.0-SNAPSHOT</scheduler.version>
+        <jakarta-inject.version>2.0.1</jakarta-inject.version>
         <netty.version>4.1.104.Final</netty.version>
-        <jsr305.version>3.0.2</jsr305.version>
+        <jakarta.annotation.version>2.1.1</jakarta.annotation.version>
+        <jakarta-inject.version>2.0.1</jakarta-inject.version>
         <spring.boot.version>2.7.12</spring.boot.version>
         <hibernate.version>5.6.14.Final</hibernate.version>
         <protostuff.version>1.8.0</protostuff.version>
-        <maven.compiler.source>8</maven.compiler.source>
-        <maven.compiler.target>8</maven.compiler.target>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
         <flex.version>1.0-SNAPSHOT</flex.version>
     </properties>
 
     <dependencies>
-        <!-- https://mvnrepository.com/artifact/com.google.code.findbugs/jsr305 -->
         <dependency>
-            <groupId>com.google.code.findbugs</groupId>
-            <artifactId>jsr305</artifactId>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
         </dependency>
         <dependency>
             <groupId>ch.qos.logback</groupId>
@@ -97,6 +99,32 @@
     <build>
         <finalName>${project.artifactId}</finalName>
         <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>1.4.0</version>
+                <configuration>
+                    <!-- 配置项，例如是否更新父POM文件 -->
+                    <updatePomFile>true</updatePomFile>
+                    <flattenMode>bom</flattenMode>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>flatten-clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-source-plugin</artifactId>
@@ -196,5 +224,25 @@
             <url>https://oss.sonatype.org/content/repositories/snapshots</url>
         </snapshotRepository>
     </distributionManagement>
+
+    <profiles>
+        <profile>
+            <id>release</id>
+            <properties>
+                <revision>${base.version}</revision>
+                <publish-server>oss-release</publish-server>
+            </properties>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+        </profile>
+        <profile>
+            <id>snapshot</id>
+            <properties>
+                <revision>${base.version}-SNAPSHOT</revision>
+                <publish-server>oss-snapshot</publish-server>
+            </properties>
+        </profile>
+    </profiles>
 
 </project>
