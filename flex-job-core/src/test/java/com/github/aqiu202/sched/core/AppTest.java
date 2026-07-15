@@ -15,7 +15,7 @@ import com.github.aqiu202.sched.core.trigger.CronTrigger;
 import com.github.aqiu202.sched.core.trigger.SimpleTrigger;
 import com.github.aqiu202.sched.core.trigger.Trigger;
 import com.github.aqiu202.sched.core.trigger.TriggerDescriptor;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -23,7 +23,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 
 /**
  * Unit test for simple App.

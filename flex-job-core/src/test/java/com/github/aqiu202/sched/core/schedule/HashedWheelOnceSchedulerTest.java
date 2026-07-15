@@ -1,9 +1,9 @@
 package com.github.aqiu202.sched.core.schedule;
 
 import com.github.aqiu202.sched.core.clock.ClockProvider;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@link HashedWheelOnceScheduler} 的单元测试。
@@ -24,13 +24,13 @@ public class HashedWheelOnceSchedulerTest {
 
     private HashedWheelOnceScheduler scheduler;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         // 使用较小的 tick 间隔，加速测试执行
         scheduler = new HashedWheelOnceScheduler(10, TimeUnit.MILLISECONDS, 16);
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         if (scheduler != null && !scheduler.isCanceled()) {
             scheduler.cancel(true);
@@ -51,10 +51,10 @@ public class HashedWheelOnceSchedulerTest {
             latch.countDown();
         }, 200, TimeUnit.MILLISECONDS);
 
-        assertTrue("任务应该在超时时间内执行", latch.await(1, TimeUnit.SECONDS));
-        assertTrue("任务应该被执行", executed.get());
+        assertTrue(latch.await(1, TimeUnit.SECONDS), "任务应该在超时时间内执行");
+        assertTrue(executed.get(), "任务应该被执行");
         long elapsed = System.currentTimeMillis() - start;
-        assertTrue("实际延迟应不小于预期延迟", elapsed >= 150);
+        assertTrue(elapsed >= 150, "实际延迟应不小于预期延迟");
     }
 
     /**
@@ -81,12 +81,11 @@ public class HashedWheelOnceSchedulerTest {
                 latch.countDown();
             }, expectedDelayMs, TimeUnit.MILLISECONDS);
 
-            assertTrue("任务应在超时时间内执行", latch.await(2, TimeUnit.SECONDS));
+            assertTrue(latch.await(2, TimeUnit.SECONDS), "任务应在超时时间内执行");
 
             long actual = actualDelayMs.get();
-            assertTrue("实际延迟不应显著早于预期延迟", actual >= expectedDelayMs - tickDurationMs);
-            assertTrue("实际延迟不应显著晚于预期延迟",
-                    actual <= expectedDelayMs + toleranceMs);
+            assertTrue(actual >= expectedDelayMs - tickDurationMs, "实际延迟不应显著早于预期延迟");
+            assertTrue(actual <= expectedDelayMs + toleranceMs, "实际延迟不应显著晚于预期延迟");
         } finally {
             accuracyScheduler.cancel(true);
         }
@@ -121,21 +120,21 @@ public class HashedWheelOnceSchedulerTest {
                 }, expectedDelays[i], TimeUnit.MILLISECONDS);
             }
 
-            assertTrue("所有任务应在超时时间内执行", latch.await(3, TimeUnit.SECONDS));
+            assertTrue(latch.await(3, TimeUnit.SECONDS), "所有任务应在超时时间内执行");
 
             // 验证每个任务的实际延迟在预期范围内
             for (int i = 0; i < count; i++) {
                 long actual = actualDelays[i].get();
-                assertTrue("任务 " + i + " 实际延迟不应显著早于预期",
-                        actual >= expectedDelays[i] - tickDurationMs);
-                assertTrue("任务 " + i + " 实际延迟不应显著晚于预期",
-                        actual <= expectedDelays[i] + toleranceMs);
+                assertTrue(actual >= expectedDelays[i] - tickDurationMs,
+                        "任务 " + i + " 实际延迟不应显著早于预期");
+                assertTrue(actual <= expectedDelays[i] + toleranceMs,
+                        "任务 " + i + " 实际延迟不应显著晚于预期");
             }
 
             // 验证执行顺序：后一个任务的实际执行时间不应早于前一个任务
             for (int i = 1; i < count; i++) {
-                assertTrue("任务应按延迟递增顺序执行",
-                        actualDelays[i].get() >= actualDelays[i - 1].get());
+                assertTrue(actualDelays[i].get() >= actualDelays[i - 1].get(),
+                        "任务应按延迟递增顺序执行");
             }
         } finally {
             accuracyScheduler.cancel(true);
@@ -156,11 +155,11 @@ public class HashedWheelOnceSchedulerTest {
             latch.countDown();
         }, 0, TimeUnit.MILLISECONDS);
 
-        assertTrue("零延迟任务应尽快执行", latch.await(500, TimeUnit.MILLISECONDS));
+        assertTrue(latch.await(500, TimeUnit.MILLISECONDS), "零延迟任务应尽快执行");
 
         long actual = actualDelayMs.get();
-        assertTrue("零延迟任务实际延迟应很小", actual >= 0);
-        assertTrue("零延迟任务实际延迟不应超过 100ms", actual <= 100);
+        assertTrue(actual >= 0, "零延迟任务实际延迟应很小");
+        assertTrue(actual <= 100, "零延迟任务实际延迟不应超过 100ms");
     }
 
     /**
@@ -181,11 +180,11 @@ public class HashedWheelOnceSchedulerTest {
             latch.countDown();
         }, expectedDelayMs, TimeUnit.MILLISECONDS);
 
-        assertTrue("大延迟任务应在超时时间内执行", latch.await(2, TimeUnit.SECONDS));
+        assertTrue(latch.await(2, TimeUnit.SECONDS), "大延迟任务应在超时时间内执行");
 
         long actual = actualDelayMs.get();
-        assertTrue("大延迟任务实际延迟不应显著早于预期", actual >= expectedDelayMs - tickDurationMs);
-        assertTrue("大延迟任务实际延迟不应显著晚于预期", actual <= expectedDelayMs + toleranceMs);
+        assertTrue(actual >= expectedDelayMs - tickDurationMs, "大延迟任务实际延迟不应显著早于预期");
+        assertTrue(actual <= expectedDelayMs + toleranceMs, "大延迟任务实际延迟不应显著晚于预期");
     }
 
     /**
@@ -204,8 +203,8 @@ public class HashedWheelOnceSchedulerTest {
             }, 50 + i * 20L, TimeUnit.MILLISECONDS);
         }
 
-        assertTrue("所有任务都应该在超时时间内执行", latch.await(2, TimeUnit.SECONDS));
-        assertEquals("所有任务都应该被执行", count, executed.get());
+        assertTrue(latch.await(2, TimeUnit.SECONDS), "所有任务都应该在超时时间内执行");
+        assertEquals(count, executed.get(), "所有任务都应该被执行");
     }
 
     /**
@@ -221,8 +220,8 @@ public class HashedWheelOnceSchedulerTest {
             latch.countDown();
         }, 0, TimeUnit.MILLISECONDS);
 
-        assertTrue("零延迟任务应该尽快执行", latch.await(500, TimeUnit.MILLISECONDS));
-        assertTrue("零延迟任务应该被执行", executed.get());
+        assertTrue(latch.await(500, TimeUnit.MILLISECONDS), "零延迟任务应该尽快执行");
+        assertTrue(executed.get(), "零延迟任务应该被执行");
     }
 
     /**
@@ -241,8 +240,8 @@ public class HashedWheelOnceSchedulerTest {
         // 立刻取消
         scheduler.cancel(true);
 
-        assertFalse("取消后任务不应执行", latch.await(300, TimeUnit.MILLISECONDS));
-        assertFalse("取消后任务不应被执行", executed.get());
+        assertFalse(latch.await(300, TimeUnit.MILLISECONDS), "取消后任务不应执行");
+        assertFalse(executed.get(), "取消后任务不应被执行");
     }
 
     /**
@@ -263,8 +262,8 @@ public class HashedWheelOnceSchedulerTest {
 
         scheduler.pause();
 
-        assertFalse("暂停后任务不应执行", beforePauseLatch.await(300, TimeUnit.MILLISECONDS));
-        assertFalse("暂停后任务不应被执行", beforePauseExecuted.get());
+        assertFalse(beforePauseLatch.await(300, TimeUnit.MILLISECONDS), "暂停后任务不应执行");
+        assertFalse(beforePauseExecuted.get(), "暂停后任务不应被执行");
 
         scheduler.resume();
 
@@ -274,8 +273,8 @@ public class HashedWheelOnceSchedulerTest {
             afterResumeLatch.countDown();
         }, 100, TimeUnit.MILLISECONDS);
 
-        assertTrue("恢复后新任务应正常执行", afterResumeLatch.await(1, TimeUnit.SECONDS));
-        assertTrue("恢复后新任务应被执行", afterResumeExecuted.get());
+        assertTrue(afterResumeLatch.await(1, TimeUnit.SECONDS), "恢复后新任务应正常执行");
+        assertTrue(afterResumeExecuted.get(), "恢复后新任务应被执行");
     }
 
     /**
@@ -298,13 +297,13 @@ public class HashedWheelOnceSchedulerTest {
         }, 100, TimeUnit.MILLISECONDS);
 
         // 自定义时钟没有推进，任务不应触发
-        assertFalse("时钟未推进时不应执行", latch.await(200, TimeUnit.MILLISECONDS));
+        assertFalse(latch.await(200, TimeUnit.MILLISECONDS), "时钟未推进时不应执行");
 
         // 推进自定义时钟，超过任务截止时间
         currentTime.addAndGet(200);
 
-        assertTrue("时钟推进后任务应执行", latch.await(1, TimeUnit.SECONDS));
-        assertTrue("时钟推进后任务应被执行", executed.get());
+        assertTrue(latch.await(1, TimeUnit.SECONDS), "时钟推进后任务应执行");
+        assertTrue(executed.get(), "时钟推进后任务应被执行");
     }
 
     /**
@@ -334,9 +333,9 @@ public class HashedWheelOnceSchedulerTest {
                 latch.countDown();
             }, 50, TimeUnit.MILLISECONDS);
 
-            assertTrue("任务应该在超时时间内执行", latch.await(1, TimeUnit.SECONDS));
-            assertTrue("任务应该被执行", executed.get());
-            assertTrue("自定义 Executor 应该被调用", executorInvoked.get());
+            assertTrue(latch.await(1, TimeUnit.SECONDS), "任务应该在超时时间内执行");
+            assertTrue(executed.get(), "任务应该被执行");
+            assertTrue(executorInvoked.get(), "自定义 Executor 应该被调用");
         } finally {
             executorScheduler.cancel(true);
         }
@@ -361,10 +360,10 @@ public class HashedWheelOnceSchedulerTest {
                 latch.countDown();
             }, 500, TimeUnit.MILLISECONDS);
 
-            assertTrue("跨轮任务应该在超时时间内执行", latch.await(2, TimeUnit.SECONDS));
-            assertTrue("跨轮任务应该被执行", executed.get());
+            assertTrue(latch.await(2, TimeUnit.SECONDS), "跨轮任务应该在超时时间内执行");
+            assertTrue(executed.get(), "跨轮任务应该被执行");
             long elapsed = System.currentTimeMillis() - start;
-            assertTrue("实际延迟应接近预期延迟", elapsed >= 400);
+            assertTrue(elapsed >= 400, "实际延迟应接近预期延迟");
         } finally {
             smallWheelScheduler.cancel(true);
         }
@@ -391,18 +390,20 @@ public class HashedWheelOnceSchedulerTest {
             latch.countDown();
         }, 50, TimeUnit.MILLISECONDS);
 
-        assertFalse("cancel 后再次调度的任务不应执行", latch.await(300, TimeUnit.MILLISECONDS));
-        assertFalse("cancel 后再次调度的任务不应被执行", executed.get());
+        assertFalse(latch.await(300, TimeUnit.MILLISECONDS), "cancel 后再次调度的任务不应执行");
+        assertFalse(executed.get(), "cancel 后再次调度的任务不应被执行");
     }
 
     /**
      * 测试调度器 pause 后再次调度会抛出异常。
      */
-    @Test(expected = IllegalStateException.class)
+    @Test
     public void testScheduleAfterPause() {
         scheduler.pause();
-        scheduler.schedule(() -> {
-        }, 100, TimeUnit.MILLISECONDS);
+        assertThrows(IllegalStateException.class, () -> {
+            scheduler.schedule(() -> {
+            }, 100, TimeUnit.MILLISECONDS);
+        });
     }
 
     /**
@@ -410,19 +411,13 @@ public class HashedWheelOnceSchedulerTest {
      */
     @Test
     public void testConstructorValidation() {
-        try {
+        assertThrows(IllegalArgumentException.class, () -> {
             new HashedWheelOnceScheduler(0, TimeUnit.MILLISECONDS, 16);
-            fail("tickDuration 为 0 时应抛出 IllegalArgumentException");
-        } catch (IllegalArgumentException e) {
-            // expected
-        }
+        }, "tickDuration 为 0 时应抛出 IllegalArgumentException");
 
-        try {
+        assertThrows(IllegalArgumentException.class, () -> {
             new HashedWheelOnceScheduler(10, TimeUnit.MILLISECONDS, 0);
-            fail("ticksPerWheel 为 0 时应抛出 IllegalArgumentException");
-        } catch (IllegalArgumentException e) {
-            // expected
-        }
+        }, "ticksPerWheel 为 0 时应抛出 IllegalArgumentException");
     }
 
     /**
@@ -435,7 +430,7 @@ public class HashedWheelOnceSchedulerTest {
         scheduler.schedule(() -> latch.countDown(), 100, TimeUnit.MILLISECONDS);
 
         // 任务提交后 pendingCount 应大于 0（或至少已被转移到 bucket）
-        assertTrue("提交后应存在待处理任务", scheduler.pendingTimeouts() >= 0);
+        assertTrue(scheduler.pendingTimeouts() >= 0, "提交后应存在待处理任务");
 
         latch.await(1, TimeUnit.SECONDS);
 
@@ -445,7 +440,7 @@ public class HashedWheelOnceSchedulerTest {
             Thread.sleep(10);
         }
 
-        assertEquals("任务执行后待处理任务数应为 0", 0, scheduler.pendingTimeouts());
+        assertEquals(0, scheduler.pendingTimeouts(), "任务执行后待处理任务数应为 0");
     }
 
 }
