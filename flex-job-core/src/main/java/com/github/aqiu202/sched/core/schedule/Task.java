@@ -7,7 +7,7 @@ import com.github.aqiu202.sched.core.runtime.TaskParameters;
 import com.github.aqiu202.sched.core.trigger.Trigger;
 import com.github.aqiu202.sched.core.trigger.TriggerDescriptor;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public interface Task<T, J extends Job<T>> {
 

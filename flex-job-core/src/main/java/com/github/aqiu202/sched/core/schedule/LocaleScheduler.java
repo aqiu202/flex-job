@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.core.schedule;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 import java.util.concurrent.ExecutorService;
 
 public class LocaleScheduler extends AbstractScheduler implements Scheduler {

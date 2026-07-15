@@ -3,7 +3,7 @@ package com.github.aqiu202.sched.trans.msg;
 import com.github.aqiu202.flex.core.msg.MessageContent;
 import com.github.aqiu202.sched.core.runtime.Partition;
 
-import javax.annotation.Nullable;
+import jakarta.annotation.Nullable;
 import java.time.ZonedDateTime;
 
 public class TriggerReplyOperation implements MessageContent {

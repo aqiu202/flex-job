@@ -12,12 +12,6 @@
     <artifactId>flex-job-client</artifactId>
     <version>${revision}</version>
 
-    <properties>
-        <maven.compiler.source>8</maven.compiler.source>
-        <maven.compiler.target>8</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>com.github.aqiu202</groupId>
@@ -27,6 +21,10 @@
         <dependency>
             <groupId>com.github.aqiu202</groupId>
             <artifactId>flex-job-transport</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
         </dependency>
     </dependencies>
 

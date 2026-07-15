@@ -7,7 +7,7 @@ import com.github.aqiu202.sched.server.data.TaskRecord;
 import com.github.aqiu202.sched.server.data.TaskRecordStore;
 import com.github.aqiu202.sched.server.entity.ScheduleTaskRecordEntity;
 
-import javax.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityManagerFactory;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;

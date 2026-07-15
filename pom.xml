@@ -21,20 +21,15 @@
     <properties>
         <base.version>2.0.0</base.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <jackson.version>2.15.0</jackson.version>
-        <junit.version>4.13.2</junit.version>
-        <logback.version>1.2.12</logback.version>
-        <scheduler.version>1.0-SNAPSHOT</scheduler.version>
-        <jakarta-inject.version>2.0.1</jakarta-inject.version>
+        <junit-jupiter.version>6.1.1</junit-jupiter.version>
+        <scheduler.version>${revision}</scheduler.version>
         <netty.version>4.1.104.Final</netty.version>
-        <jakarta.annotation.version>2.1.1</jakarta.annotation.version>
-        <jakarta-inject.version>2.0.1</jakarta-inject.version>
-        <spring.boot.version>2.7.12</spring.boot.version>
+        <spring.boot.version>4.1.0</spring.boot.version>
         <hibernate.version>5.6.14.Final</hibernate.version>
         <protostuff.version>1.8.0</protostuff.version>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
-        <flex.version>1.0-SNAPSHOT</flex.version>
+        <flex.version>2.0.0-SNAPSHOT</flex.version>
     </properties>
 
     <dependencies>
@@ -48,8 +43,8 @@
             <optional>true</optional>
         </dependency>
         <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

@@ -4,7 +4,7 @@ package com.github.aqiu202.sched.client.retry;
 import com.github.aqiu202.sched.client.anno.Retry;
 import com.github.aqiu202.sched.core.retry.RetrievableFunction;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.concurrent.TimeUnit;

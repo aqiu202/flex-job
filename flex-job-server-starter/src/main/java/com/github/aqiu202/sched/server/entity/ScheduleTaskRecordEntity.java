@@ -3,7 +3,7 @@ package com.github.aqiu202.sched.server.entity;
 import com.github.aqiu202.sched.server.data.TaskRecord;
 import com.github.aqiu202.sched.server.jpa.JpaExecutor;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 public class ScheduleTaskRecordEntity extends BaseEntity {

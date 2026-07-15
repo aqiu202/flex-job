@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.client.anno;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public class ScheduledAnnotationEntry {
     private final ScheduledJob scheduledJob;

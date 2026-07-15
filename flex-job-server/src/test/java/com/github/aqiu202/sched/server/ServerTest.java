@@ -1,13 +1,12 @@
 package com.github.aqiu202.sched.server;
 
 import com.github.aqiu202.flex.core.prop.LogLevel;
-import com.github.aqiu202.flex.core.prop.LoggerProperty;
 import com.github.aqiu202.sched.server.lb.ClientSelectors;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Unit test for simple ScheduleJobNettyServer.

@@ -11,10 +11,10 @@ import com.github.aqiu202.sched.server.schedule.ServerScheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.annotation.Resource;
-import javax.inject.Inject;
-import javax.inject.Singleton;
-import javax.ws.rs.*;
+import jakarta.annotation.Resource;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import jakarta.ws.rs.*;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedSet;

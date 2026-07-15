@@ -5,12 +5,12 @@ import com.github.aqiu202.sched.trans.client.ClientDescriptor;
 import com.github.aqiu202.sched.server.client.ClientStore;
 import com.github.aqiu202.sched.server.data.JsonResult;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
-import javax.ws.rs.BeanParam;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import jakarta.ws.rs.BeanParam;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
 
 @Singleton
 @Path("apis")

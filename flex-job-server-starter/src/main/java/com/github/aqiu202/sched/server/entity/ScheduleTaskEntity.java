@@ -6,10 +6,10 @@ import com.github.aqiu202.sched.core.task.TaskDescriptor;
 import com.github.aqiu202.sched.core.trigger.TriggerDescriptor;
 import com.github.aqiu202.sched.server.jpa.JpaExecutor;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EntityManager;
-import javax.persistence.Id;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Id;
 
 @Entity
 public class ScheduleTaskEntity {

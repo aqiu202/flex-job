@@ -10,7 +10,7 @@ import com.github.aqiu202.sched.server.job.ServerJob;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public class SimpleServerScheduler extends AbstractScheduler implements ServerScheduler {
 

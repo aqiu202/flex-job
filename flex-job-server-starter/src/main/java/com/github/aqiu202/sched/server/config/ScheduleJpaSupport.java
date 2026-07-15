@@ -9,12 +9,12 @@ import com.github.aqiu202.sched.server.jpa.JpaTaskRecordStore;
 import com.github.aqiu202.sched.server.jpa.JpaTaskStore;
 import com.github.aqiu202.sched.server.task.TaskStore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.PersistenceUnit;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.PersistenceUnit;
 
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "schedule-server.enable-jpa", havingValue = "true")

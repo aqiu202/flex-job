@@ -5,7 +5,7 @@ import com.github.aqiu202.flex.core.id.StringSnowFlakeIdGenerator;
 import com.github.aqiu202.sched.core.task.ImmutableTaskContext;
 import com.github.aqiu202.sched.core.task.TaskContext;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 import java.time.ZonedDateTime;
 
 public class SimpleExecutionContext implements ExecutionContext {

@@ -5,7 +5,7 @@ import com.github.aqiu202.sched.client.config.ScheduleClientConfiguration;
 import com.github.aqiu202.sched.client.scan.TaskScanner;
 import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.schedule.LocaleScheduler;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 

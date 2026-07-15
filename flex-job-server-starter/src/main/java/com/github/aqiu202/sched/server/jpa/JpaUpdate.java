@@ -1,8 +1,8 @@
 package com.github.aqiu202.sched.server.jpa;
 
-import javax.persistence.EntityManager;
-import javax.persistence.EntityTransaction;
-import javax.persistence.criteria.*;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.criteria.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
 

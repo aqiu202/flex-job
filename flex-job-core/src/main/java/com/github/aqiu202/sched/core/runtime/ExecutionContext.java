@@ -2,7 +2,7 @@ package com.github.aqiu202.sched.core.runtime;
 
 import com.github.aqiu202.sched.core.task.TaskContext;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 import java.time.ZonedDateTime;
 import java.util.Map;
 

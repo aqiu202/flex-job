@@ -2,7 +2,7 @@ package com.github.aqiu202.sched.core.job;
 
 import com.github.aqiu202.sched.core.key.JobKey;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;

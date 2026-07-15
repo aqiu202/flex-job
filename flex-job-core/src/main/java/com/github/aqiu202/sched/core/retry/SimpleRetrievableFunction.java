@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.core.retry;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 import java.util.function.Function;
 
 public class SimpleRetrievableFunction<S, T> implements RetrievableFunction<S, T> {

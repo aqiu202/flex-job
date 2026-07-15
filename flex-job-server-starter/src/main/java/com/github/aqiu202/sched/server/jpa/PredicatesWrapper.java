@@ -3,7 +3,7 @@ package com.github.aqiu202.sched.server.jpa;
 import com.github.aqiu202.sched.server.jpa.lambda.LambdaField;
 import com.github.aqiu202.sched.server.jpa.lambda.LambdaFieldResolver;
 
-import javax.persistence.criteria.*;
+import jakarta.persistence.criteria.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;

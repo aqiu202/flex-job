@@ -5,7 +5,7 @@ import com.github.aqiu202.sched.client.anno.Retry;
 import com.github.aqiu202.sched.core.job.JobFunction;
 import com.github.aqiu202.sched.core.runtime.ExecutionContext;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public class RetryAnnotationJobFunction<T> extends RetryAnnotationFunction<ExecutionContext, T> implements JobFunction<T> {
 

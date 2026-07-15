@@ -4,10 +4,10 @@ import com.github.aqiu202.flex.server.http.req.ReadableHttpRequest;
 import com.github.aqiu202.flex.server.http.sse.SseSessionContext;
 import com.github.aqiu202.flex.util.StringUtils;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
-import javax.ws.rs.*;
-import javax.ws.rs.core.MediaType;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
 
 @Singleton
 @Path("/sse-apis")

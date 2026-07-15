@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.core.clock;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 import java.util.Objects;
 
 public interface ClockWrapper {
