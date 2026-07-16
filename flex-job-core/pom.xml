@@ -20,7 +20,6 @@
         <dependency>
             <groupId>com.github.aqiu202</groupId>
             <artifactId>flex-core</artifactId>
-            <version>${revision}</version>
         </dependency>
     </dependencies>
 

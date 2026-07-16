@@ -10,7 +10,6 @@
     </parent>
 
     <artifactId>flex-job-client</artifactId>
-    <version>${revision}</version>
 
     <dependencies>
         <dependency>

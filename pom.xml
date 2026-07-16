@@ -22,7 +22,6 @@
         <base.version>2.0.0</base.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit-jupiter.version>6.1.1</junit-jupiter.version>
-        <scheduler.version>${revision}</scheduler.version>
         <netty.version>4.1.104.Final</netty.version>
         <spring.boot.version>4.1.0</spring.boot.version>
         <hibernate.version>5.6.14.Final</hibernate.version>
@@ -30,6 +29,7 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <flex.version>2.0.0-SNAPSHOT</flex.version>
+        <skip-publish>false</skip-publish>
     </properties>
 
     <dependencies>
@@ -61,32 +61,32 @@
             <dependency>
                 <groupId>com.github.aqiu202</groupId>
                 <artifactId>flex-job-core</artifactId>
-                <version>${scheduler.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.aqiu202</groupId>
                 <artifactId>flex-job-transport</artifactId>
-                <version>${scheduler.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.aqiu202</groupId>
                 <artifactId>flex-job-client</artifactId>
-                <version>${scheduler.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.aqiu202</groupId>
                 <artifactId>flex-job-server</artifactId>
-                <version>${scheduler.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.aqiu202</groupId>
                 <artifactId>flex-job-server-starter</artifactId>
-                <version>${scheduler.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.aqiu202</groupId>
                 <artifactId>flex-job-client-starter</artifactId>
-                <version>${scheduler.version}</version>
+                <version>${revision}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -133,23 +133,26 @@
                     </execution>
                 </executions>
             </plugin>
-<!--            <plugin>-->
-<!--                <groupId>org.apache.maven.plugins</groupId>-->
-<!--                <artifactId>maven-javadoc-plugin</artifactId>-->
-<!--                <version>3.4.0</version>-->
-<!--                <executions>-->
-<!--                    <execution>-->
-<!--                        <phase>package</phase>-->
-<!--                        <goals>-->
-<!--                            <goal>jar</goal>-->
-<!--                        </goals>-->
-<!--                    </execution>-->
-<!--                </executions>-->
-<!--            </plugin>-->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.4.0</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <additionalOptions>-Xdoclint:-missing</additionalOptions>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-gpg-plugin</artifactId>
-                <version>3.0.1</version>
+                <version>3.2.7</version>
                 <executions>
                     <execution>
                         <phase>verify</phase>
@@ -158,8 +161,23 @@
                         </goals>
                     </execution>
                 </executions>
+                <configuration>
+                    <skip>${skip-publish}</skip>
+                    <passphraseServerId>${publish-server}</passphraseServerId>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.sonatype.central</groupId>
+                <artifactId>central-publishing-maven-plugin</artifactId>
+                <version>0.9.0</version>
+                <extensions>true</extensions>
+                <configuration>
+                    <skipPublishing>${skip-publish}</skipPublishing>
+                    <publishingServerId>${publish-server}</publishingServerId>
+                </configuration>
             </plugin>
         </plugins>
+
         <pluginManagement>
             <plugins>
                 <plugin>
@@ -236,6 +254,12 @@
             <properties>
                 <revision>${base.version}-SNAPSHOT</revision>
                 <publish-server>oss-snapshot</publish-server>
+            </properties>
+        </profile>
+        <profile>
+            <id>local</id>
+            <properties>
+                <skip-publish>true</skip-publish>
             </properties>
         </profile>
     </profiles>
