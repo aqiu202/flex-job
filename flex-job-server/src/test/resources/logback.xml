@@ -86,6 +86,10 @@
     <!-- Logback日志级别控制  -->
     <logger name="ch.qos.logback" level="WARN" />
     <logger name="com.github.aqiu202" level="DEBUG" />
+    <!-- Netty LoggingHandler 使用的 logger 名（见 ScheduleJobServer.DEFAULT_SERVER_LOGGER_NAME
+         以及 ScheduleJobServerBuilder.DEFAULT_LOGGER_NAME），
+         不声明会继承 root=INFO 而丢弃数据包级别日志 -->
+    <logger name="SCHEDULE-SERVER" level="TRACE" />
 
     <!-- 根 logger：控制台 + 文件日志（info / error / sql）统一挂到唯一的 root 上 -->
     <root level="info">

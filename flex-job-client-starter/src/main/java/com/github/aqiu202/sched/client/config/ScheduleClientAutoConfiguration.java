@@ -2,7 +2,6 @@ package com.github.aqiu202.sched.client.config;
 
 import com.github.aqiu202.flex.core.addr.IPAddress;
 import com.github.aqiu202.flex.core.addr.ServerAddress;
-import com.github.aqiu202.flex.util.CollectionUtils;
 import com.github.aqiu202.sched.client.ScheduleJobClient;
 import com.github.aqiu202.sched.client.anno.parser.AnnotationScheduledTaskParser;
 import com.github.aqiu202.sched.client.log.ClientJobLoggerFactory;
@@ -58,24 +57,25 @@ public class ScheduleClientAutoConfiguration {
                                                 ServerProperties serverProperties,
                                                 ScheduleClientProperty clientProperty) {
             Integer port = serverProperties.getPort();
+            if (port == null) {
+                port = 8080;
+            }
             IPAddress webEndpoint = new IPAddress(port);
             String name = this.generateClient(clientProperty, environment, webEndpoint);
-            ScheduleClientConfiguration clientConfig = new ScheduleClientConfiguration();
-            clientConfig.setRetryDelay(clientProperty.getRetryDelay());
-            clientConfig.setWeight(clientProperty.getWeight());
-            clientConfig.setName(name);
-            clientConfig.setScheduleThreads(clientProperty.getScheduleThreads());
-            clientConfig.setWorkThreads(clientProperty.getWorkThreads());
-            clientConfig.setSerializerMode(clientProperty.getSerializerMode());
-            clientConfig.setServerAddress(clientProperty.getServerAddress());
-            clientConfig.setLogger(clientProperty.getLogger());
-            ScheduleJobClient client = new ScheduleJobClient(clientConfig);
             List<Job<?>> jobs = tasks.stream()
                     .map(Task::getJob)
                     .distinct().collect(Collectors.toList());
-            if (CollectionUtils.isNotEmpty(jobs)) {
-                client.getJobStorage().addJobs(jobs);
-            }
+            ScheduleJobClient client = ScheduleJobClient.builder()
+                    .name(name)
+                    .weight(clientProperty.getWeight())
+                    .workThreads(clientProperty.getWorkThreads())
+                    .scheduleThreads(clientProperty.getScheduleThreads())
+                    .retryDelay(clientProperty.getRetryDelay())
+                    .serverAddress(clientProperty.getServerAddress())
+                    .messageSerializerMode(clientProperty.getSerializerMode())
+                    .logger(clientProperty.getLogger())
+                    .addJobs(jobs)
+                    .build();
             this.connectWithDaemonThread(client);
             return client;
         }

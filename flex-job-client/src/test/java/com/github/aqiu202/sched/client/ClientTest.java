@@ -2,7 +2,6 @@ package com.github.aqiu202.sched.client;
 
 import com.github.aqiu202.flex.core.addr.IPAddress;
 import com.github.aqiu202.flex.core.prop.LogLevel;
-import com.github.aqiu202.sched.client.config.ScheduleClientConfiguration;
 import com.github.aqiu202.sched.client.scan.TaskScanner;
 import com.github.aqiu202.sched.core.job.Job;
 import com.github.aqiu202.sched.core.schedule.LocaleScheduler;
@@ -21,20 +20,16 @@ public class ClientTest {
     @Test
     public void testClient() {
         TaskScanner taskScanner = new TaskScanner();
-        // 声明客户端
-        ScheduleClientConfiguration config = new ScheduleClientConfiguration();
-        config.setName("client001");
-        // 设置权重
-        config.setWeight(4);
-        config.setServerAddress(new IPAddress(9099));
-        config.getLogger().setLevel(LogLevel.TRACE);
-        ScheduleJobClient client = new ScheduleJobClient(config);
-        // 扫描JOB
         List<Job<?>> jobs = taskScanner.scanForJobs("com.github.aqiu202.sched.client.tasks");
-        client.getJobStorage().addJobs(jobs);
-        // 扫描任务
-//        List<Task<?,?>> tasks = taskScanner.scan("com.github.aqiu202.sched.client.tasks");
-//        client.addInitializedTasks(tasks);
+        // 声明客户端（Builder 模式）
+        ScheduleJobClient client = ScheduleJobClient.builder()
+                .name("client001")
+                // 设置权重
+                .weight(4)
+                .serverAddress(new IPAddress(9099))
+                .logger(logger -> logger.setLevel(LogLevel.TRACE))
+                .addJobs(jobs)
+                .build();
         // 测试对ipv6的支持
 //        serverAddress.setHost("fe80::5a53:ced8:2155:9113");
         client.start();
@@ -52,14 +47,14 @@ public class ClientTest {
     @Test
     public void testClient2() {
         TaskScanner taskScanner = new TaskScanner();
-        ScheduleClientConfiguration config = new ScheduleClientConfiguration();
-        config.setName("client001");
-        // 设置权重
-        config.setWeight(2);
-        config.setServerAddress(new IPAddress(9099));
-        ScheduleJobClient client = new ScheduleJobClient(config);
         List<Job<?>> jobs = taskScanner.scanForJobs("com.github.aqiu202.sched.client.tasks");
-        client.getJobStorage().addJobs(jobs);
+        ScheduleJobClient client = ScheduleJobClient.builder()
+                .name("client001")
+                // 设置权重
+                .weight(2)
+                .serverAddress(new IPAddress(9099))
+                .addJobs(jobs)
+                .build();
         client.start();
         try {
             // 阻塞当前线程，防止线程退出
@@ -75,13 +70,13 @@ public class ClientTest {
     @Test
     public void testClient3() {
         TaskScanner taskScanner = new TaskScanner();
-        ScheduleClientConfiguration config = new ScheduleClientConfiguration();
-        config.setName("client003");
-        // 设置权重
-        config.setWeight(4);
-        ScheduleJobClient client = new ScheduleJobClient(config);
         List<Job<?>> jobs = taskScanner.scanForJobs("com.github.aqiu202.sched.client.tasks");
-        client.getJobStorage().addJobs(jobs);
+        ScheduleJobClient client = ScheduleJobClient.builder()
+                .name("client003")
+                // 设置权重
+                .weight(4)
+                .addJobs(jobs)
+                .build();
 //        client.setWeight(0);
         client.start();
         try {

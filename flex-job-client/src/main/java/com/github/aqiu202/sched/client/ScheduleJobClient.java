@@ -6,6 +6,7 @@ import com.github.aqiu202.flex.core.future.FutureResult;
 import com.github.aqiu202.flex.core.msg.FlexMessage;
 import com.github.aqiu202.flex.util.CollectionUtils;
 import com.github.aqiu202.sched.client.config.ScheduleClientConfiguration;
+import com.github.aqiu202.sched.client.config.ScheduleJobClientBuilder;
 import com.github.aqiu202.sched.client.handler.ClientMessageHandler;
 import com.github.aqiu202.sched.client.handler.JobTriggerHandler;
 import com.github.aqiu202.sched.client.handler.SimpleJobTriggerHandler;
@@ -146,6 +147,10 @@ public class ScheduleJobClient extends SimpleFlexClient {
     public void shutdown() {
         log.warn("ScheduleJob客户端正在停止...");
         super.shutdown();
+    }
+
+    public static ScheduleJobClientBuilder builder() {
+        return new ScheduleJobClientBuilder();
     }
 
 }
