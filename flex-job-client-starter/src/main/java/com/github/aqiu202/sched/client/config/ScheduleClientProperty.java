@@ -17,7 +17,7 @@ public class ScheduleClientProperty {
     /**
      * 端口 默认9099
      */
-    private int DEFAULT_SERVER_PORT = 9099;
+    private final int DEFAULT_SERVER_PORT = 9099;
     /**
      * 定时任务执行线程数量 默认CPU核数的2倍
      */

@@ -37,7 +37,7 @@ public class ClientMessageHandler extends AnnotationFlexMessageHandler {
         for (JobDescriptor sjd : serverTaskDescriptors) {
             jobStorage.confirmJob(sjd);
         }
-        ctx.setResult(new ConfirmOperation(registeredClient));
+        ctx.setResultWithTraceId(new ConfirmOperation(registeredClient));
     }
 
     @RpcHandler(TriggerOperation.class)

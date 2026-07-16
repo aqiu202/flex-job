@@ -50,7 +50,7 @@ public class ScheduleServerMessageHandler extends AnnotationFlexMessageHandler {
             }
         }
         RegisteredClientDescriptor registeredClient = this.clientManager.registerClient(ctx, regOp);
-        ctx.setResult(new RegisterOperationResult(registeredClient));
+        ctx.setResultWithTraceId(new RegisterOperationResult(registeredClient));
     }
 
     @RpcHandler(ConfirmOperation.class)
