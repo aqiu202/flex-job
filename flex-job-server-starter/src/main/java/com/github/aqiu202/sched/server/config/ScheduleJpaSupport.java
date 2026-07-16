@@ -1,6 +1,5 @@
 package com.github.aqiu202.sched.server.config;
 
-
 import com.github.aqiu202.sched.server.data.TaskRecordStore;
 import com.github.aqiu202.sched.server.entity.ScheduleTaskEntity;
 import com.github.aqiu202.sched.server.job.JobStore;
@@ -8,15 +7,15 @@ import com.github.aqiu202.sched.server.jpa.JpaJobStore;
 import com.github.aqiu202.sched.server.jpa.JpaTaskRecordStore;
 import com.github.aqiu202.sched.server.jpa.JpaTaskStore;
 import com.github.aqiu202.sched.server.task.TaskStore;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceUnit;
 
-@Configuration(proxyBeanMethods = false)
+@AutoConfiguration
 @ConditionalOnProperty(name = "schedule-server.enable-jpa", havingValue = "true")
 @EntityScan(basePackageClasses = ScheduleTaskEntity.class)
 public class ScheduleJpaSupport {

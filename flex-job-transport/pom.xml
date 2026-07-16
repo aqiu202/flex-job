@@ -10,6 +10,7 @@
     </parent>
 
     <artifactId>flex-job-transport</artifactId>
+    <name>flex-job-transport</name>
 
     <dependencies>
         <dependency>

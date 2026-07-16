@@ -5,11 +5,13 @@ import com.github.aqiu202.sched.server.data.TaskRecordStore;
 import com.github.aqiu202.sched.server.job.JobStore;
 import com.github.aqiu202.sched.server.task.TaskStore;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 
+@AutoConfiguration
 @EnableConfigurationProperties(ScheduleServerProperty.class)
 @ConditionalOnProperty(name = "schedule-server.enabled", havingValue = "true", matchIfMissing = true)
 public class ScheduleServerAutoConfiguration {

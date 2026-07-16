@@ -10,6 +10,7 @@
     </parent>
 
     <artifactId>flex-job-server</artifactId>
+    <name>flex-job-server</name>
 
     <dependencies>
         <dependency>

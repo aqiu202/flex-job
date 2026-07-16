@@ -15,6 +15,7 @@ import com.github.aqiu202.sched.core.schedule.Scheduler;
 import com.github.aqiu202.sched.core.schedule.Task;
 import com.github.aqiu202.sched.core.task.SimpleScheduleTaskFactory;
 import com.github.aqiu202.flex.util.StringUtils;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.web.server.autoconfigure.ServerProperties;
@@ -27,7 +28,7 @@ import org.springframework.core.env.Environment;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Configuration
+@AutoConfiguration
 @ConditionalOnProperty(name = "schedule-client.enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(ScheduleClientProperty.class)
 public class ScheduleClientAutoConfiguration {

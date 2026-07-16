@@ -9,6 +9,29 @@
 
     <name>flex-job</name>
     <url>http://maven.apache.org</url>
+    <description>A flexible scheduling job framework</description>
+    <licenses>
+        <license>
+            <name>The Apache Software License, Version 2.0</name>
+            <url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <scm>
+        <url>https://github.com/aqiu202/flex-job</url>
+        <connection>https://github.com/aqiu202/flex-job.git</connection>
+    </scm>
+
+    <developers>
+        <developer>
+            <name>aqiu</name>
+            <id>aqiu</id>
+            <email>aqiuqiuweb@163.com</email>
+            <timezone>+8</timezone>
+        </developer>
+    </developers>
+
     <modules>
         <module>flex-job-core</module>
         <module>flex-job-transport</module>
@@ -22,13 +45,11 @@
         <base.version>2.0.0</base.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit-jupiter.version>6.1.1</junit-jupiter.version>
-        <netty.version>4.1.104.Final</netty.version>
         <spring.boot.version>4.1.0</spring.boot.version>
-        <hibernate.version>5.6.14.Final</hibernate.version>
         <protostuff.version>1.8.0</protostuff.version>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
-        <flex.version>2.0.0-SNAPSHOT</flex.version>
+        <flex.version>2.0.0</flex.version>
         <skip-publish>false</skip-publish>
     </properties>
 

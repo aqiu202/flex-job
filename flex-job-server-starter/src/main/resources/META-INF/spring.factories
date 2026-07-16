@@ -1,3 +1,0 @@
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-com.github.aqiu202.sched.server.config.ScheduleServerAutoConfiguration,\
-com.github.aqiu202.sched.server.config.ScheduleJpaSupport
