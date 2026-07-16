@@ -1,6 +1,6 @@
 package com.github.aqiu202.sched.core.runtime;
 
-import tools.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.github.aqiu202.flex.util.ClassUtils;
 import com.github.aqiu202.flex.util.JacksonUtils;
 
