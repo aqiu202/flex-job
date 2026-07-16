@@ -1,6 +1,7 @@
 package com.github.aqiu202.sched.client;
 
 import com.github.aqiu202.flex.core.addr.IPAddress;
+import com.github.aqiu202.flex.core.prop.LogLevel;
 import com.github.aqiu202.sched.client.config.ScheduleClientConfiguration;
 import com.github.aqiu202.sched.client.scan.TaskScanner;
 import com.github.aqiu202.sched.core.job.Job;
@@ -26,6 +27,7 @@ public class ClientTest {
         // 设置权重
         config.setWeight(4);
         config.setServerAddress(new IPAddress(9099));
+        config.getLogger().setLevel(LogLevel.TRACE);
         ScheduleJobClient client = new ScheduleJobClient(config);
         // 扫描JOB
         List<Job<?>> jobs = taskScanner.scanForJobs("com.github.aqiu202.sched.client.tasks");

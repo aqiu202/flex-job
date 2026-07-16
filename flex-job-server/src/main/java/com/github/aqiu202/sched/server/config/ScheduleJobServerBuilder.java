@@ -22,7 +22,7 @@ import java.util.function.Consumer;
 
 
 public class ScheduleJobServerBuilder {
-    private static final String DEFAULT_LOGGER_NAME = "SCHEDULE_SERVER";
+    private static final String DEFAULT_LOGGER_NAME = ScheduleJobServer.DEFAULT_SERVER_LOGGER_NAME;
     private static final LoggerProperty DEFAULT_LOGGER = new LoggerProperty(DEFAULT_LOGGER_NAME, LogLevel.DEBUG);
     private ClientSelector clientSelector;
     private Duration advanceDuration;
